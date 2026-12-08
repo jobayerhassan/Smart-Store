@@ -1,0 +1,7 @@
+[functions.smart-assistant]
+verify_jwt = false
+# The function itself validates Authorization against /auth/v1/user before any AI call.
+
+[functions.scan-shopping-list]
+verify_jwt = false
+# The function validates the bearer token with Supabase Auth before calling Gemini.

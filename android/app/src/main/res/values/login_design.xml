@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="login_green">#084B38</color>
+    <color name="login_muted">#687B71</color>
+    <color name="login_line">#D8E2D9</color>
+    <dimen name="login_page_margin">20dp</dimen>
+    <dimen name="login_header_top">38dp</dimen>
+    <dimen name="login_hero_height">218dp</dimen>
+    <dimen name="login_heading_size">27sp</dimen>
+    <dimen name="login_card_padding">20dp</dimen>
+    <dimen name="login_field_height">54dp</dimen>
+    <string name="login_brand">smart store</string>
+    <string name="login_logo_desc">Smart Store logo</string>
+    <string name="login_options_symbol">⋮</string>
+    <string name="login_options_desc">Store settings</string>
+    <string name="login_tagline">FRESH • QUALITY • FOR YOU</string>
+    <string name="login_welcome">Welcome back,</string>
+    <string name="login_greeting">Good to see\nyou again!</string>
+    <string name="login_support">Sign in to your account and continue your shopping journey.</string>
+    <string name="login_email_hint">Email address</string>
+    <string name="login_password_hint">Password</string>
+    <string name="login_show_password">Show password</string>
+    <string name="login_forgot">Forgot password?</string>
+    <string name="login_sign_in">Sign In   →</string>
+    <string name="login_signing_in">Signing in…</string>
+    <string name="login_or">OR</string>
+    <string name="login_google">Continue with Google</string>
+    <string name="login_check_cloud">Check cloud connection</string>
+    <string name="login_create_account">New here? <b>Create an account</b>  →</string>
+    <string name="login_create_account_desc">New here? Create an account</string>
+    <style name="LoginField">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@null</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textColor">@color/login_green</item>
+        <item name="android:textColorHint">#798780</item>
+        <item name="android:importantForAutofill">yes</item>
+    </style>
+</resources>

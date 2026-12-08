@@ -1,0 +1,26 @@
+SMART STORE 2.3.0 — INSTALLATION
+
+1. Transfer Smart-Store-Android.apk to your Android phone.
+2. Open the APK from Files and allow installation from that source if Android asks.
+3. Tap Install / Update. If this is an update, keep the existing app installed.
+4. Open Smart Store and sign in with your own account.
+
+ONLINE FEATURES
+
+Online accounts, catalog, cart sync, orders and admin features require the project
+owner to deploy the Supabase SQL and configure Auth/email delivery. Google sign-in
+requires Google OAuth setup. Smart Assistant and the optional cloud Scan List
+fallback require the Supabase Edge Functions and server-side Gemini secrets.
+
+For project-owner setup, read docs/LIVE-SETUP-BN.md in the source repository.
+For building the APK, read android/README.md and android/VERIFICATION.md.
+
+There is no public admin password or demo administrator account. Never ask
+customers to share passwords, OTPs or personal/payment credentials.
+
+Checkout is cash on delivery. No online payment gateway or courier API is included.
+Android 8.0+ is required. iPhone/iOS is not supported by this APK.
+
+Future APK updates must use the same application ID and signing certificate,
+increase versionCode, and be attached to a published GitHub Release with the
+expected APK asset. Android always asks the user to confirm installation.

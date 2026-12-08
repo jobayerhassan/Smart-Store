@@ -1,0 +1,16 @@
+// Execute the actual Edge Function with a mocked Deno runtime and fetch, no live keys/network.
+import assert from 'node:assert/strict';
+let handler;const env={SUPABASE_URL:'https://test.supabase.co',STORE_PUBLISHABLE_KEY:'public-test',GEMINI_API_KEY:'test-secret',GEMINI_MODEL:'gemini-3.5-flash-lite'};
+globalThis.Deno={env:{get:name=>env[name]},serve:fn=>{handler=fn;}};
+await import('../functions/smart-assistant/index.ts');
+let calls=[],authOk=true,quota=true,providerStatus=200;
+globalThis.fetch=async(url,options={})=>{calls.push({url,options});if(url.endsWith('/auth/v1/user'))return new Response('{}',{status:authOk?200:401});if(url.endsWith('store_ai_quota'))return Response.json(quota);if(url.endsWith('store_snapshot'))return Response.json({profile:{email:'private@example.test'},addresses:[{address:'PRIVATE ADDRESS'}],products:[{name:'Rice',category:'food',unit:'5 kg',price:390,stock:5,active:true}]});if(url.includes('generativelanguage.googleapis.com'))return Response.json({candidates:[{content:{parts:[{text:'Try rice within your budget.'}]}}]},{status:providerStatus});throw new Error('Unexpected URL');};
+const request=(message,auth='Bearer valid-test-token')=>new Request('https://test/functions/v1/smart-assistant',{method:'POST',headers:{Authorization:auth,'Content-Type':'application/json'},body:JSON.stringify({message})});
+let r=await handler(request('hello',''));assert.equal(r.status,401);assert.equal(calls.length,0);console.log('PASS missing bearer rejected before network');
+authOk=false;r=await handler(request('hello'));assert.equal(r.status,401);assert.equal(calls.length,1);console.log('PASS invalid user rejected before AI');
+authOk=true;calls=[];r=await handler(new Request('https://test/functions/v1/smart-assistant',{method:'GET',headers:{Authorization:'Bearer valid-test-token'}}));let health=await r.json();assert.equal(r.status,200);assert.equal(health.available,true);assert.equal(calls.filter(c=>c.url.includes('googleapis')).length,0);console.log('PASS authenticated health check does not call Gemini');
+authOk=true;calls=[];r=await handler(request('x'.repeat(1600)));assert.equal(r.status,400);assert.equal(calls.length,1);console.log('PASS excessive question rejected');
+quota=false;calls=[];r=await handler(request('hello'));assert.match((await r.json()).reply,/allowance/);assert.ok(!calls.some(c=>c.url.includes('googleapis')));console.log('PASS quota prevents provider calls');
+quota=true;calls=[];r=await handler(request('Help me shop'));assert.equal(r.status,200);assert.match((await r.json()).reply,/rice/);let google=calls.find(c=>c.url.includes('googleapis'));assert.ok(google);assert.equal(google.options.headers['x-goog-api-key'],'test-secret');assert.ok(!google.options.body.includes('test-secret'));assert.ok(!google.options.body.includes('PRIVATE ADDRESS'));assert.ok(!google.options.body.includes('private@example.test'));assert.ok(google.options.body.includes('Rice'));console.log('PASS answer uses catalog, keeps secret and private profile out of prompt');
+providerStatus=429;r=await handler(request('help'));assert.match((await r.json()).reply,/free AI limit/);console.log('PASS provider quota returns friendly fallback');
+console.log('7 Edge Function checks passed.');
