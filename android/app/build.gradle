@@ -1,0 +1,55 @@
+plugins { id 'com.android.application' }
+
+def storeConfig = new Properties()
+def configFile = rootProject.file('store-config.properties')
+if (configFile.exists()) configFile.withInputStream { storeConfig.load(it) }
+def quoted = { String value -> '"' + value.replace('\\', '\\\\').replace('"', '\\"') + '"' }
+
+android {
+    namespace 'bd.edu.smartstore'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'bd.edu.smartstore'
+        minSdk 26
+        targetSdk 35
+        versionCode 24
+        versionName '2.3.0'
+        buildConfigField 'String', 'STORE_URL', quoted(storeConfig.getProperty('STORE_URL', ''))
+        buildConfigField 'String', 'STORE_PUBLISHABLE_KEY', quoted(storeConfig.getProperty('STORE_PUBLISHABLE_KEY', ''))
+        buildConfigField 'String', 'UPDATE_REPOSITORY', quoted(storeConfig.getProperty('UPDATE_REPOSITORY', 'jobayerhassan/Smart-Store'))
+    }
+    buildFeatures { buildConfig true }
+    buildTypes {
+        release {
+            minifyEnabled false
+            // Preserve update compatibility with the existing privately held installation key.
+            // The release APK is not debuggable. Back up this key; never include it in the ZIP.
+            signingConfig signingConfigs.debug
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+        coreLibraryDesugaringEnabled true
+    }
+    testOptions { unitTests.includeAndroidResources = true }
+    lint { abortOnError true }
+}
+
+dependencies {
+    constraints {
+        implementation('org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22') {
+            because('kotlin-stdlib-jdk7 is now part of kotlin-stdlib')
+        }
+        implementation('org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22') {
+            because('kotlin-stdlib-jdk8 is now part of kotlin-stdlib')
+        }
+    }
+    implementation 'androidx.core:core:1.15.0'
+    implementation 'com.google.mlkit:text-recognition:16.0.1'
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.14.1'
+}
