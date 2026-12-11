@@ -57,193 +57,110 @@ public final class CategoriesScreen {
   }
 
   public static final Dept[] DEPTS = {
-    new Dept(
-        "Fresh Food",
-        R.drawable.cat_food,
-        "food",
-        "",
+    new Dept("Fresh Food", R.drawable.cat_food, "food", "",
         new String[][] {
-          {"Fruits", "fruit"},
-          {"Vegetables", "vegetable"},
-          {"Rice & Dal", "rice"},
-          {"Dairy & Eggs", "milk"}
+          {"Fruits", "food-fruits"},
+          {"Vegetables", "food-vegetables"},
+          {"Rice & Dal", "food-rice-pulses"},
+          {"Dairy & Eggs", "food-dairy-eggs"},
+          {"Sauces", "sauce"},
+          {"Pickles", "pickle"}
         },
-        new int[] {
-          R.drawable.sub_fruits,
-          R.drawable.sub_vegetables,
-          R.drawable.sub_rice_dal,
-          R.drawable.sub_dairy_eggs
-        }),
-    new Dept(
-        "Fish & Meat",
-        R.drawable.cat_fish,
-        "fish_meat",
-        "",
+        new int[] {R.drawable.sub_fruits, R.drawable.sub_vegetables, R.drawable.sub_rice_dal, R.drawable.sub_dairy_eggs, R.drawable.sku_chilisauce, R.drawable.sku_pickle}),
+    new Dept("Fish & Meat", R.drawable.cat_fish, "fish_meat", "",
         new String[][] {
-          {"River Fish", "fish"},
-          {"Sea Fish", "sea_fish"},
-          {"Chicken", "chicken"},
-          {"Beef & Mutton", "meat"}
+          {"River Fish", "fish_meat-river-fish"},
+          {"Sea Fish", "fish_meat-sea-fish"},
+          {"Chicken", "fish_meat-chicken"},
+          {"Beef & Mutton", "fish_meat-meat"}
         },
-        new int[] {
-          R.drawable.cat_fish,
-          R.drawable.cat_fish,
-          R.drawable.cat_fish,
-          R.drawable.cat_fish
-        }),
-    new Dept(
-        "Spices & Oil",
-        R.drawable.cat_spices,
-        "spices_oil",
-        "",
+        new int[] {R.drawable.sub_river_fish, R.drawable.cat_fish, R.drawable.sub_chicken_meat, R.drawable.sub_chicken_meat}),
+    new Dept("Spices & Oil", R.drawable.cat_spices, "spices_oil", "",
         new String[][] {
-          {"Whole Spices", "spice"},
-          {"Masala Mix", "masala"},
-          {"Cooking Oil", "oil"},
-          {"Ghee & Salt", "salt"}
+          {"Whole Spices", "spices_oil-spice"},
+          {"Masala Mix", "spices_oil-masala"},
+          {"Cooking Oil", "spices_oil-oil"},
+          {"Ghee & Salt", "spices_oil-salt"}
         },
-        new int[] {
-          R.drawable.cat_spices,
-          R.drawable.cat_spices,
-          R.drawable.cat_spices,
-          R.drawable.cat_spices
-        }),
-    new Dept(
-        "Snacks & Drinks",
-        R.drawable.cat_snacks,
-        "snacks",
-        "",
+        new int[] {R.drawable.cat_spices, R.drawable.sub_masala_mix, R.drawable.sub_cooking_oil, R.drawable.cat_spices}),
+    new Dept("Snacks & Drinks", R.drawable.cat_snacks, "snacks", "",
         new String[][] {
-          {"Chips & Nuts", "snack"},
-          {"Chocolates", "chocolate"},
-          {"Juices", "juice"},
-          {"Tea & Coffee", "tea"}
+          {"Chips & Nuts", "snacks-snack"},
+          {"Chocolates", "snacks-chocolate"},
+          {"Juices", "snacks-juice"},
+          {"Tea & Coffee", "snacks-tea"}
         },
-        new int[] {
-          R.drawable.cat_snacks,
-          R.drawable.cat_snacks,
-          R.drawable.cat_snacks,
-          R.drawable.cat_snacks
-        }),
-    new Dept(
-        "Toys & Kids",
-        R.drawable.cat_toys,
-        "toys",
-        "",
+        new int[] {R.drawable.cat_snacks, R.drawable.cat_snacks, R.drawable.cat_snacks, R.drawable.cat_snacks}),
+    new Dept("Toys & Kids", R.drawable.cat_toys, "toys", "",
         new String[][] {
-          {"Learning Toys", "toy"},
-          {"Soft Toys", "toy"},
-          {"Board Games", "game"},
-          {"School Items", "stationery"}
+          {"Toys & Games", "toys-toys"},
+          {"Sports", "toys-sports"}
         },
-        new int[] {
-          R.drawable.cat_toys,
-          R.drawable.cat_toys,
-          R.drawable.cat_toys,
-          R.drawable.cat_toys
-        }),
-    new Dept(
-        "Baby Care",
-        R.drawable.cat_baby,
-        "baby",
-        "",
+        new int[] {R.drawable.cat_toys, R.drawable.cat_toys}),
+    new Dept("Baby Care", R.drawable.cat_baby, "baby", "",
         new String[][] {
-          {"Baby Food", "baby"},
-          {"Baby Milk", "milk"},
-          {"Diapers", "diaper"},
-          {"Bath & Lotion", "bath"}
+          {"Baby Food", "baby-baby-food"},
+          {"Bath & Skincare", "baby-bath-skincare"},
+          {"Accessories", "baby-baby-accessories"}
         },
-        new int[] {
-          R.drawable.cat_baby,
-          R.drawable.cat_baby,
-          R.drawable.cat_baby,
-          R.drawable.cat_baby
-        }),
-    new Dept(
-        "Cleaning",
-        R.drawable.cat_cleaning,
-        "cleaning",
-        "",
+        new int[] {R.drawable.cat_baby, R.drawable.cat_baby, R.drawable.cat_baby}),
+    new Dept("Cleaning", R.drawable.cat_cleaning, "cleaning", "",
         new String[][] {
-          {"Detergents", "laundry"},
-          {"Dishwash", "dish"},
-          {"Surface Clean", "clean"},
-          {"Home Care", "accessories"}
+          {"Detergents", "cleaning-laundry"},
+          {"Dishwash", "cleaning-dish-cleaner"},
+          {"Surface Clean", "cleaning-surface"},
+          {"Accessories", "cleaning-cleaning-accessories"}
         },
-        new int[] {
-          R.drawable.cat_cleaning,
-          R.drawable.cat_cleaning,
-          R.drawable.cat_cleaning,
-          R.drawable.cat_cleaning
-        }),
-    new Dept(
-        "Kitchen",
-        R.drawable.cat_kitchen,
-        "kitchen",
-        "",
+        new int[] {R.drawable.cat_cleaning, R.drawable.cat_cleaning, R.drawable.cat_cleaning, R.drawable.cat_cleaning}),
+    new Dept("Kitchen", R.drawable.cat_kitchen, "kitchen", "",
         new String[][] {
-          {"Pots & Pans", "kitchenware"},
-          {"Storage Jars", "storage"},
-          {"Home Items", "home"},
-          {"Cutlery", "kitchen"}
+          {"Pots & Pans", "kitchen-kitchenware"},
+          {"Storage Jars", "kitchen-storage"},
+          {"Home Essentials", "kitchen-home-essentials"}
         },
-        new int[] {
-          R.drawable.cat_kitchen,
-          R.drawable.cat_kitchen,
-          R.drawable.cat_kitchen,
-          R.drawable.cat_kitchen
-        }),
-    new Dept(
-        "Beauty & Care",
-        R.drawable.cat_beauty,
-        "beauty",
-        "",
+        new int[] {R.drawable.cat_kitchen, R.drawable.cat_kitchen, R.drawable.cat_kitchen}),
+    new Dept("Beauty & Care", R.drawable.cat_beauty, "beauty", "",
         new String[][] {
-          {"Skincare", "skin"},
-          {"Hair Care", "hair"},
-          {"Oral Care", "oral"},
-          {"Personal Care", "beauty"}
+          {"Skincare", "beauty-skincare"},
+          {"Hair Care", "beauty-hair-care"},
+          {"Oral Care", "beauty-oral-care"},
+          {"Personal Care", "beauty-personal-care"}
         },
-        new int[] {
-          R.drawable.cat_beauty,
-          R.drawable.cat_beauty,
-          R.drawable.cat_beauty,
-          R.drawable.cat_beauty
-        }),
-    new Dept(
-        "Pet Care",
-        R.drawable.cat_pet,
-        "pets",
-        "",
+        new int[] {R.drawable.cat_beauty, R.drawable.cat_beauty, R.drawable.cat_beauty, R.drawable.cat_beauty}),
+    new Dept("Pet Care", R.drawable.cat_pet, "pets", "",
         new String[][] {
-          {"Cat Food", "cat"},
-          {"Dog Food", "dog"},
-          {"Pet Treats", "pet"},
-          {"Accessories", "accessories"}
+          {"Cat Food", "pets-cat-food"},
+          {"Dog Food", "pets-dog-food"},
+          {"Accessories", "pets-pet-accessories"}
         },
-        new int[] {
-          R.drawable.cat_pet,
-          R.drawable.cat_pet,
-          R.drawable.cat_pet,
-          R.drawable.cat_pet
-        }),
-    new Dept(
-        "Stationery",
-        R.drawable.cat_stationery,
-        "stationery",
-        "",
+        new int[] {R.drawable.cat_pet, R.drawable.cat_pet, R.drawable.cat_pet}),
+    new Dept("Stationery", R.drawable.cat_stationery, "stationery", "",
         new String[][] {
-          {"Notebooks", "notebook"},
-          {"Pens & Art", "pen"},
-          {"Tech Cables", "cable"},
-          {"Office Supplies", "office"}
+          {"Notebooks", "stationery-notebooks"},
+          {"Pens & Art", "stationery-writing-drawing"},
+          {"Office Supplies", "stationery-office-supplies"}
         },
-        new int[] {
-          R.drawable.cat_stationery,
-          R.drawable.cat_stationery,
-          R.drawable.cat_stationery,
-          R.drawable.cat_stationery
-        })
+        new int[] {R.drawable.cat_stationery, R.drawable.cat_stationery, R.drawable.cat_stationery}),
+    new Dept("Diapers & Wipes", R.drawable.cat_diapers, "diapers", "",
+        new String[][] {
+          {"Baby Diapers", "diapers-baby-diapers"},
+          {"Wipes", "diapers-wipes"}
+        },
+        new int[] {R.drawable.cat_diapers, R.drawable.cat_diapers}),
+    new Dept("Fashion & Lifestyle", R.drawable.cat_fashion, "fashion", "",
+        new String[][] {
+          {"Women", "fashion-women"},
+          {"Men", "fashion-men"},
+          {"Accessories", "fashion-accessories"}
+        },
+        new int[] {R.drawable.cat_fashion, R.drawable.cat_fashion, R.drawable.cat_fashion}),
+    new Dept("Gadgets", R.drawable.cat_gadgets, "gadgets", "",
+        new String[][] {
+          {"Audio", "gadgets-audio"},
+          {"Charging", "gadgets-charging"},
+          {"Accessories", "gadgets-accessories"}
+        },
+        new int[] {R.drawable.cat_gadgets, R.drawable.cat_gadgets, R.drawable.cat_gadgets})
   };
 
   private static final int[] LIGHT_SUB_TINTS = {
@@ -264,8 +181,7 @@ public final class CategoriesScreen {
     root.setClipChildren(false);
     root.setClipToPadding(false);
 
-    List<JSONObject> allProducts = Json.list(h.data(), "products");
-    allProducts.removeIf(p -> !p.optBoolean("active", true));
+    List<JSONObject> allProducts = HomeContent.activeProducts(h.data());
 
     int screenW = c.getResources().getDisplayMetrics().widthPixels;
     int screenH = c.getResources().getDisplayMetrics().heightPixels;
@@ -645,7 +561,7 @@ public final class CategoriesScreen {
       }
     }
     popProducts.sort((a, b) -> Integer.compare(b.optInt("sales", 0), a.optInt("sales", 0)));
-    if (popProducts.isEmpty()) popProducts = allProducts.subList(0, Math.min(6, allProducts.size()));
+    // Do not show unrelated department items when this aisle has no available products.
 
     int popCardW = Math.max(dp(c, 82), Math.min(dp(c, 96), Math.round((c.getResources().getDisplayMetrics().widthPixels * 0.69f - dp(c, 16)) / 3f)));
 
@@ -661,7 +577,7 @@ public final class CategoriesScreen {
       pCard.setPadding(dp(c, 6), dp(c, 6), dp(c, 6), dp(c, 6));
       attachPressScale(pCard);
 
-      StoreImage pImg = new StoreImage(c, p.optString("drawableKey", p.optString("icon", "basket")), p.optString("image_url"));
+      StoreImage pImg = StoreImage.product(c, p);
       pImg.setBackground(round(c, 0xFFF4F8F6, 8));
       pImg.setClipToOutline(true);
       pCard.addView(pImg, new LinearLayout.LayoutParams(-1, dp(c, 50)));
@@ -749,62 +665,19 @@ public final class CategoriesScreen {
 
   private static void runFastReorder(
       ScreenHost h, Dept dept, List<JSONObject> allProducts) {
-    Map<String, JSONObject> byId = new HashMap<>();
-    for (JSONObject p : allProducts) {
-      if (p.optInt("stock", 0) > 0) byId.put(p.optString("id"), p);
-    }
-
-    List<JSONObject> candidates = new ArrayList<>();
-    for (JSONObject order : Json.list(h.data(), "orders")) {
-      JSONArray items = order.optJSONArray("items");
-      if (items == null) continue;
-      for (int i = 0; i < items.length(); i++) {
-        JSONObject item = items.optJSONObject(i);
-        if (item == null) continue;
-        JSONObject prod = byId.get(item.optString("product_id"));
-        if (prod != null
-            && dept.categoryId.equals(prod.optString("category"))
-            && !candidates.contains(prod)) {
-          candidates.add(prod);
-          if (candidates.size() >= 2) break;
-        }
-      }
-      if (candidates.size() >= 2) break;
-    }
-
-    if (candidates.isEmpty()) {
-      for (JSONObject p : allProducts) {
-        if (!dept.categoryId.equals(p.optString("category")) || p.optInt("stock", 0) <= 0) continue;
-        if (!dept.defaultQuery.isEmpty()) {
-          String hay =
-              (p.optString("name") + " " + p.optString("subcategory")).toLowerCase(Locale.ROOT);
-          if (!hay.contains(dept.defaultQuery.toLowerCase(Locale.ROOT))) continue;
-        }
-        candidates.add(p);
-        if (candidates.size() >= 2) break;
+    boolean hasPurchases = false;
+    for (JSONObject product : HomeContent.buyAgain(h.data(), Integer.MAX_VALUE)) {
+      if (dept.categoryId.equals(product.optString("category"))) {
+        hasPurchases = true;
+        break;
       }
     }
-
-    List<JSONObject> batch = new ArrayList<>();
-    for (JSONObject p : candidates) {
-      long id = p.optLong("id");
-      int stock = p.optInt("stock", 0);
-      int current = Json.find(h.data(), "cart", "product_id", id).optInt("quantity");
-      int next = Math.min(Math.min(99, stock), current + 1);
-      if (next > current) {
-        batch.add(Json.obj("product_id", id, "quantity", next));
-      }
-    }
-
-    if (!batch.isEmpty()) {
-      h.addManyToCart(
-          batch,
-          "Fast Reorder: Added " + batch.size() + " " + dept.title + " item(s) to Cart",
-          "Cart");
-    } else {
-      h.toast("No available items to reorder in " + dept.title);
-      h.browse(dept.categoryId, dept.defaultQuery, "");
-    }
+    if (!hasPurchases)
+      h.toast(Lang.tr(h.activity(),
+          "No delivered purchases are currently available in this category.",
+          "এই ক্যাটাগরিতে আগে ডেলিভারি হওয়া কেনাকাটার কোনো পণ্য এখন পাওয়া যাচ্ছে না।"));
+    // The real collection lets the customer review current packs, prices and quantities.
+    h.browse(dept.categoryId, "", "buy-again");
   }
 
   private static int resolveSubPhoto(String optQuery, int fallbackResId) {
@@ -847,6 +720,6 @@ public final class CategoriesScreen {
     for (JSONObject p : products) {
       if (dept.categoryId.equals(p.optString("category"))) count++;
     }
-    return count > 0 ? count : 10;
+    return count;
   }
 }

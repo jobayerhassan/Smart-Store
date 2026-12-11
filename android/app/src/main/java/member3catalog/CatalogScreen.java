@@ -17,21 +17,24 @@ import java.util.*;
 import org.json.JSONObject;
 
 /**
- * Clean, modern Frosted-Glass Catalog & Aisle Screen:
- * Removes wasted top banners, provides a compact header, unified search + filter pill bar,
- * slim horizontal subcategory chips, and instant 2-column frosted product grid.
+ * Compact live catalog with complete three-column cards and explicit collection filters.
  */
 public final class CatalogScreen {
   public static View build(ScreenHost h, String category, String query, String filter) {
-    return new Page(h, category, query, filter).root;
+    return new Page(h, category == null ? "" : category,
+        query == null ? "" : query, filter == null ? "" : filter).root;
   }
 
   private static final class Page {
     final ScreenHost h;
     final Context c;
-    final String category;
+    final String category, baseFilter;
+    private static final java.util.concurrent.ExecutorService worker =
+        java.util.concurrent.Executors.newSingleThreadExecutor();
     final LinearLayout root, list;
+    boolean loading;
     final List<JSONObject> products;
+    final String searchTerm;
     String sub = "", sort = "Featured", brand = "";
     double minimum = 0, maximum = Double.MAX_VALUE;
     int shown = 12;
@@ -40,14 +43,15 @@ public final class CatalogScreen {
       h = host;
       c = h.activity();
       this.category = category;
+      baseFilter = filter;
       root = column(c);
       JSONObject snapshot = h.data();
-      List<JSONObject> rawProducts =
-          Json.list(
-              snapshot,
-              snapshot.optString("socket_query").equals(query) && snapshot.has("socket_search")
-                  ? "socket_search"
-                  : "products");
+      // Unknown home: collections deliberately remain empty instead of exposing the whole catalog.
+      final boolean homeCollection = HomeMerchandising.isCollection(filter);
+      List<JSONObject> rawProducts = homeCollection
+          ? HomeMerchandising.collection(snapshot, filter)
+          : filter.equals("buy-again")
+              ? HomeContent.buyAgain(snapshot, Integer.MAX_VALUE) : HomeContent.activeProducts(snapshot);
 
       CategoriesScreen.Dept dept = null;
       for (CategoriesScreen.Dept d : CategoriesScreen.DEPTS) {
@@ -55,8 +59,12 @@ public final class CatalogScreen {
       }
       
       String name =
-          dept != null
+          homeCollection
+              ? Lang.tr(c, HomeMerchandising.title(filter), HomeMerchandising.titleBn(filter))
+              : dept != null
               ? Lang.tr(c, dept.title, dept.title)
+              : filter.equals("buy-again")
+                  ? Lang.tr(c, "Buy again", "আবার কিনুন")
               : filter.equals("wishlist")
                   ? "Saved Favourites"
                   : filter.equals("unilever")
@@ -69,13 +77,19 @@ public final class CatalogScreen {
                                   ? "All Brands"
                                   : "Everyday Essentials";
 
-      // Compact 1-line Header: [← Categories] + Title
+      // Home collections return through the real navigation history, including after a search.
       LinearLayout topRow = row(c);
-      TextView back = text(c, Lang.tr(c, "← Categories", "← ক্যাটাগরি"), 13, true, FOREST);
+      TextView back = text(c, homeCollection
+          ? Lang.tr(c, "← Back", "← ফিরে যান")
+          : Lang.tr(c, "← Categories", "← ক্যাটাগরি"), 13, true, FOREST);
       back.setPadding(dp(c, 10), dp(c, 6), dp(c, 12), dp(c, 6));
+      back.setMinHeight(dp(c, 48)); back.setGravity(Gravity.CENTER);
       back.setBackground(outlined(c, SURFACE_SOLID, LINE, 14));
       attachPressScale(back);
-      back.setOnClickListener(v -> h.navigate("Categories"));
+      back.setOnClickListener(v -> {
+        if (homeCollection) h.activity().onBackPressed();
+        else h.navigate("Categories");
+      });
       topRow.addView(back);
 
       TextView pageTitle = text(c, "  " + name, 20, true, INK);
@@ -87,7 +101,7 @@ public final class CatalogScreen {
       // Unified Frosted Search + Filter Bar
       LinearLayout searchRow = row(c);
       searchRow.setBackground(outlined(c, SURFACE_SOLID, LINE, 16));
-      searchRow.setElevation(dp(c, 2));
+      searchRow.setElevation(0);
       searchRow.setPadding(dp(c, 6), dp(c, 4), dp(c, 6), dp(c, 4));
 
       EditText q = new EditText(c);
@@ -104,22 +118,29 @@ public final class CatalogScreen {
       q.setOnEditorActionListener(
           (v, action, event) -> {
             if (action == EditorInfo.IME_ACTION_SEARCH) {
-              h.browse(category, q.getText().toString(), filter);
+              h.browse(category, q.getText().toString(), baseFilter);
               return true;
             }
             return false;
           });
-      searchRow.addView(q, new LinearLayout.LayoutParams(0, dp(c, 40), 1));
+      searchRow.addView(q, new LinearLayout.LayoutParams(0, dp(c, 48), 1));
 
-      Button goBtn = button(c, "Search", () -> h.browse(category, q.getText().toString(), filter));
+      Button goBtn = button(c, "Search", () -> h.browse(category, q.getText().toString(), baseFilter));
       goBtn.setTextSize(12);
-      goBtn.setMinHeight(dp(c, 36));
-      searchRow.addView(goBtn, new LinearLayout.LayoutParams(-2, dp(c, 36)));
+      goBtn.setMinHeight(dp(c, 48));
+      searchRow.addView(goBtn, new LinearLayout.LayoutParams(-2, dp(c, 48)));
       add(root, searchRow);
 
-      final CategoriesScreen.Dept fDept = dept;
-      if (fDept != null && fDept.options != null && !query.isEmpty()) {
-          for (String[] opt : fDept.options) {
+      // Use the backend's complete category tree, including new and future subcategories.
+      final List<String[]> options = new ArrayList<>();
+      for (JSONObject cat : Json.list(snapshot, "categories")) {
+          if (!category.isEmpty() && category.equals(cat.optString("parent_id")))
+              options.add(new String[]{cat.optString("name"), cat.optString("id")});
+      }
+      if (options.isEmpty() && dept != null && dept.options != null)
+          Collections.addAll(options, dept.options);
+      if (!query.isEmpty()) {
+          for (String[] opt : options) {
               if (opt[1].equals(query)) {
                   sub = opt[1];
                   query = "";
@@ -129,7 +150,7 @@ public final class CatalogScreen {
           }
       }
       // Slim Horizontal Subcategory Pills (no giant wasted banner!)
-      if (fDept != null && fDept.options != null && fDept.options.length > 0) {
+      if (!options.isEmpty()) {
           gap(root, 10);
           HorizontalScrollView scroll = new HorizontalScrollView(c);
           scroll.setHorizontalScrollBarEnabled(false);
@@ -145,7 +166,7 @@ public final class CatalogScreen {
           subsRow.addView(allPill, alp);
           pillViews.add(allPill);
 
-          for (String[] opt : fDept.options) {
+          for (String[] opt : options) {
             final String optLabel = opt[0];
             final String optQuery = opt[1];
             boolean active = sub.equals(optQuery);
@@ -166,8 +187,8 @@ public final class CatalogScreen {
                   boolean anyActive = !sub.isEmpty();
                   pillViews.get(0).setTextColor(anyActive ? INK : WHITE);
                   pillViews.get(0).setBackground(anyActive ? outlined(c, SURFACE_SOLID, LINE, 18) : round(c, FOREST, 18));
-                  for (int i = 0; i < fDept.options.length; i++) {
-                      boolean a = sub.equals(fDept.options[i][1]);
+                  for (int i = 0; i < options.size(); i++) {
+                      boolean a = sub.equals(options.get(i)[1]);
                       TextView tv = pillViews.get(i + 1);
                       tv.setTextColor(a ? WHITE : INK);
                       tv.setBackground(a ? round(c, FOREST, 18) : outlined(c, SURFACE_SOLID, LINE, 18));
@@ -185,7 +206,7 @@ public final class CatalogScreen {
                 
                 pillViews.get(0).setTextColor(WHITE);
                 pillViews.get(0).setBackground(round(c, FOREST, 18));
-                for (int i = 0; i < fDept.options.length; i++) {
+                for (int i = 0; i < options.size(); i++) {
                     TextView tv = pillViews.get(i + 1);
                     tv.setTextColor(INK);
                     tv.setBackground(outlined(c, SURFACE_SOLID, LINE, 18));
@@ -223,40 +244,74 @@ public final class CatalogScreen {
       add(root, controls);
 
       // Filter products
-      String term = query.trim().toLowerCase(Locale.ROOT);
+      searchTerm = query.trim();
       products = new ArrayList<>(rawProducts);
       products.removeIf(
-          p ->
-              !p.optBoolean("active", true)
+          p -> !p.optBoolean("active", true)
                   || (!category.isEmpty() && !p.optString("category").equals(category))
-                  || (!term.isEmpty()
-                      && !(p.optString("name")
-                              + " "
-                              + p.optString("nameBn")
-                              + " "
-                              + p.optString("brand")
-                              + " "
-                              + p.optString("department")
-                              + " "
-                              + p.optString("subcategory"))
-                          .toLowerCase(Locale.ROOT)
-                          .contains(term))
                   || ((filter.equals("offers") || filter.equals("big-sale"))
-                      && p.optDouble("old_price") <= p.optDouble("price"))
+                      && !HomeContent.isDeal(p))
                   || (filter.equals("unilever")
                       && !p.optString("brand").equalsIgnoreCase("Unilever"))
                   || (filter.equals("women") && !p.optString("subcategory").equals("fashion-women"))
                   || (filter.equals("wishlist") && !ProductCards.favorite(h, p.optLong("id"))));
 
-      // Never fallback to showing everything if search has no exact matches. Show an empty state instead.
-      if (products.isEmpty() && (!category.isEmpty() || !term.isEmpty())) {
-          // Keep it empty, render() will show the empty state message.
+      list = column(c);
+      if (searchTerm.isEmpty()) {
+        finishResults(sorter);
+        return;
       }
 
+      loading = true;
+      TextView status = text(c, Lang.tr(c, "Searching…", "খোঁজা হচ্ছে…"), 14, false, MUTED);
+      add(root, status);
+      // Keep a separate result list until the main thread can publish the whole search.
+      root.post(() -> {
+        if (!root.isAttachedToWindow()) return;
+        java.util.concurrent.Future<?> job = worker.submit(() -> {
+          List<JSONObject> matches = new ArrayList<>();
+          Map<JSONObject,Integer> ranks = new IdentityHashMap<>();
+          try {
+            for (JSONObject product : products) {
+              if (Thread.currentThread().isInterrupted()) return;
+              int rank = score(product);
+              if (rank >= 0) {
+                matches.add(product);
+                ranks.put(product, rank);
+              }
+            }
+            matches.sort((a, b) -> Integer.compare(ranks.get(b), ranks.get(a)));
+          } catch (RuntimeException error) {
+            android.util.Log.e("Catalog", "Search failed", error);
+            h.activity().runOnUiThread(() -> {
+              if (root.isAttachedToWindow())
+                status.setText(Lang.tr(c, "Search failed. Try again.", "আবার খুঁজুন।"));
+            });
+            return;
+          }
+          if (Thread.currentThread().isInterrupted()) return;
+          h.activity().runOnUiThread(() -> {
+            if (!root.isAttachedToWindow()) return;
+            products.clear();
+            products.addAll(matches);
+            root.removeView(status);
+            loading = false;
+            finishResults(sorter);
+          });
+        });
+        root.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+          public void onViewAttachedToWindow(View view) {}
+          public void onViewDetachedFromWindow(View view) { job.cancel(true); }
+        });
+      });
+    }
+
+    void finishResults(Spinner sorter) {
+      String filter = baseFilter;
       if (filter.equals("all-brands")) {
         Set<String> brands = new TreeSet<>();
         brands.add("All brands");
-        for (JSONObject p : products) brands.add(p.optString("brand"));
+        for (JSONObject p : products) if (!p.optString("brand").trim().isEmpty()) brands.add(p.optString("brand").trim());
         Spinner choice = select(root, "Choose a brand", brands.toArray(new String[0]));
         choice.setOnItemSelectedListener(
             new AdapterView.OnItemSelectedListener() {
@@ -314,12 +369,13 @@ public final class CatalogScreen {
 
 
       gap(root, 10);
-      list = column(c);
       add(root, list);
+      sort = sorter.getSelectedItem().toString();
       sorter.setOnItemSelectedListener(
           new AdapterView.OnItemSelectedListener() {
             public void onNothingSelected(AdapterView<?> p) {}
             public void onItemSelected(AdapterView<?> p, View v, int pos, long id) {
+              if (sort.equals(sorter.getSelectedItem().toString())) return;
               sort = sorter.getSelectedItem().toString();
               shown = 12;
               render();
@@ -328,12 +384,19 @@ public final class CatalogScreen {
       render();
     }
 
+    int score(JSONObject p) {
+      return ProductSearch.score(searchTerm, p.optString("name"), p.optString("product_name"),
+          p.optString("nameBn"), p.optString("brand"), p.optString("unit"),
+          p.optString("category"), p.optString("subcategory"));
+    }
+
     void render() {
+      if (loading) return;
       list.removeAllViews();
       List<JSONObject> ps = new ArrayList<>(products);
       ps.removeIf(
           p ->
-              (!sub.isEmpty() && !(p.optString("subcategory") + " " + p.optString("name") + " " + p.optString("brand")).toLowerCase(Locale.ROOT).contains(sub.toLowerCase(Locale.ROOT)))
+              (!sub.isEmpty() && !sub.equals(p.optString("subcategory")))
                   || (!brand.isEmpty()
                       && !brand.equals("All brands")
                       && !brand.equals(p.optString("brand")))
@@ -360,7 +423,7 @@ public final class CatalogScreen {
         add(
             list,
             text(
-                c, Lang.tr(c, "Nothing here yet. Try a different search or clear filters.", "এখানে কিছু পাওয়া যায়নি। অন্য কিছু খুঁজুন।"), 14, false, MUTED));
+                c, Lang.tr(c, "No products found. Try another search or clear filters.", "কোনো পণ্য পাওয়া যায়নি। অন্য নামে খুঁজুন বা ফিল্টার সরান।"), 14, false, MUTED));
         add(
             list,
             link(
@@ -371,7 +434,7 @@ public final class CatalogScreen {
                   brand = "";
                   minimum = 0;
                   maximum = Double.MAX_VALUE;
-                  h.browse(category, "", "");
+                  h.browse(category, "", baseFilter);
                 }));
       } else ProductCards.grid(h, list, ps.subList(0, Math.min(shown, ps.size())));
       if (shown < ps.size())

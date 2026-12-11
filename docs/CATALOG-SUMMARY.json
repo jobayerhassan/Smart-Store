@@ -1,0 +1,25 @@
+{
+  "new_skus": 1078,
+  "new_base_names": 944,
+  "existing_seed_products": 54,
+  "expected_total_on_original_seed": 1132,
+  "categories": 14,
+  "subcategory_count": 52,
+  "new_by_category": {
+    "food": 342,
+    "fish_meat": 78,
+    "spices_oil": 90,
+    "snacks": 80,
+    "baby": 28,
+    "diapers": 22,
+    "cleaning": 72,
+    "beauty": 101,
+    "kitchen": 75,
+    "pets": 33,
+    "fashion": 31,
+    "stationery": 51,
+    "toys": 40,
+    "gadgets": 35
+  },
+  "asset_bytes": 709505
+}

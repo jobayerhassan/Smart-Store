@@ -1,0 +1,27 @@
+# Catalog quality and search update
+
+Base: Smart-Store-Planner-Catalog-Updated.zip. No live DB operations, Gradle build, or APK generation performed. No unrelated admin or authentication module changes.
+
+## Install
+1. Back up the existing catalog. Review `backend/database/007-catalog-quality.sql` in the Supabase SQL Editor and execute only this new data-only script. Do not rerun 006 or reset the database. It updates descriptions, attaches selected reference photo URLs, and adjusts unchanged demo prices where a comparable reference is available. It never inserts/deletes a product or changes stock, IDs, accounts, orders, schema or RLS. Existing manually supplied images, descriptions, changed prices and promotions are preserved by guards.
+2. The final count query should still show 1,132 products for the reported live seed. The number of descriptions, photo URLs and price updates depends on actual existing rows and edits. Keep a local copy of the SQL. The new file is approximately 42 KB, not the earlier 637 KB seed.
+3. Build the updated Android project locally. Sign in/refresh. `egg`/`eggs`/`ডিম` should show only the 10 edible egg SKUs in the fixture; `eggplant` and `egg box` are separate searches. Check 12-piece brown eggs, milk, rice, handwash, dishwash, price filters, pack selection and checkout.
+4. Photo URLs require internet access on the device. Open a product detail to see the credit and source. Reference images show the item type, not actual supplier packaging or exact pack count. Blank/missing/unreachable photos display an honest placeholder rather than a wrong product/category picture.
+
+## Data and limitations
+- Descriptions generated from all 1,132 existing seed item names, units and intended-use categories, with specific staple descriptions. They are starter catalog descriptions, not independently verified manufacturer ingredient lists or claims.
+- 32 SKU reference photo links (11 source photographs). Source titles and author/license metadata were checked on Wikimedia Commons; photo bytes could not be downloaded in this environment and on-device loading has not been verified. Attribution is stored with each reference and shown in product details. No fabricated brand packaging or unrelated image substitutions. All remaining exact product pictures require authorized supplier images.
+- 71 comparable-price candidates, 66 eligible against the unmodified fixture after preserving existing promotions. Public retailer listings are comparison evidence, not live wholesale or supplier quotes. Nonmatching pack quantities are scaled and rounded estimates. Examples: https://chaldal.com/CTG , https://chaldal.com/popular , https://chaldal.com/rices , https://chaldal.com/dal-or-lentil , https://chaldal.com/oil , https://chaldal.com/liquid-uht-milk , https://chaldal.com/promodeals . Checked 2026-12-11; listing dates/availability may vary. Unverified prices remain demo prices. No claims of exact verified market prices or pack availability. Some starter branded packs, e.g. 200 g/400 g Vim, need actual label verification; no pack identity is silently changed.
+- `docs/CATALOG-REVIEW.csv` includes every existing seed SKU, pack, description, price reference and photo reference, plus blank `confirmed_price_bdt` and `confirmed_image_url` columns. Add actual authorized product photo URLs and operator-verified prices only. Generate a reviewable SQL patch locally using `python scripts/catalog/prepare_verified_updates.py docs/CATALOG-REVIEW.csv confirmed-updates.sql`. It never contacts a database. The patch uses identity and previous-value guards; manually inspect any rows skipped because of concurrent edits. It does not upload image files. Only use photos you own or have permission to use.
+- Original 006 seed remains unchanged (already deployed). For a fresh demo deployment use 006 then 007. The bundled 1,132-row preview asset is also updated; legacy guest-only catalog items are still separate local previews.
+
+## Source changes
+- ProductSearch.java / CatalogScreen.java: token-based matching; exact staple/category semantics; Bangla egg alias; no substring matches to unrelated categories; exact pack tokens and relevance sorting.
+- ProductCards.java / StoreImage.java: pack labels, exact stored prices, sold-out state, honest image placeholders and source-backed photo display; no misleading emoji category badges on standard cards. Photos fit within card bounds rather than cropping packaging.
+- StoreActivity.java: actual SKU/price/stock/details, distinct live pack variants using their real IDs, attribution, no fake default rating or invented countdown/recommendation; related sections capped for performance.
+- Home/Categories/Cart/ShoppingList use product-specific image display; category art and banner structure preserved. Ui.money preserves cents when present.
+
+## Verification
+- Pure Java search compiled and 17 targeted checks passed against 1,132 input rows. See `scripts/catalog/product-search-results.txt` and JUnit test source. Java 17 syntax parse passed for 45 source/test files; this is not full Android compilation.
+- Household/recipe regression: 26 targeted checks passed using the updated fixture. See `scripts/catalog/catalog-quality-planner-results.txt`.
+- Fixture checks preserve all 1,132 identities and stock quantities. SQL reviewed statically; no PostgreSQL server available. No live DB operation, mobile image retrieval, or Android runtime/build verified.
