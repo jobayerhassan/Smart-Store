@@ -1,5 +1,6 @@
 /*
  * @author Member 4
+ * Logical team ownership; existing physical package location is intentionally retained.
  */
 package member4shopping;
 
@@ -19,7 +20,9 @@ import member5core.StoreImage;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
-import java.util.regex.*;
+import java.util.concurrent.Callable;
+import java.util.function.Consumer;
+import static member4shopping.PlannerEngine.Need;
 import org.json.*;
 
 /**  Dashboard Planner  live catalog, pantry and AI assistant. */
@@ -36,53 +39,25 @@ public final class PlannerScreen {
   private static final int SURFACE_SOFT = 0xfff3f8f5;
   private static final int BORDER_SOFT = 0xffdce8e1;
 
-  record Need(String key, double amount, String unit) {}
-  private record RecipeDef(String name, Need[] needs) {}
-  private record PlanItem(JSONObject product, int quantity, String reason) {}
-
   private static Dialog activeSheet;
 
-  private static final RecipeDef[] RECIPES = {
-          new RecipeDef(
-                  "Khichuri",
-                  new Need[] {
-                          new Need("rice", 125, "g"), new Need("lentils", 50, "g"),
-                          new Need("potato", 50, "g"), new Need("onion", 25, "g"),
-                          new Need("oil", 10, "ml"), new Need("salt", 2, "g")
-                  }),
-          new RecipeDef(
-                  "Egg Fried Rice",
-                  new Need[] {
-                          new Need("rice", 100, "g"), new Need("egg", 1, "pc"),
-                          new Need("carrot", 30, "g"), new Need("onion", 20, "g"),
-                          new Need("oil", 10, "ml"), new Need("salt", 2, "g")
-                  }),
-          new RecipeDef(
-                  "Chicken Roast",
-                  new Need[] {
-                          new Need("chicken", 250, "g"), new Need("onion", 50, "g"),
-                          new Need("garlic", 10, "g"), new Need("ginger", 10, "g"),
-                          new Need("yogurt", 30, "g"), new Need("oil", 15, "ml"),
-                          new Need("salt", 3, "g"), new Need("spices", 5, "g")
-                  }),
-          new RecipeDef(
-                  "Vegetable Curry",
-                  new Need[] {
-                          new Need("potato", 100, "g"), new Need("carrot", 60, "g"),
-                          new Need("tomato", 50, "g"), new Need("onion", 30, "g"),
-                          new Need("oil", 10, "ml"), new Need("salt", 2, "g")
-                  }),
-          new RecipeDef(
-                  "Egg & Toast",
-                  new Need[] {
-                          new Need("egg", 2, "pc"), new Need("bread", 2, "pc"),
-                          new Need("milk", 150, "ml")
-                  })
-  };
+  /** Direct, labelled Home/Profile entry points into the existing planner workflows. */
+  public static void openTool(StoreActivity a, String tool) {
+    if (a.taskRunning()) { a.toast("Wait for the current action to finish."); return; }
+    switch (tool) {
+      case "pantry": pantryDialog(a); break;
+      case "recipe": recipeDialog(a); break;
+      case "family": familyDialog(a); break;
+      case "freshness": freshnessDialog(a); break;
+      case "budget": budgetDialog(a); break;
+      case "saved": savedLists(a); break;
+      default: a.toast("Choose a planning tool."); break;
+    }
+  }
 
   public static View build(StoreActivity a) {
     LinearLayout p = column(a);
-    p.setBackgroundColor(SCREEN_BG);
+    p.setBackgroundColor(isDark()?BG:SCREEN_BG);
     title(p, "Planner", "Plan smart. Spend less. Live better.");
 
     // 1. Hero Gradient Banner
@@ -95,6 +70,13 @@ public final class PlannerScreen {
     View quickRow = quickActionsRow(a);
     add(p, quickRow);
     animateEntrance(quickRow, 60);
+    gap(p, 8);
+    LinearLayout more = row(a);
+    LinearLayout.LayoutParams m1 = new LinearLayout.LayoutParams(0,-2,1); m1.rightMargin=dp(a,6);
+    LinearLayout.LayoutParams m2 = new LinearLayout.LayoutParams(0,-2,1); m2.leftMargin=dp(a,6);
+    more.addView(actionChip(a,"pantry","My Pantry",MINT_SOFT,EMERALD_MID,()->pantryDialog(a)),m1);
+    more.addView(actionChip(a,"orders","Saved Lists",MINT_SOFT,EMERALD_MID,()->savedLists(a)),m2);
+    add(p,more);
     gap(p, 18);
 
     // Section Title
@@ -166,7 +148,7 @@ public final class PlannerScreen {
     // 4. Saved Pantry Items Preview
     List<JSONObject> pantry = Json.list(a.data(), "pantry");
     if (!pantry.isEmpty()) {
-      section(p, "Your plan (" + pantry.size() + ")");
+      section(p, "My Pantry (" + pantry.size() + ")");
       View pantryView = pantryPreview(a, pantry);
       add(p, pantryView);
       animateEntrance(pantryView, 240);
@@ -297,7 +279,7 @@ public final class PlannerScreen {
   private static View actionChip(
           StoreActivity a, String icon, String label, int iconBg, int tint, Runnable action) {
     LinearLayout chip = row(a);
-    GradientDrawable bg = round(a, WHITE, 16);
+    GradientDrawable bg = round(a, isDark()?SURFACE_SOLID:WHITE, 16);
     bg.setStroke(dp(a, 1), BORDER_SOFT);
     chip.setBackground(bg);
     chip.setElevation(dp(a, 1));
@@ -329,7 +311,7 @@ public final class PlannerScreen {
           int accentColor,
           Runnable action) {
     LinearLayout card = column(a);
-    GradientDrawable bg = round(a, cardBg, 22);
+    GradientDrawable bg = round(a, isDark()?SURFACE_SOLID:cardBg, 22);
     bg.setStroke(dp(a, 1), tagBg);
     card.setBackground(bg);
     card.setElevation(dp(a, 2));
@@ -432,8 +414,9 @@ public final class PlannerScreen {
     }
     if (pantry.size() > 4) {
       gap(wrap, 10);
-      add(wrap, text(a, "+ " + (pantry.size() - 4) + " more planned items", 11, true, EMERALD_MID));
+      add(wrap, text(a, "+ " + (pantry.size() - 4) + " more pantry items", 11, true, EMERALD_MID));
     }
+    add(wrap, link(a,"View all pantry items",()->pantryDialog(a)));
     return wrap;
   }
 
@@ -460,7 +443,7 @@ public final class PlannerScreen {
 
     LinearLayout root = column(a);
     GradientDrawable sheetBg = new GradientDrawable();
-    sheetBg.setColor(WHITE);
+    sheetBg.setColor(SURFACE_SOLID);
     float r = dp(a, 28);
     sheetBg.setCornerRadii(new float[] {r, r, r, r, 0, 0, 0, 0});
     root.setBackground(sheetBg);
@@ -492,7 +475,7 @@ public final class PlannerScreen {
 
     TextView closeX = text(a, "✕", 14, true, MUTED);
     closeX.setGravity(Gravity.CENTER);
-    closeX.setBackground(round(a, SURFACE_SOFT, 18));
+    closeX.setBackground(round(a, isDark()?SURFACE_ALT:SURFACE_SOFT, 18));
     closeX.setOnClickListener(v -> dialog.dismiss());
     header.addView(closeX, new LinearLayout.LayoutParams(dp(a, 34), dp(a, 34)));
 
@@ -516,7 +499,7 @@ public final class PlannerScreen {
     if (onPrimary != null && primaryText != null) {
       TextView cancelBtn = text(a, "Cancel", 13, true, MUTED);
       cancelBtn.setGravity(Gravity.CENTER);
-      cancelBtn.setBackground(round(a, SURFACE_SOFT, 15));
+      cancelBtn.setBackground(round(a, isDark()?SURFACE_ALT:SURFACE_SOFT, 15));
       cancelBtn.setPadding(dp(a, 16), dp(a, 13), dp(a, 16), dp(a, 13));
       attachBounceClick(cancelBtn, dialog::dismiss);
       LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(0, -2, 0.36f);
@@ -524,6 +507,7 @@ public final class PlannerScreen {
       footer.addView(cancelBtn, cLp);
 
       TextView primaryBtn = text(a, primaryText, 14, true, WHITE);
+      primaryBtn.setTag("planner_submit");
       primaryBtn.setGravity(Gravity.CENTER);
       GradientDrawable btnBg =
               new GradientDrawable(
@@ -553,6 +537,11 @@ public final class PlannerScreen {
     add(root, footer);
 
     dialog.setContentView(root);
+    a.registerDialog(dialog);
+    dialog.setOnDismissListener(d -> {
+      a.unregisterDialog(dialog);
+      if (activeSheet == dialog) activeSheet = null;
+    });
     if (dialog.getWindow() != null) {
       dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
       dialog
@@ -564,6 +553,15 @@ public final class PlannerScreen {
     root.setTranslationY(350f);
     root.setAlpha(0f);
     dialog.show();
+    if (dialog.getWindow()!=null) {
+      int maxHeight=(int)(a.getResources().getDisplayMetrics().heightPixels*0.88f);
+      int width=a.getResources().getDisplayMetrics().widthPixels;
+      root.measure(View.MeasureSpec.makeMeasureSpec(width,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(0,View.MeasureSpec.UNSPECIFIED));
+      int desired=Math.min(maxHeight,Math.max(dp(a,180),root.getMeasuredHeight()));
+      dialog.getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT,desired);
+      dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+      scroll.setLayoutParams(new LinearLayout.LayoutParams(-1,0,1f));
+    }
     root.animate().translationY(0f).alpha(1f).setDuration(280).start();
     activeSheet = dialog;
   }
@@ -574,7 +572,7 @@ public final class PlannerScreen {
       String val = presets[i];
       TextView chip = text(a, "৳" + val, 11, true, EMERALD_MID);
       chip.setGravity(Gravity.CENTER);
-      GradientDrawable bg = round(a, MINT_SOFT, 10);
+      GradientDrawable bg = round(a, isDark()?MINT:MINT_SOFT, 10);
       bg.setStroke(dp(a, 1), MINT_STROKE);
       chip.setBackground(bg);
       chip.setPadding(dp(a, 8), dp(a, 7), dp(a, 8), dp(a, 7));
@@ -605,7 +603,7 @@ public final class PlannerScreen {
       String qText = prompts[i];
       TextView chip = text(a, qText, 10, true, EMERALD_MID);
       chip.setGravity(Gravity.CENTER);
-      chip.setBackground(round(a, MINT_SOFT, 10));
+      chip.setBackground(round(a, isDark()?MINT:MINT_SOFT, 10));
       chip.setPadding(dp(a, 8), dp(a, 6), dp(a, 8), dp(a, 6));
       attachBounceClick(chip, () -> question.setText(qText));
       LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
@@ -616,609 +614,472 @@ public final class PlannerScreen {
     gap(f, 12);
 
     LinearLayout replyBox = column(a);
-    replyBox.setBackground(round(a, SURFACE_SOFT, 16));
+    replyBox.setBackground(round(a, isDark()?SURFACE_ALT:SURFACE_SOFT, 16));
     replyBox.setPadding(dp(a, 14), dp(a, 12), dp(a, 14), dp(a, 12));
-    replyBox.setVisibility(View.GONE);
-    TextView answer = text(a, "", 13, false, INK);
-    add(replyBox, answer);
-    add(f, replyBox);
-
-    showModernSheet(
-            a,
-            "assistant",
-            MINT_SOFT,
-            EMERALD_MID,
-            "Smart Assistant",
-            "Ask in বাংলা or English for meal & budget ideas",
-            f,
-            "Ask AI  ✦",
-            () -> {
-              String message = question.getText().toString().trim();
-              if (message.isEmpty()) throw new IllegalArgumentException("Please type a question first.");
-              a.task(
-                      "Thinking…",
-                      () -> a.repository().askAi(message),
-                      reply -> {
-                        answer.setText(reply);
-                        replyBox.setVisibility(View.VISIBLE);
-                      });
-            });
+    TextView answer = text(a,"Quick ideas use your store prices. Other questions use online AI.",13,false,INK);
+    answer.setMinLines(3);
+    add(replyBox,answer);
+    add(f,replyBox);
+    PlannerDraft[] suggestion = new PlannerDraft[1];
+    Button review = button(a,"Review suggested basket",()->{
+      if(suggestion[0]!=null)showPlan(a,suggestion[0],0);
+    });
+    review.setVisibility(View.GONE);
+    add(f,review);
+    question.addTextChangedListener(new android.text.TextWatcher(){
+      public void beforeTextChanged(CharSequence s,int start,int count,int after){}
+      public void onTextChanged(CharSequence s,int start,int before,int count){
+        suggestion[0]=null;
+        review.setVisibility(View.GONE);
+        answer.setText("Ask for a meal, breakfast or dinner idea.");
+      }
+      public void afterTextChanged(android.text.Editable e){}
+    });
+    showModernSheet(a,"assistant",MINT_SOFT,EMERALD_MID,"Smart Assistant",
+        "Ask in বাংলা or English for meal & budget ideas",f,"Ask Assistant",()->{
+      String message=Json.required(question.getText().toString(),"Question");
+      if(message.length()>1500)throw new IllegalArgumentException("Use up to 1500 characters.");
+      if(a.taskRunning()){a.toast("Please wait for the current task.");return;}
+      Dialog owner=activeSheet;
+      JSONObject snapshot=a.data();
+      answer.setText("Checking meal ideas…");
+      review.setVisibility(View.GONE);
+      question.clearFocus();
+      if(owner!=null && owner.getWindow()!=null)
+        owner.getWindow().setLayout(-1,(int)(a.getResources().getDisplayMetrics().heightPixels*0.78f));
+      a.task("Finding ideas…",()->{
+        MealIdea idea=quickIdea(message,snapshot);
+        if(idea!=null)return idea;
+        try {
+          String reply=a.repository().askAi(message).trim();
+          if(!reply.isEmpty())return new MealIdea(reply,null);
+        } catch(Exception unavailable) { /* Show actionable guidance in the sheet. */ }
+        return new MealIdea("Online AI unavailable. Try Meal for ৳500, Healthy breakfast or Low-cost dinner for local suggestions.",null);
+      },idea->{
+        if(owner!=activeSheet || !message.equals(question.getText().toString().trim()))return;
+        answer.setText(idea.reply());
+        suggestion[0]=idea.draft();
+        if(suggestion[0]!=null)review.setVisibility(View.VISIBLE);
+        answer.post(()->answer.requestRectangleOnScreen(new android.graphics.Rect(0,0,1,answer.getLineHeight())));
+      },error->{if(owner==activeSheet)answer.setText(a.friendlyError(error));});
+    });
   }
 
-  private static void recipeDialog(StoreActivity a) {
-    LinearLayout f = column(a);
-    String[] names = Arrays.stream(RECIPES).map(RecipeDef::name).toArray(String[]::new);
-    Spinner recipe = select(f, "Choose Dish", names);
-    gap(f, 4);
-    EditText people = input(f, "Number of People", "4");
-    people.setInputType(InputType.TYPE_CLASS_NUMBER);
-    gap(f, 4);
-    EditText budget = input(f, "Budget Limit in BDT (optional)", "");
-    budget.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
-    gap(f, 6);
-    add(f, budgetPresetRow(a, budget, "300", "500", "1000", "2000"));
-    gap(f, 10);
-    add(f, text(a, "Uses live store packs, stock & current prices.", 11, false, MUTED));
-
-    showModernSheet(
-            a,
-            "pantry",
-            0xffe7f6ec,
-            0xff1e7e50,
-            "Recipe to Basket",
-            "Auto-calculate exact ingredients for your meal",
-            f,
-            "Build Plan  ›",
-            () -> {
-              String pStr = people.getText().toString().trim();
-              if (pStr.isEmpty()) throw new IllegalArgumentException("Enter number of people.");
-              int n = Integer.parseInt(pStr);
-              if (n < 1 || n > 20) throw new IllegalArgumentException("People must be between 1 and 20.");
-              double limit =
-                      budget.getText().toString().trim().isEmpty()
-                              ? 0
-                              : Double.parseDouble(budget.getText().toString().trim());
-              RecipeDef def = RECIPES[recipe.getSelectedItemPosition()];
-              List<Need> scaled = new ArrayList<>();
-              for (Need need : def.needs())
-                scaled.add(new Need(need.key(), need.amount() * n, need.unit()));
-              if (activeSheet != null) activeSheet.dismiss();
-              showIngredientPlan(a, def.name() + " · " + n + " people", scaled, limit);
-            });
+  private record MealIdea(String reply,PlannerDraft draft){}
+  private static MealIdea quickIdea(String message,JSONObject snapshot){
+    String q=message.toLowerCase(Locale.ROOT).trim();
+    for(int i=0;i<10;i++)q=q.replace((char)('০'+i),(char)('0'+i));
+    boolean breakfast=q.equals("healthy breakfast")||q.equals("breakfast")||q.equals("সকালের নাস্তা");
+    boolean dinner=q.equals("low-cost dinner")||q.equals("রাতের খাবার");
+    java.util.regex.Matcher amount=java.util.regex.Pattern.compile("(?:৳|bdt *) *([0-9]{1,7})|([0-9]{1,7}) *(?:টাকা|tk|bdt)").matcher(q);
+    boolean priced=amount.find() && q.matches("(?:meal for|what can i cook for|খাবার) *(?:৳|bdt *)? *[0-9]+ *(?:টাকা|tk|bdt)?[?]?|[0-9]+ *টাকা(?:য়|য়|য)? *(?:খাবার|কি রান্না করব)[?]?");
+    if(!breakfast&&!dinner&&!priced){
+      List<Need> recipe=RecipePlanner.preset(q);
+      if(recipe.isEmpty())return null;
+      PlannerDraft draft=new PlannerDraft(q+" · 1 person",0,recipe);
+      PlannerEngine.Result r=calculate(snapshot,draft.needs,draft.anchor,false);
+      int gaps=0;
+      for(PlannerEngine.Coverage row:r.rows())if(row.shortage()>1e-7)gaps++;
+      return new MealIdea("Local recipe · "+draft.title+"\nMatched packs: "+cost(r.nowCents())
+          +(gaps>0?" · "+gaps+" ingredients missing or incomplete.":" · All ingredients covered."),draft);
+    }
+    long limit=priced?100L*Long.parseLong(amount.group(1)!=null?amount.group(1):amount.group(2)):0;
+    if(priced&&limit==0)return new MealIdea("Enter a positive meal budget.",null);
+    String[] dishes=breakfast?new String[]{"egg & toast","egg fried rice"}:
+        new String[]{"khichuri","egg fried rice","vegetable curry"};
+    PlannerDraft best=null;
+    long price=Long.MAX_VALUE;
+    int missing=Integer.MAX_VALUE;
+    for(String dish:dishes){
+      PlannerDraft draft=new PlannerDraft(dish+" · 1 person",limit,RecipePlanner.preset(dish));
+      PlannerEngine.Result r=calculate(snapshot,draft.needs,draft.anchor,true);
+      int gaps=0;
+      for(PlannerEngine.Coverage row:r.rows())if(row.shortage()>1e-7)gaps++;
+      if(gaps==r.rows().size() || (limit>0 && r.nowCents()>limit))continue;
+      if(gaps<missing || (gaps==missing && r.nowCents()<price)){
+        missing=gaps;price=r.nowCents();best=draft;
+      }
+    }
+    if(best==null)return new MealIdea("No matching basket within these limits. Try Budget Rescue or edit the ingredients.",null);
+    return new MealIdea("Local suggestion · "+best.title+"\nMatched packs: "+cost(price)
+        +(missing>0?" · "+missing+" ingredients not fully covered. Their missing cost is excluded.":" · All ingredients covered.")
+        +" Delivery excluded.",best);
   }
 
-  private static void familyDialog(StoreActivity a) {
-    LinearLayout f = column(a);
-    EditText people = input(f, "Family Size (Members)", "4");
-    people.setInputType(InputType.TYPE_CLASS_NUMBER);
-    gap(f, 4);
-    EditText days = input(f, "Duration (Days)", "30");
-    days.setInputType(InputType.TYPE_CLASS_NUMBER);
-    gap(f, 4);
-    EditText budget = input(f, "Target Budget (BDT)", "8000");
-    budget.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
-    gap(f, 6);
-    add(f, budgetPresetRow(a, budget, "3000", "5000", "8000", "12000"));
-    gap(f, 10);
-    add(
-            f,
-            text(
-                    a,
-                    "Estimates rice, dal, oil, egg, milk & daily staples based on household size.",
-                    11,
-                    false,
-                    MUTED));
+  /** Keep the active bottom sheet alive on errors; never report a write before confirmation. */
+  private static <T> void sheetTask(StoreActivity a,String message,Callable<T> work,Consumer<T> success) {
+    if(a.taskRunning()){a.toast("Please wait for the current task.");return;}
+    Dialog sheet=activeSheet!=null && activeSheet.isShowing()?activeSheet:null;
+    if(sheet!=null && sheet.getWindow()!=null){
+      TextView button=sheet.getWindow().getDecorView().findViewWithTag("planner_submit");
+      if(button!=null){button.setContentDescription(button.getText());button.setText(message);}
+      sheet.getWindow().addFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE);sheet.setCancelable(false);
+    }
+    a.task(message,work,result->{
+      unlock(sheet);
+      if(sheet==null || (sheet.isShowing() && activeSheet==sheet)) {
+        try{success.accept(result);}catch(RuntimeException e){a.toast(a.friendlyError(e));}
+      }
+    },error->{unlock(sheet);if(!a.repository().signedIn()){closeSheet();a.navigate("Planner");}a.toast(a.friendlyError(error));});
+  }
+  private static void unlock(Dialog sheet){
+    if(sheet==null || sheet.getWindow()==null)return;
+    TextView button=sheet.getWindow().getDecorView().findViewWithTag("planner_submit");
+    if(button!=null && button.getContentDescription()!=null){button.setText(button.getContentDescription());button.setContentDescription(null);}
+    sheet.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE);sheet.setCancelable(true);
+  }
+  private static void closeSheet(){if(activeSheet!=null)activeSheet.dismiss();}
+  private static void action(LinearLayout parent,String label,Runnable r){
+    StoreActivity a=(StoreActivity)parent.getContext();
+    add(parent,button(a,label,()->{try{r.run();}catch(RuntimeException e){a.toast(a.friendlyError(e));}}));gap(parent,6);
+  }
+  private static CheckBox check(LinearLayout f,String title,boolean enabled){
+    CheckBox c=new CheckBox(f.getContext());c.setText(title);c.setTextColor(INK);c.setChecked(enabled);add(f,c);return c;
+  }
+  private static EditText numeric(LinearLayout f,String label,String value,boolean decimal){
+    EditText e=input(f,label,value);e.setInputType(InputType.TYPE_CLASS_NUMBER|(decimal?InputType.TYPE_NUMBER_FLAG_DECIMAL:0));return e;
+  }
+  private static int integer(EditText e,int min,int max,String label){
+    try{int n=Integer.parseInt(e.getText().toString().trim());if(n>=min&&n<=max)return n;}catch(NumberFormatException ignored){}
+    throw new IllegalArgumentException(label+" must be between "+min+" and "+max+".");
+  }
+  private static double number(EditText e,String label){
+    try{double n=Double.parseDouble(e.getText().toString().trim());if(Double.isFinite(n)&&n>0)return n;}catch(NumberFormatException ignored){}
+    throw new IllegalArgumentException("Enter a positive "+label+".");
+  }
+  private static long budget(EditText e){String s=e.getText().toString().trim();if(s.isEmpty())return 0;return PlannerEngine.cents(Double.parseDouble(s));}
+  private static String cost(long cents){return money(cents/100.0);}
+  private static String dayLabel(LocalDate base,int day){return day==0?"Buy today":"Buy on "+base.plusDays(day);}
+  private static String label(Need n){return n.key()+" · "+PlannerEngine.format(n.amount(),n.unit());}
+  private static String expiry(JSONObject item){String s=item.optString("expiry","");return s.equals("null")?"":s;}
 
-    showModernSheet(
-            a,
-            "profile",
-            0xfffdf5dc,
-            0xffb87314,
-            "Family Essentials",
-            "Smart monthly & weekly grocery estimator",
-            f,
-            "Calculate List  ›",
-            () -> {
-              String pStr = people.getText().toString().trim();
-              String dStr = days.getText().toString().trim();
-              String bStr = budget.getText().toString().trim();
-              if (pStr.isEmpty() || dStr.isEmpty() || bStr.isEmpty())
-                throw new IllegalArgumentException("Please fill in all fields.");
+  public static void recipeDialog(StoreActivity a) {
+    LinearLayout f=column(a);
+    EditText dish=input(f,"Dish name (Bangla or English)","Kacchi Biryani");
+    Spinner preset=select(f,"Quick recipe (optional)",new String[]{"Type any dish","Kacchi Biryani","Chicken Biryani","Khichuri","Egg Fried Rice","Chicken Roast","Vegetable Curry","Egg & Toast"});
+    preset.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){
+      public void onItemSelected(AdapterView<?> parent,View view,int pos,long id){if(pos>0)dish.setText(parent.getItemAtPosition(pos).toString());}
+      public void onNothingSelected(AdapterView<?> parent){}
+    });
+    EditText people=numeric(f,"Number of people","4",false);
+    EditText limit=numeric(f,"Budget in BDT (optional)","",true);
+    CheckBox ai=check(f,"Use AI even for a built-in recipe",false);
+    add(f,text(a,"Quantities are editable estimates. AI suggests ingredients only; real prices and stock come from your store. No automatic order.",11,false,MUTED));
+    action(f,"Enter ingredients manually",()->manualList(a,dish.getText().toString().trim(),budget(limit)));
+    showModernSheet(a,"pantry",MINT_SOFT,EMERALD_MID,"Recipe to Basket","Any dish, any family size",f,"Build plan",()->{
+      String name=Json.required(dish.getText().toString(),"Dish name");if(name.length()>120)throw new IllegalArgumentException("Use a shorter dish name.");
+      int n=integer(people,1,20,"People");long b=budget(limit);
+      String title=name+" for "+n+" people";if(title.length()>100)title=title.substring(0,100);
+      final String planTitle=title;
+      List<Need> offline=RecipePlanner.preset(name);
+      if(!ai.isChecked()&&!offline.isEmpty()){
+        showPlan(a,new PlannerDraft(planTitle,b,new RecipePlanner(n,offline).generate()),0);return;
+      }
+      sheetTask(a,"Generating recipe...",()->{
+        JSONObject response=a.repository().recipeIngredients(name);
+        JSONArray entries=response.optJSONArray("ingredients");
+        if(entries==null||entries.length()<1||entries.length()>24)throw new IllegalArgumentException("AI returned invalid ingredients. Try manual entry.");
+        List<Need> needs=new ArrayList<>();
+        for(int i=0;i<entries.length();i++){
+          JSONObject item=entries.optJSONObject(i);
+          if(item==null||!(item.opt("amount") instanceof Number))throw new IllegalArgumentException("AI returned an invalid ingredient amount.");
+          Need need=new Need(item.optString("name"),item.optDouble("amount",Double.NaN),item.optString("unit"));
+          if(need.amount()>5000)throw new IllegalArgumentException("AI amount is too large for one serving; enter it manually.");
+          needs.add(need);
+        }
+        return new PlannerDraft(planTitle,b,new RecipePlanner(n,needs).generate());
+      },draft->showPlan(a,draft,0));
+    });
+  }
 
-              int family = Integer.parseInt(pStr);
-              int d = Integer.parseInt(dStr);
-              double limit = Double.parseDouble(bStr);
-
-              if (family < 1 || family > 20 || d < 1 || d > 60 || limit <= 0)
-                throw new IllegalArgumentException("Use 1–20 people, 1–60 days & positive budget.");
-
-              double scale = family * d;
-              List<Need> needs =
-                      Arrays.asList(
-                              new Need("rice", 300 * scale, "g"),
-                              new Need("lentils", 60 * scale, "g"),
-                              new Need("potato", 100 * scale, "g"),
-                              new Need("onion", 40 * scale, "g"),
-                              new Need("oil", 25 * scale, "ml"),
-                              new Need("salt", 5 * scale, "g"),
-                              new Need("egg", 1 * scale, "pc"),
-                              new Need("milk", 100 * scale, "ml"));
-
-              if (activeSheet != null) activeSheet.dismiss();
-              showIngredientPlan(
-                      a, "Family staples · " + family + " people / " + d + " days", needs, limit);
-            });
+  public static void familyDialog(StoreActivity a) {
+    LinearLayout f=column(a);
+    EditText people=numeric(f,"Family members","4",false);
+    EditText days=numeric(f,"Number of days","30",false);
+    LinearLayout durations=row(a);for(String d:new String[]{"7","15","30"})durations.addView(link(a,d+" days",()->days.setText(d)),new LinearLayout.LayoutParams(0,-2,1));add(f,durations);
+    EditText limit=numeric(f,"Total budget in BDT (optional)","8000",true);
+    Spinner storage=select(f,"Storage / shopping frequency",new String[]{"No refrigerator / shop daily","Small refrigerator / small batches","Larger refrigerator / frequent shopping"});storage.setSelection(1);
+    CheckBox food=check(f,"Rice, dal, spices, vegetables and fruit",true);
+    CheckBox animal=check(f,"Fish, chicken and eggs",true);
+    CheckBox dairy=check(f,"Milk and yogurt",true);
+    CheckBox care=check(f,"Hand wash and personal care",true);
+    Spinner wash=select(f,"Bathing preference",new String[]{"Soap / bathing bar","Body wash"});
+    CheckBox cleaning=check(f,"Dishwashing, laundry and household cleaning",true);
+    Spinner dish=select(f,"Dishwashing preference",new String[]{"Vim / dishwashing bar","Dishwashing liquid"});
+    CheckBox baby=check(f,"Baby diapers (one child; edit as needed)",false);
+    CheckBox sanitary=check(f,"Sanitary pads (optional; edit as needed)",false);
+    add(f,text(a,"Editable average-use estimates, not a dietary prescription. Household supplies use separate consumption rates. Fresh purchases are split into smaller batches; follow actual expiry labels and refrigeration instructions.",11,false,MUTED));
+    showModernSheet(a,"profile",MINT_SOFT,EMERALD_MID,"Family Essentials","Food and everyday household needs",f,"Calculate list",()->{
+      int n=integer(people,1,20,"Family size"),d=integer(days,1,60,"Days");long b=budget(limit);
+      GroceryPlanner planner=new HouseholdPlanner(n,d,storage.getSelectedItemPosition(),food.isChecked(),animal.isChecked(),dairy.isChecked(),care.isChecked(),cleaning.isChecked(),wash.getSelectedItemPosition()==0,dish.getSelectedItemPosition()==0,baby.isChecked(),sanitary.isChecked());
+      showPlan(a,new PlannerDraft("Family Essentials · "+n+" people / "+d+" days",b,planner.generate()),0);
+    });
   }
 
   private static void budgetDialog(StoreActivity a) {
-    LinearLayout f = column(a);
-    EditText amount = input(f, "Maximum Budget (BDT)", "1000");
-    amount.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
-    gap(f, 6);
-    add(f, budgetPresetRow(a, amount, "500", "1000", "2000", "3000"));
-    gap(f, 10);
-    add(
-            f,
-            text(
-                    a,
-                    "We will build a balanced basket with maximum variety within your budget.",
-                    11,
-                    false,
-                    MUTED));
-
-    showModernSheet(
-            a,
-            "wallet",
-            0xfffdeee8,
-            0xffc85a32,
-            "Budget Rescue",
-            "Get the most essentials within your limit",
-            f,
-            "Build Basket  ›",
-            () -> {
-              String valStr = amount.getText().toString().trim();
-              if (valStr.isEmpty()) throw new IllegalArgumentException("Enter a budget amount.");
-              double value = Double.parseDouble(valStr);
-              if (value <= 0 || !Double.isFinite(value))
-                throw new IllegalArgumentException("Enter a positive budget.");
-              if (activeSheet != null) activeSheet.dismiss();
-              suggestBudgetBasket(a, value);
-            });
+    LinearLayout f=column(a);EditText max=numeric(f,"Maximum grocery budget (BDT)","1000",true);
+    add(f,budgetPresetRow(a,max,"500","1000","2000","3000"));
+    EditText people=numeric(f,"People","4",false),days=numeric(f,"Days of essentials","2",false);
+    add(f,text(a,"Prioritizes rice, dal, oil, vegetables and protein. Select the quantities that fit the budget; unavailable and unaffordable needs remain visible.",11,false,MUTED));
+    showModernSheet(a,"wallet",MINT_SOFT,EMERALD_MID,"Budget Rescue","Build an affordable basket",f,"Build basket",()->{
+      long b=PlannerEngine.cents(number(max,"budget"));int n=integer(people,1,20,"People"),d=integer(days,1,7,"Days");double scale=n*d;
+      List<Need> needs=Arrays.asList(new Need("rice",220*scale,"g"),new Need("lentils",40*scale,"g"),new Need("oil",18*scale,"ml"),new Need("salt",3*scale,"g"),new Need("egg",0.5*scale,"pc"),new Need("potato",60*scale,"g"),new Need("onion",30*scale,"g"),new Need("carrot",40*scale,"g"),new Need("tomato",40*scale,"g"),new Need("banana",0.5*scale,"pc"));
+      showPlan(a,new PlannerDraft("Budget Rescue · "+n+" people / "+d+" days",b,needs),0);
+    });
   }
 
-  private static void freshnessDialog(StoreActivity a) {
-    List<JSONObject> pantry = Json.list(a.data(), "pantry");
-    pantry.sort(
-            Comparator.comparing(
-                    x -> {
-                      try {
-                        return LocalDate.parse(x.optString("expiry"));
-                      } catch (Exception e) {
-                        return LocalDate.MAX;
-                      }
-                    }));
-
-    LinearLayout f = column(a);
-    if (pantry.isEmpty()) {
-      add(
-              f,
-              text(
-                      a,
-                      "No pantry items tracked yet. Add items with expiry dates to avoid food waste.",
-                      12,
-                      false,
-                      MUTED));
-      showModernSheet(
-              a,
-              "leaf",
-              0xffe8f3fc,
-              0xff2168a8,
-              "Freshness Basket",
-              "Track best-before dates & use fresh first",
-              f,
-              "+ Add Ingredient",
-              () -> {
-                if (activeSheet != null) activeSheet.dismiss();
-                editPantry(a, new JSONObject());
-              });
-      return;
+  private static void pantryDialog(StoreActivity a){
+    LinearLayout f=column(a);List<JSONObject> items=Json.list(a.data(),"pantry");
+    add(f,text(a,"Track what you already have. Only usable, matching quantities are deducted from plans. Pantry changes are saved to your current account.",11,false,MUTED));gap(f,8);
+    if(items.isEmpty())add(f,text(a,"Your pantry is empty. Add groceries or household items.",13,false,MUTED));
+    for(JSONObject item:items){
+      LinearLayout c=card(a);add(c,text(a,item.optString("name"),14,true,INK));
+      add(c,text(a,item.optString("quantity")+" "+item.optString("unit")+(expiry(item).isEmpty()?" · No expiry recorded":" · Best before "+expiry(item)),12,false,MUTED));
+      LinearLayout buttons=row(a);buttons.addView(link(a,"Edit / consume",()->editPantry(a,item)),new LinearLayout.LayoutParams(0,-2,1));
+      buttons.addView(link(a,"Remove",()->confirmPantryDelete(a,item)),new LinearLayout.LayoutParams(0,-2,1));add(c,buttons);add(f,c);gap(f,8);
     }
-
-    int shown = 0;
-    for (JSONObject item : pantry) {
-      String expiry = item.optString("expiry");
-      if (expiry.isEmpty() || shown++ >= 8) continue;
-      long days;
-      try {
-        days = ChronoUnit.DAYS.between(LocalDate.now(), LocalDate.parse(expiry));
-      } catch (Exception e) {
-        continue;
-      }
-      boolean urgent = days <= 3;
-      String state =
-              days < 0
-                      ? "Expired — check before use"
-                      : days == 0
-                        ? "Use today!"
-                        : days <= 3 ? "Use within " + days + " days" : "Best before " + expiry;
-
-      LinearLayout cardRow = row(a);
-      cardRow.setGravity(Gravity.CENTER_VERTICAL);
-      cardRow.setBackground(round(a, urgent ? 0xfffdeee8 : SURFACE_SOFT, 14));
-      cardRow.setPadding(dp(a, 12), dp(a, 10), dp(a, 12), dp(a, 10));
-      cardRow.addView(
-              iconBubble(
-                      a,
-                      "leaf",
-                      urgent ? 0xfff9d8cc : MINT_SOFT,
-                      urgent ? 0xffc85a32 : EMERALD_MID,
-                      34),
-              new LinearLayout.LayoutParams(dp(a, 34), dp(a, 34)));
-
-      LinearLayout copy = column(a);
-      copy.setPadding(dp(a, 10), 0, 0, 0);
-      add(copy, text(a, item.optString("name"), 13, true, INK));
-      add(copy, text(a, state, 11, true, urgent ? 0xffc85a32 : MUTED));
-      cardRow.addView(copy, new LinearLayout.LayoutParams(0, -2, 1));
-      add(f, cardRow);
-      gap(f, 8);
+    showModernSheet(a,"pantry",MINT_SOFT,EMERALD_MID,"My Pantry",items.size()+" recorded items",f,"Add item",()->editPantry(a,new JSONObject()));
+  }
+  private static void confirmPantryDelete(StoreActivity a,JSONObject item){
+    LinearLayout f=column(a);add(f,text(a,"Remove "+item.optString("name")+" from your pantry?",14,false,INK));
+    showModernSheet(a,"pantry",MINT_SOFT,EMERALD_MID,"Remove pantry item","This does not affect store inventory",f,"Remove",()->sheetTask(a,"Removing item...",()->a.repository().mutate("pantry.delete",Json.obj("id",item.optString("id"))),receipt->{closeSheet();a.navigate("Planner");pantryDialog(a);a.toast(receipt.optBoolean("refresh_pending")?"Removed; refresh pending.":"Pantry item removed.");}));
+  }
+  private static void editPantry(StoreActivity a,JSONObject item){
+    LinearLayout f=column(a);EditText name=input(f,"Ingredient or household product",item.optString("name"));
+    EditText qty=numeric(f,"Quantity remaining",item.optString("quantity","1"),true);
+    String[] choices={"g","kg","ml","L","pc","dozen"};Spinner units=select(f,"Unit",choices);
+    units.setSelection(Math.max(0,Arrays.asList(choices).indexOf(item.optString("unit"))));
+    EditText exp=input(f,"Best before YYYY-MM-DD (optional)",expiry(item));
+    final String pantryId=item.optString("id").isEmpty()?UUID.randomUUID().toString():item.optString("id");
+    add(f,text(a,"Use Edit to record consumption, or Remove when finished. Items past their recorded date will not be counted in plans.",11,false,MUTED));
+    showModernSheet(a,"pantry",MINT_SOFT,EMERALD_MID,"Pantry item","Record what is at home",f,"Save item",()->{
+      String n=Json.required(name.getText().toString(),"Name");if(n.length()>100)throw new IllegalArgumentException("Use a shorter name.");
+      PlannerEngine.Measure m=PlannerEngine.normalize(number(qty,"quantity"),units.getSelectedItem().toString());
+      if(m.amount()>100000)throw new IllegalArgumentException("Maximum pantry quantity is 100,000 base units.");
+      String date=exp.getText().toString().trim();if(!date.isEmpty())LocalDate.parse(date);
+      JSONObject payload=Json.obj("id",pantryId,"name",n,"quantity",m.amount(),"unit",m.unit(),"expiry",date);
+      sheetTask(a,"Saving pantry item...",()->a.repository().mutate("pantry.save",payload),receipt->{closeSheet();a.navigate("Planner");pantryDialog(a);a.toast(receipt.optBoolean("refresh_pending")?"Saved; refresh pending.":"Pantry item saved.");});
+    });
+  }
+  private static LocalDate expiryDate(JSONObject item){try{return LocalDate.parse(expiry(item));}catch(RuntimeException e){return LocalDate.MAX;}}
+  private static void freshnessDialog(StoreActivity a){
+    List<JSONObject> items=Json.list(a.data(),"pantry");items.sort(Comparator.comparing(PlannerScreen::expiryDate));
+    LinearLayout f=column(a);add(f,text(a,"Recorded dates are reminders, not guarantees of food safety. Follow product labels and storage instructions; do not use spoiled items.",11,false,MUTED));gap(f,10);
+    if(items.isEmpty())add(f,text(a,"No pantry items yet.",13,false,MUTED));
+    for(JSONObject item:items){
+      LocalDate date=expiryDate(item);long d=date.equals(LocalDate.MAX)?Long.MAX_VALUE:ChronoUnit.DAYS.between(LocalDate.now(),date);
+      String status=d==Long.MAX_VALUE?"No valid date recorded":d<0?"Past recorded date — excluded from plan":d==0?"Recorded date is today":d<=3?"Due in "+d+" days":"Best before "+date;
+      LinearLayout c=card(a);add(c,text(a,item.optString("name")+" · "+item.optString("quantity")+" "+item.optString("unit"),13,true,INK));
+      add(c,text(a,status,11,true,d<=3?0xffc85a32:MUTED));add(c,link(a,"Edit pantry item",()->editPantry(a,item)));add(f,c);gap(f,6);
     }
-
-    if (shown == 0) {
-      add(
-              f,
-              text(a, "Add best-before dates to your pantry items to see expiry alerts.", 12, false, MUTED));
-    }
-
-    showModernSheet(
-            a,
-            "leaf",
-            0xffe8f3fc,
-            0xff2168a8,
-            "Freshness Basket",
-            "Prioritize items nearing expiry",
-            f,
-            null,
-            null);
+    action(f,"Plan smaller fresh purchases",()->familyDialog(a));
+    action(f,"Manage my pantry",()->pantryDialog(a));
+    showModernSheet(a,"leaf",MINT_SOFT,EMERALD_MID,"Freshness Basket","Expiry reminders and shopping schedule",f,null,null);
   }
 
-  private static void editPantry(StoreActivity a, JSONObject item) {
-    LinearLayout f = column(a);
-    EditText name = input(f, "Ingredient Name", item.optString("name"));
-    gap(f, 4);
-    EditText amount = input(f, "Quantity", item.optString("quantity", "1"));
-    amount.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
-    gap(f, 4);
-    Spinner units = select(f, "Unit", new String[] {"g", "ml", "pc"});
-    units.setSelection(
-            Math.max(0, Arrays.asList("g", "ml", "pc").indexOf(item.optString("unit"))));
-    gap(f, 4);
-    EditText expiry = input(f, "Best Before YYYY-MM-DD (optional)", item.optString("expiry"));
-
-    showModernSheet(
-            a,
-            "plus",
-            0xffe8f3fc,
-            0xff2168a8,
-            "Pantry Item",
-            "Save what you already have in your kitchen",
-            f,
-            "Save Item",
-            () -> {
-              String n = Json.required(name.getText().toString(), "Ingredient");
-              String date = expiry.getText().toString().trim();
-              if (!date.isEmpty()) LocalDate.parse(date);
-              double qty = Double.parseDouble(amount.getText().toString().trim());
-              if (qty <= 0 || !Double.isFinite(qty))
-                throw new IllegalArgumentException("Enter a positive quantity.");
-              a.mutate(
-                      "pantry.save",
-                      Json.obj(
-                              "id", item.optString("id"),
-                              "name", n,
-                              "quantity", qty,
-                              "unit", units.getSelectedItem().toString(),
-                              "expiry", date));
-              if (activeSheet != null) activeSheet.dismiss();
-              a.toast(n + " saved to pantry!");
-            });
+  private static PlannerEngine.Result calculate(JSONObject data,List<Need> needs,LocalDate today,boolean prioritizeCost){
+    Map<Long,Integer> cart=new HashMap<>();for(JSONObject c:Json.list(data,"cart"))cart.merge(c.optLong("product_id"),c.optInt("quantity"),Integer::sum);
+    List<PlannerEngine.Product> products=new ArrayList<>();
+    for(JSONObject p:Json.list(data,"products")){
+      if(!p.optBoolean("active",true)||p.optInt("stock")<=0
+          ||p.optBoolean("sample_price")||p.optBoolean("sample_stock"))continue;
+      try{long id=p.optLong("id");products.add(new PlannerEngine.Product(id,p.optString("name"),p.optString("category"),p.optString("unit"),PlannerEngine.cents(p.optDouble("price",Double.NaN)),p.optInt("stock"),cart.getOrDefault(id,0)));}catch(RuntimeException ignored){}
+    }
+    List<PlannerEngine.Pantry> pantry=new ArrayList<>();
+    for(JSONObject p:Json.list(data,"pantry"))try{
+      PlannerEngine.Measure m=PlannerEngine.normalize(p.optDouble("quantity",Double.NaN),p.optString("unit"));
+      pantry.add(new PlannerEngine.Pantry(p.optString("name"),m.amount(),m.unit(),expiry(p)));
+    }catch(RuntimeException ignored){}
+    return PlannerEngine.plan(needs,products,pantry,today,prioritizeCost);
   }
-
-  static void showIngredientPlan(
-          StoreActivity a, String title, List<Need> needs, double budget) {
-    List<PlanItem> plan = new ArrayList<>();
-    List<String> missing = new ArrayList<>();
-    double total = 0;
-    for (Need need : needs) {
-      JSONObject product = findProduct(a.data(), need.key());
-      if (product.length() == 0) {
-        missing.add(capitalize(need.key()) + " · " + formatNeed(need));
-        continue;
-      }
-      double pack = packAmount(product.optString("unit"), need.unit());
-      int qty = Math.max(1, (int) Math.ceil(need.amount() / Math.max(0.0001, pack)));
-      qty = Math.min(qty, Math.max(0, product.optInt("stock", 0)));
-      if (qty <= 0) {
-        missing.add(capitalize(need.key()) + " · out of stock");
-        continue;
-      }
-      total += qty * product.optDouble("price");
-      plan.add(new PlanItem(product, qty, formatNeed(need)));
-    }
-
-    LinearLayout f = column(a);
-    for (PlanItem item : plan) {
-      LinearLayout line = row(a);
-      line.setGravity(Gravity.CENTER_VERTICAL);
-      line.setBackground(round(a, SURFACE_SOFT, 14));
-      line.setPadding(dp(a, 10), dp(a, 9), dp(a, 12), dp(a, 9));
-
-      StoreImage image =
-              new StoreImage(
-                      a, item.product().optString("icon", "basket"), item.product().optString("image_url"));
-      line.addView(image, new LinearLayout.LayoutParams(dp(a, 40), dp(a, 40)));
-
-      LinearLayout copy = column(a);
-      copy.setPadding(dp(a, 10), 0, 0, 0);
-      add(copy, text(a, item.product().optString("name"), 12, true, INK));
-      gap(copy, 2);
-      add(
-              copy,
-              text(
-                      a,
-                      "Need " + item.reason() + " · " + item.quantity() + " × " + item.product().optString("unit"),
-                      10,
-                      false,
-                      MUTED));
-      line.addView(copy, new LinearLayout.LayoutParams(0, -2, 1));
-      line.addView(
-              text(a, money(item.quantity() * item.product().optDouble("price")), 12, true, EMERALD_MID));
-      add(f, line);
-      gap(f, 8);
-    }
-
-    if (!missing.isEmpty()) {
-      add(f, text(a, "Not matched in catalog: " + String.join(", ", missing), 10, false, MUTED));
-      gap(f, 10);
-    }
-
-    LinearLayout summary = column(a);
-    summary.setBackground(round(a, MINT_SOFT, 16));
-    summary.setPadding(dp(a, 14), dp(a, 12), dp(a, 14), dp(a, 12));
-    add(summary, text(a, "Estimated Total:  " + money(total), 16, true, EMERALD_DARK));
-    if (budget > 0) {
-      gap(summary, 3);
-      add(
-              summary,
-              text(
-                      a,
-                      total <= budget
-                              ? "✓ Budget remaining: " + money(budget - total)
-                              : "⚠ Over budget by: " + money(total - budget),
-                      11,
-                      true,
-                      total <= budget ? EMERALD_MID : 0xffc85a32));
-    }
-    add(f, summary);
-
-    if (plan.isEmpty()) {
-      showModernSheet(a, "pantry", MINT_SOFT, EMERALD_MID, title, "No matching items found", f, null, null);
-      return;
-    }
-
-    final List<PlanItem> items = new ArrayList<>(plan);
-    showModernSheet(
-            a,
-            "pantry",
-            MINT_SOFT,
-            EMERALD_MID,
-            title,
-            items.size() + " matched packs ready for cart",
-            f,
-            "Add All to Cart  🛒",
-            () -> {
-              if (activeSheet != null) activeSheet.dismiss();
-              a.task(
-                      "Adding plan to cart…",
-                      () -> {
-                        int added = 0;
-                        for (PlanItem item : items) {
-                          long id = item.product().optLong("id");
-                          int current =
-                                  Json.find(a.repository().snapshot(), "cart", "product_id", id)
-                                          .optInt("quantity");
-                          int stock = item.product().optInt("stock", 0);
-                          int next = Math.min(Math.min(99, stock), current + item.quantity());
-                          if (next <= current) continue;
-                          a.repository().mutate("cart.set", Json.obj("product_id", id, "quantity", next));
-                          added++;
-                        }
-                        return added;
-                      },
-                      added -> {
-                        a.navigate("Cart");
-                        a.toast(
-                                added
-                                        + " planned item"
-                                        + (added == 1 ? "" : "s")
-                                        + " added to your cart.");
-                      });
-            });
+  private record Selection(PlannerEngine.Line line,CheckBox check,EditText quantity){}
+  private record CartEntry(long id,int quantity,long price,String unit){}
+  private static final class CartSubmission {
+    final String requestId=UUID.randomUUID().toString();
+    String signature="";volatile boolean attempted;
   }
+  private static List<CartEntry> selection(List<Selection> rows){
+    Map<Long,CartEntry> entries=new LinkedHashMap<>();
+    for(Selection s:rows){if(!s.check().isChecked())continue;
+      int q=integer(s.quantity(),1,s.line().packs(),"Packs");PlannerEngine.Product p=s.line().product();CartEntry old=entries.get(p.id());
+      entries.put(p.id(),new CartEntry(p.id(),q+(old==null?0:old.quantity()),p.priceCents(),p.pack()));
+    }
+    return new ArrayList<>(entries.values());
+  }
+  private static long selectedCost(List<CartEntry> entries){long total=0;for(CartEntry e:entries)total+=e.price()*e.quantity();return total;}
 
-  // =========================================================================
-  // EXACT PRODUCT MATCHING & UNIT CONVERSION ENGINE
-  // =========================================================================
-
-  private static JSONObject findProduct(JSONObject data, String key) {
-    JSONObject bestNameMatch = new JSONObject();
-    double bestNamePrice = Double.MAX_VALUE;
-
-    JSONObject bestSubMatch = new JSONObject();
-    double bestSubPrice = Double.MAX_VALUE;
-
-    for (JSONObject p : Json.list(data, "products")) {
-      if (!p.optBoolean("active", true) || p.optInt("stock", 0) <= 0) continue;
-
-      String name = p.optString("name").toLowerCase(Locale.ROOT);
-      String sub = p.optString("subcategory").toLowerCase(Locale.ROOT);
-      double price = p.optDouble("price", Double.MAX_VALUE);
-
-      if (matchesIngredient(name, key)) {
-        if (price < bestNamePrice) {
-          bestNameMatch = p;
-          bestNamePrice = price;
+  private static void showPlan(StoreActivity a,PlannerDraft draft,int day){
+    PlannerDraft current=draft.current();JSONObject snapshot=a.data();
+    // Calculate large lists off the UI thread, using an immutable snapshot.
+    sheetTask(a,"Matching pantry and store packs...",()->calculate(snapshot,current.needs,current.anchor,current.budget>0),result->renderPlan(a,current,result,day));
+  }
+  private static void renderPlan(StoreActivity a,PlannerDraft draft,PlannerEngine.Result result,int day){
+    LinearLayout f=column(a);
+    add(f,text(a,"Matched packs only: "+cost(result.nowCents()+result.laterCents()),15,true,isDark()?INK:EMERALD_DARK));
+    add(f,text(a,"Today: "+cost(result.nowCents())+" · Later: "+cost(result.laterCents()),12,false,MUTED));
+    if(draft.budget>0)add(f,text(a,"Budget: "+cost(draft.budget)+(result.nowCents()+result.laterCents()>draft.budget?" · Full plan exceeds budget":" · Matched packs within budget"),12,true,result.nowCents()+result.laterCents()>draft.budget?0xffc85a32:EMERALD_MID));
+    add(f,text(a,"Estimate excludes delivery, unavailable items and catalog items awaiting price/stock review. Current cart is not treated as pantry. Future stock/price is not guaranteed; only today's selected packs can be added.",11,false,MUTED));
+    gap(f,8);
+    TreeMap<Integer,List<PlannerEngine.Coverage>> groups=new TreeMap<>();
+    for(PlannerEngine.Coverage c:result.rows())groups.computeIfAbsent(c.need().day(),d->new ArrayList<>()).add(c);
+    int shortageCount=0;for(PlannerEngine.Coverage c:result.rows())if(c.shortage()>1e-7)shortageCount++;
+    if(shortageCount>0)add(f,text(a,shortageCount+" requirements are partly or fully unavailable. Review shortages before buying.",12,true,0xffc85a32));
+    final int reviewDay=groups.containsKey(day)?day:groups.firstKey();
+    if(shortageCount>0){
+      add(f,text(a,"Missing quantities are excluded from the total. Add them to your shopping list or edit the ingredient names and units.",12,false,MUTED));
+      action(f,"Review missing ingredients",()->{
+        LinearLayout missing=column(a);
+        for(PlannerEngine.Coverage row:result.rows())if(row.shortage()>1e-7){
+          Need need=row.need();
+          add(missing,text(a,dayLabel(draft.anchor,need.day())+" · "+need.key()+" · "+PlannerEngine.format(row.shortage(),need.unit()),13,false,INK));
         }
-      } else if (matchesIngredient(sub, key)) {
-        if (price < bestSubPrice) {
-          bestSubMatch = p;
-          bestSubPrice = price;
+        showModernSheet(a,"pantry",MINT_SOFT,EMERALD_MID,"Missing ingredients","Not included in your cart",missing,"Back to plan",()->renderPlan(a,draft,result,reviewDay));
+      });
+    }
+    if(!groups.containsKey(day))day=groups.keySet().iterator().next();
+    final int selectedDay=day;
+    if(groups.size()>1){
+      List<Integer> dates=new ArrayList<>(groups.keySet());String[] values=new String[dates.size()];
+      for(int i=0;i<dates.size();i++)values[i]=dayLabel(draft.anchor,dates.get(i));
+      Spinner batch=select(f,"Shopping schedule",values);batch.setSelection(dates.indexOf(day));
+      batch.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){public void onItemSelected(AdapterView<?> p,View v,int pos,long id){int next=dates.get(pos);if(next!=selectedDay)renderPlan(a,draft,result,next);}public void onNothingSelected(AdapterView<?> p){}});
+    }
+    add(f,text(a,dayLabel(draft.anchor,day),15,true,INK));gap(f,6);
+    List<Selection> selections=new ArrayList<>();long remaining=draft.budget==0?Long.MAX_VALUE:draft.budget;
+    for(PlannerEngine.Coverage c:groups.get(day)){
+      LinearLayout box=card(a);Need n=c.need();add(box,text(a,label(n),13,true,INK));
+      if(c.pantry()>1e-7)add(box,text(a,"From pantry: "+PlannerEngine.format(c.pantry(),n.unit()),11,true,EMERALD_MID));
+      if(c.shortage()>1e-7){
+        String reason=c.lines().isEmpty()?"No eligible pack in stock for this unit.":"Available stock covers only part of this amount.";
+        add(box,text(a,"Missing: "+PlannerEngine.format(c.shortage(),n.unit())+" · "+reason,11,true,0xffc85a32));
+      }
+      for(PlannerEngine.Line line:c.lines()){
+        PlannerEngine.Product p=line.product();
+        add(box,text(a,p.name()+" · "+line.packs()+" × "+p.pack()+" · "+cost(line.cost()),12,false,INK));
+        double extra=line.packAmount()*line.packs()-line.covered();if(extra>1e-7)add(box,text(a,"Pack rounding: "+PlannerEngine.format(extra,n.unit())+" extra; check storage before buying.",10,false,MUTED));
+        if(day==0){
+          int q=(int)Math.min(line.packs(),remaining/p.priceCents());
+          LinearLayout pick=row(a);CheckBox selected=new CheckBox(a);selected.setText("Add packs");selected.setTextColor(INK);selected.setChecked(q>0);pick.addView(selected,new LinearLayout.LayoutParams(0,-2,1));
+          EditText count=field(a,"Packs");count.setInputType(InputType.TYPE_CLASS_NUMBER);count.setText(String.valueOf(Math.max(1,q)));pick.addView(count,new LinearLayout.LayoutParams(dp(a,70),-2));
+          add(box,pick);selections.add(new Selection(line,selected,count));remaining-=q*p.priceCents();
         }
       }
+      if(c.lines().isEmpty()&&c.shortage()<1e-7)add(box,text(a,"Already covered by pantry",11,true,EMERALD_MID));
+      add(f,box);gap(f,6);
     }
-    return bestNameMatch.length() > 0 ? bestNameMatch : bestSubMatch;
+    TextView selectedTotal=text(a,"",13,true,isDark()?INK:EMERALD_DARK);if(day==0)add(f,selectedTotal);
+    Runnable update=()->{try{long sum=selectedCost(selection(selections));selectedTotal.setText("Selected today: "+cost(sum)+(draft.budget>0&&sum>draft.budget?" · Over budget":""));}catch(RuntimeException ex){selectedTotal.setText("Enter valid selected pack quantities.");}};
+    for(Selection s:selections){s.check().setOnCheckedChangeListener((v,c)->update.run());s.quantity().addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int start,int count,int after){}public void onTextChanged(CharSequence s,int start,int before,int count){update.run();}public void afterTextChanged(android.text.Editable e){}});}
+    update.run();
+    action(f,"Edit requirements for this day",()->editNeeds(a,draft,selectedDay));
+    action(f,"Save shopping list",()->saveList(a,draft,false));
+    if(!draft.id.isEmpty())action(f,"Save as a new copy",()->saveList(a,draft,true));
+    action(f,"View current cart",()->{closeSheet();a.navigate("Cart");});
+    action(f,"Refresh store and replan",()->sheetTask(a,"Refreshing prices and stock...",()->a.repository().refresh(),snapshot->showPlan(a,draft,selectedDay)));
+    if(day>0)add(f,text(a,"Save this schedule and reopen on the planned date. Future batches are never ordered automatically.",11,true,MUTED));
+    boolean canAdd=day==0&&!selections.isEmpty();
+    CartSubmission submission=new CartSubmission();
+    showModernSheet(a,"pantry",MINT_SOFT,EMERALD_MID,draft.title,"Review quantities, stock and budget",f,canAdd?"Add selected to cart":null,canAdd?()->addSelected(a,draft,selections,submission):null);
   }
-
-  private static boolean matchesIngredient(String text, String key) {
-    if (text == null || text.isEmpty()) return false;
-
-    Map<String, String[]> aliases = new HashMap<>();
-    aliases.put(
-            "rice", new String[] {"rice", "chal", "miniket", "nazirshail", "chinigura", "basmati"});
-    aliases.put("lentils", new String[] {"lentil", "lentils", "dal", "daal", "mosur", "moshur"});
-    aliases.put("potato", new String[] {"potato", "potatoes", "aloo", "alu"});
-    aliases.put("onion", new String[] {"onion", "onions", "peyaj", "piaj"});
-    aliases.put("oil", new String[] {"oil", "soyabean", "soybean", "mustard oil"});
-    aliases.put("salt", new String[] {"salt", "lobon"});
-    aliases.put("egg", new String[] {"egg", "eggs", "dim"});
-    aliases.put("milk", new String[] {"milk", "dudh"});
-    aliases.put("chicken", new String[] {"chicken", "broiler", "sonali"});
-    aliases.put("carrot", new String[] {"carrot", "carrots", "gajor"});
-    aliases.put("garlic", new String[] {"garlic", "roshun"});
-    aliases.put("ginger", new String[] {"ginger", "ada"});
-    aliases.put("yogurt", new String[] {"yogurt", "yoghurt", "doi", "curd"});
-    aliases.put("spices", new String[] {"spice", "spices", "masala", "moshla"});
-    aliases.put("tomato", new String[] {"tomato", "tomatoes"});
-    aliases.put("bread", new String[] {"bread", "loaf", "pauruti"});
-
-    for (String alias : aliases.getOrDefault(key, new String[] {key})) {
-      Pattern pattern = Pattern.compile("\\b" + Pattern.quote(alias) + "\\b");
-      if (pattern.matcher(text).find()) {
-        return true;
+  private static void addSelected(StoreActivity a,PlannerDraft draft,List<Selection> selections,CartSubmission submission){
+    List<CartEntry> chosen=selection(selections);if(chosen.isEmpty())throw new IllegalArgumentException("Select at least one pack.");
+    if(chosen.size()>100)throw new IllegalArgumentException("The cart supports up to 100 different products.");
+    long total=selectedCost(chosen);if(draft.budget>0&&total>draft.budget)throw new IllegalArgumentException("Selected packs exceed the budget. Reduce quantities or edit the budget.");
+    String signature=chosen.toString();
+    if(submission.attempted&&!submission.signature.equals(signature))throw new IllegalStateException("A prior submission may have succeeded. Check Cart before changing your selection.");
+    submission.signature=signature;
+    sheetTask(a,"Checking stock and adding to cart...",()->{
+      JSONObject latest=a.repository().refresh();Map<Long,Integer> already=new HashMap<>();
+      for(JSONObject c:Json.list(latest,"cart"))already.merge(c.optLong("product_id"),c.optInt("quantity"),Integer::sum);
+      JSONArray items=new JSONArray();
+      for(CartEntry e:chosen){JSONObject product=Json.find(latest,"products","id",e.id());
+        // Only preflight a new attempt. A retry must reach the existing server receipt
+        // lookup even if the earlier committed request changed the current cart.
+        if(!submission.attempted){
+          if(product.length()==0||!product.optBoolean("active",true)||already.getOrDefault(e.id(),0)+e.quantity()>Math.min(99,product.optInt("stock")))throw new IllegalStateException("Stock changed. Refresh and replan before adding.");
+          if(e.price()!=PlannerEngine.cents(product.optDouble("price",Double.NaN))||!e.unit().equals(product.optString("unit")))throw new IllegalStateException("A price or pack changed. Refresh and review your plan.");
+        }
+        items.put(Json.obj("product_id",e.id(),"quantity",e.quantity()));
       }
-    }
-    return false;
+      submission.attempted=true;
+      try{return a.repository().addPlannerCart(items,submission.requestId);}
+      catch(Exception e){throw new IllegalStateException("Cart update not confirmed. Check Cart before retrying. "+a.friendlyError(e),e);}
+    },receipt->{closeSheet();a.navigate("Cart");a.toast(receipt.optBoolean("refresh_pending")?"Cart update confirmed; refresh the cart.":chosen.size()+" selected products added to your cart.");});
   }
 
-  private static double packAmount(String label, String needUnit) {
-    if (label == null || label.isEmpty()) return 1;
-    String value =
-            label
-                    .toLowerCase(Locale.ROOT)
-                    .replace("litre", "l")
-                    .replace("liter", "l")
-                    .replace("pcs", "pc")
-                    .replace("pieces", "pc")
-                    .replace("piece", "pc");
-
-    if (needUnit.equals("pc") && value.contains("dozen")) {
-      Matcher dm = Pattern.compile("([0-9]+(?:\\.[0-9]+)?)\\s*dozen").matcher(value);
-      return dm.find() ? Double.parseDouble(dm.group(1)) * 12 : 12;
-    }
-
-    Matcher m = Pattern.compile("([0-9]+(?:\\.[0-9]+)?)\\s*(kg|g|ml|l|pc)").matcher(value);
-    if (!m.find()) return 1;
-
-    double n = Double.parseDouble(m.group(1));
-    String unit = m.group(2);
-
-    if (needUnit.equals("g")) return unit.equals("kg") ? n * 1000 : unit.equals("g") ? n : 1;
-    if (needUnit.equals("ml")) return unit.equals("l") ? n * 1000 : unit.equals("ml") ? n : 1;
-    if (needUnit.equals("pc")) return unit.equals("pc") ? n : 1;
-    return n;
+  private static EditText multiline(LinearLayout f,String label,String value){
+    EditText e=input(f,label,value);e.setSingleLine(false);e.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE);e.setMinLines(4);e.setGravity(Gravity.TOP);return e;
   }
-
-  private static String formatNeed(Need n) {
-    double amount = n.amount();
-    if (n.unit().equals("g") && amount >= 1000) return clean(amount / 1000) + " kg";
-    if (n.unit().equals("ml") && amount >= 1000) return clean(amount / 1000) + " L";
-    return clean(amount) + " " + n.unit();
+  private static List<Need> parseManual(String lines,int day){
+    List<Need> out=new ArrayList<>();for(String line:lines.split("\\r?\\n")){
+      if(line.trim().isEmpty())continue;String[] p=line.split("\\|",-1);
+      if(p.length<3||p.length>4)throw new IllegalArgumentException("Each line: name | quantity | unit | optional days covered.");
+      out.add(new Need(p[0].trim(),Double.parseDouble(p[1].trim()),p[2].trim(),day,p.length==4?Integer.parseInt(p[3].trim()):1));
+    }return out;
   }
-
-  private static String clean(double n) {
-    return Math.abs(n - Math.rint(n)) < 0.0001
-            ? String.valueOf((long) Math.rint(n))
-            : String.format(Locale.US, "%.1f", n);
+  private static void appendRequirementForm(StoreActivity a,LinearLayout f,EditText list){
+    LinearLayout editor=card(a);add(editor,text(a,"Add a requirement",13,true,INK));
+    EditText name=input(editor,"Item name","");EditText quantity=numeric(editor,"Quantity","1",true);
+    Spinner unit=select(editor,"Unit",new String[]{"g","kg","ml","L","pc","dozen"});
+    action(editor,"Add item to list",()->{
+      Need n=new Need(Json.required(name.getText().toString(),"Item name"),number(quantity,"quantity"),unit.getSelectedItem().toString());
+      String current=list.getText().toString().trim();
+      list.setText((current.isEmpty()?"":current+"\n")+n.key()+" | "+java.math.BigDecimal.valueOf(n.amount()).stripTrailingZeros().toPlainString()+" | "+n.unit());
+      name.setText("");quantity.setText("1");a.toast("Requirement added.");
+    });add(f,editor);
   }
-
-  private static String capitalize(String s) {
-    return s.isEmpty() ? s : Character.toUpperCase(s.charAt(0)) + s.substring(1);
+  private static void manualList(StoreActivity a,String title,long budget){
+    LinearLayout f=column(a);EditText name=input(f,"List name",title.isEmpty()?"My shopping list":title.length()>100?title.substring(0,100):title);
+    EditText max=numeric(f,"Budget BDT (optional)",budget==0?"":String.valueOf(budget/100.0),true);
+    EditText lines=multiline(f,"One item per line","");
+    add(f,text(a,"Use the item form below, or edit the lines directly. Example: rice | 2 | kg",11,false,MUTED));
+    appendRequirementForm(a,f,lines);
+    showModernSheet(a,"pantry",MINT_SOFT,EMERALD_MID,"Manual shopping list","Add your own requirements",f,"Review list",()->showPlan(a,new PlannerDraft(Json.required(name.getText().toString(),"List name"),budget(max),parseManual(lines.getText().toString(),0)),0));
   }
-
-  private static void suggestBudgetBasket(StoreActivity a, double budget) {
-    List<JSONObject> products = Json.list(a.data(), "products");
-    products.removeIf(
-            p ->
-                    !p.optString("category").equals("food")
-                            || p.optInt("stock") == 0
-                            || !p.optBoolean("active", true));
-    products.sort(Comparator.comparingDouble(p -> p.optDouble("price")));
-    Set<String> used = new HashSet<>();
-    LinearLayout f = column(a);
-    double total = 0;
-    int n = 0;
-    for (JSONObject p : products) {
-      if (used.contains(p.optString("subcategory"))
-              || total + p.optDouble("price") > budget
-              || n >= 6) continue;
-      used.add(p.optString("subcategory"));
-      total += p.optDouble("price");
-      n++;
-      LinearLayout line = row(a);
-      line.setGravity(Gravity.CENTER_VERTICAL);
-      line.setBackground(round(a, SURFACE_SOFT, 14));
-      line.setPadding(dp(a, 10), dp(a, 9), dp(a, 12), dp(a, 9));
-      line.addView(
-              new StoreImage(a, p.optString("icon", "basket"), p.optString("image_url")),
-              new LinearLayout.LayoutParams(dp(a, 40), dp(a, 40)));
-      LinearLayout copy = column(a);
-      copy.setPadding(dp(a, 10), 0, 0, 0);
-      add(copy, text(a, p.optString("name"), 12, true, INK));
-      gap(copy, 2);
-      add(copy, text(a, p.optString("unit"), 10, false, MUTED));
-      line.addView(copy, new LinearLayout.LayoutParams(0, -2, 1));
-      line.addView(text(a, money(p.optDouble("price")), 12, true, EMERALD_MID));
-      add(f, line);
-      gap(f, 8);
-    }
-
-    LinearLayout summary = column(a);
-    summary.setBackground(round(a, MINT_SOFT, 16));
-    summary.setPadding(dp(a, 14), dp(a, 12), dp(a, 14), dp(a, 12));
-    add(
-            summary,
-            text(
-                    a,
-                    n == 0
-                            ? "No available food fits this budget."
-                            : "Suggested Total:  "
-                              + money(total)
-                              + "\nBudget Remaining:  "
-                              + money(budget - total),
-                    14,
-                    true,
-                    EMERALD_DARK));
-    add(f, summary);
-
-    showModernSheet(
-            a,
-            "wallet",
-            0xfffdeee8,
-            0xffc85a32,
-            "Budget Rescue Basket",
-            n + " essentials selected within your limit",
-            f,
-            null,
-            null);
+  private static void editNeeds(StoreActivity a,PlannerDraft draft,int day){
+    LinearLayout f=column(a);StringBuilder original=new StringBuilder();List<Need> other=new ArrayList<>();
+    for(Need n:draft.needs){if(n.day()!=day)other.add(n);else original.append(n.key()).append(" | ").append(java.math.BigDecimal.valueOf(n.amount()).stripTrailingZeros().toPlainString()).append(" | ").append(n.unit()).append(" | ").append(n.span()).append('\n');}
+    EditText list=multiline(f,"Requirements — remove completed/unwanted lines",original.toString().trim());
+    EditText due=numeric(f,"Buy in days (0 = today)",String.valueOf(day),false);
+    EditText max=numeric(f,"Whole-plan budget BDT (optional)",draft.budget==0?"":String.valueOf(draft.budget/100.0),true);
+    add(f,text(a,"One line per item: name | quantity | unit | days covered. You can add, remove, or adjust any requirement and move this batch to a different date.",11,false,MUTED));
+    appendRequirementForm(a,f,list);
+    showModernSheet(a,"pantry",MINT_SOFT,EMERALD_MID,"Edit requirements",dayLabel(draft.anchor,day),f,"Recalculate",()->{
+      int next=integer(due,0,60,"Shopping day");List<Need> updated=new ArrayList<>(other);updated.addAll(parseManual(list.getText().toString(),next));
+      showPlan(a,draft.changed(updated,budget(max)),next);
+    });
+  }
+  private static void saveList(StoreActivity a,PlannerDraft draft,boolean copy){
+    LinearLayout f=column(a);String suggested=copy?draft.title+" copy":draft.title;if(suggested.length()>100)suggested=suggested.substring(0,100);
+    EditText title=input(f,"Shopping list name",suggested);
+    final String saveId=copy||draft.id.isEmpty()?UUID.randomUUID().toString():draft.id;
+    add(f,text(a,"Saves the intended quantities and dates (not fixed prices or reservations). Reopening recalculates against current pantry and store stock. Lists stay on this device if cloud lists are unavailable.",11,false,MUTED));
+    showModernSheet(a,"pantry",MINT_SOFT,EMERALD_MID,"Save shopping list","Keep it for later",f,"Save",()->{
+      String id=saveId;
+      PlannerDraft saved=draft.renamed(id,Json.required(title.getText().toString(),"List name"));
+      sheetTask(a,"Saving shopping list...",()->{
+        JSONObject receipt=a.repository().plannerSave(id,saved.json());if(!receipt.optBoolean("ok"))throw new IllegalStateException("List save not confirmed.");return receipt;
+      },receipt->{a.toast("Shopping list saved.");savedLists(a);});
+    });
+  }
+  private static void savedLists(StoreActivity a){
+    sheetTask(a,"Loading saved lists...",()->a.repository().plannerLists(),response->{
+      LinearLayout f=column(a);List<JSONObject> lists=Json.list(response,"lists");
+      add(f,text(a,"Reopen a list to edit quantities or remove completed requirements. Prices, pantry and stock are matched again; overdue items are not automatically marked purchased.",11,false,MUTED));gap(f,8);
+      if(response.optBoolean("local"))add(f,text(a,"Saved on this device only",12,true,MUTED));
+      if(lists.isEmpty())add(f,text(a,"No saved shopping lists yet.",13,false,MUTED));
+      for(JSONObject item:lists){
+        String id=item.optString("id");LinearLayout c=card(a);add(c,text(a,item.optString("title"),14,true,INK));add(c,text(a,"Schedule from "+item.optString("anchor"),11,false,MUTED));
+        LinearLayout buttons=row(a);buttons.addView(link(a,"Open / edit",()->openList(a,id,false)),new LinearLayout.LayoutParams(0,-2,1));buttons.addView(link(a,"Duplicate",()->openList(a,id,true)),new LinearLayout.LayoutParams(0,-2,1));buttons.addView(link(a,"Delete",()->deleteList(a,id,item.optString("title"))),new LinearLayout.LayoutParams(0,-2,1));add(c,buttons);add(f,c);gap(f,6);
+      }
+      showModernSheet(a,"pantry",MINT_SOFT,EMERALD_MID,"Saved shopping lists",lists.size()+" lists",f,"New list",()->manualList(a,"",0));
+    });
+  }
+  private static void openList(StoreActivity a,String id,boolean copy){sheetTask(a,"Opening list...",()->PlannerDraft.parse(id,Json.object(a.repository().plannerGet(id),"plan")),draft->{if(copy)saveList(a,draft,true);else showPlan(a,draft,0);});}
+  private static void deleteList(StoreActivity a,String id,String title){
+    LinearLayout f=column(a);add(f,text(a,"Delete the saved list ‘"+title+"’? Your cart and pantry are unchanged.",13,false,INK));
+    showModernSheet(a,"pantry",MINT_SOFT,EMERALD_MID,"Delete list","Remove saved plan",f,"Delete",()->sheetTask(a,"Deleting shopping list...",()->{
+      JSONObject receipt=a.repository().plannerDelete(id);if(!receipt.optBoolean("ok"))throw new IllegalStateException("List deletion not confirmed.");return receipt;
+    },receipt->{a.toast("List deleted.");savedLists(a);}));
   }
 }

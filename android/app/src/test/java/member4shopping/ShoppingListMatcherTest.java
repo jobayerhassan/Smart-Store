@@ -1,5 +1,6 @@
 /*
  * @author Member 4
+ * Logical team ownership; existing physical package location is intentionally retained.
  */
 package member4shopping;
 

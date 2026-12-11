@@ -1,0 +1,1132 @@
+1	Apples	food	500 g	140	30
+2	Bananas	food	4 pcs	36	31
+3	Oranges	food	500 g	150	32
+4	Tomatoes	food	500 g	45	33
+5	Potatoes	food	1 kg	50	34
+6	Carrots	food	500 g	70	35
+7	Miniket Rice	food	5 kg	390	36
+8	Red Lentils	food	1 kg	130	37
+9	Farm Eggs	food	12 pcs	145	38
+10	Fresh Milk	food	1 L	95	39
+11	Wholemeal Bread	food	400 g	85	40
+12	Butter Cookies	food	200 g	110	41
+13	Green Tea	food	25 bags	180	42
+14	Chicken Breast	food	500 g	210	43
+15	Fish Fillet	food	500 g	280	44
+16	Cooking Oil	food	1 L	190	45
+17	Baby Cereal	baby	250 g	320	46
+18	Gentle Baby Wash	baby	200 ml	240	47
+19	Feeding Bottle	baby	1 pc	190	48
+20	Soft Baby Towel	baby	1 pc	350	49
+21	Soft Diapers M	diapers	28 pcs	620	30
+22	Soft Diapers L	diapers	24 pcs	620	31
+23	Gentle Baby Wipes	diapers	80 pcs	150	32
+24	Surf Excel Detergent	cleaning	500 g	135	33
+25	Vim Dishwash Liquid	cleaning	250 ml	90	34
+26	Floor Cleaner	cleaning	500 ml	160	35
+27	Microfiber Cloths	cleaning	3 pcs	120	36
+28	Cat Food Tuna	pets	400 g	280	37
+29	Dog Food Chicken	pets	1 kg	450	38
+30	Pet Feeding Bowl	pets	1 pc	180	39
+31	Dove Beauty Bar	beauty	100 g	110	40
+32	Sunsilk Shampoo	beauty	180 ml	230	41
+33	Pepsodent Toothpaste	beauty	100 g	105	42
+34	Gentle Moisturiser	beauty	100 ml	280	43
+35	Cotton Scarf	fashion	1 pc	350	44
+36	Canvas Tote	fashion	1 pc	390	45
+37	Cotton T-Shirt	fashion	1 pc	490	46
+38	Compact Umbrella	fashion	1 pc	420	47
+39	Nonstick Frying Pan	kitchen	24 cm	850	48
+40	Food Storage Set	kitchen	3 pcs	390	49
+41	Ceramic Mug	kitchen	1 pc	190	30
+42	Kitchen Towels	kitchen	2 rolls	160	31
+43	Colour Pencils	stationery	12 pcs	140	32
+44	Spiral Notebook	stationery	120 pages	95	33
+45	Ballpoint Pens	stationery	5 pcs	60	34
+46	Desk Organiser	stationery	1 pc	220	35
+47	Wooden Puzzle	toys	1 set	250	36
+48	Building Blocks	toys	40 pcs	490	37
+49	Football	toys	Size 5	650	38
+50	Skipping Rope	toys	1 pc	180	39
+51	Wireless Earbuds	gadgets	1 pair	1290	40
+52	USB-C Cable	gadgets	1 m	190	41
+53	Phone Stand	gadgets	1 pc	240	42
+54	Wall Charger	gadgets	20 W	650	43
+1000000	Green Apples (500 g)	food	500 g	150	60
+1000001	Green Apples (1 kg)	food	1 kg	290	60
+1000002	Red Apples (500 g)	food	500 g	150	60
+1000003	Red Apples (1 kg)	food	1 kg	290	60
+1000004	Fuji Apples (500 g)	food	500 g	175	60
+1000005	Malta Oranges (500 g)	food	500 g	130	60
+1000006	Mandarins (500 g)	food	500 g	135	60
+1000007	Sweet Lime (500 g)	food	500 g	105	60
+1000008	Guava (500 g)	food	500 g	55	60
+1000009	Papaya (500 g)	food	500 g	45	60
+1000010	Pineapple (1 pc)	food	1 pc	85	60
+1000011	Watermelon (1 kg)	food	1 kg	65	60
+1000012	Muskmelon (1 kg)	food	1 kg	100	60
+1000013	Dragon Fruit (500 g)	food	500 g	200	60
+1000014	Pears (500 g)	food	500 g	150	60
+1000015	Black Grapes (500 g)	food	500 g	220	60
+1000016	Green Grapes (500 g)	food	500 g	190	60
+1000017	Pomegranate (500 g)	food	500 g	230	60
+1000018	Strawberries (250 g)	food	250 g	150	60
+1000019	Blueberries (125 g)	food	125 g	350	60
+1000020	Ripe Mango (1 kg)	food	1 kg	150	60
+1000021	Raw Mango (500 g)	food	500 g	70	60
+1000022	Jujube (Boroi) (500 g)	food	500 g	85	60
+1000023	Jackfruit (Peeled) (500 g)	food	500 g	90	60
+1000024	Sapodilla (Chiku) (500 g)	food	500 g	85	60
+1000025	Litchi (500 g)	food	500 g	160	60
+1000026	Star Fruit (500 g)	food	500 g	80	60
+1000027	Wood Apple (1 pc)	food	1 pc	75	60
+1000028	Pomelo (1 pc)	food	1 pc	110	60
+1000029	Amla (250 g)	food	250 g	55	60
+1000030	Sagar Banana (4 pcs)	food	4 pcs	40	60
+1000031	Sagar Banana (1 pc)	food	1 pc	12	60
+1000032	Sagar Banana (12 pcs)	food	12 pcs	115	60
+1000033	Sabri Banana (4 pcs)	food	4 pcs	40	60
+1000034	Sabri Banana (12 pcs)	food	12 pcs	115	60
+1000035	Champa Banana (4 pcs)	food	4 pcs	40	60
+1000036	Carrot (500 g)	food	500 g	55	60
+1000037	Carrot (250 g)	food	250 g	30	60
+1000038	Carrot (1 kg)	food	1 kg	105	60
+1000039	Tomato (500 g)	food	500 g	99	60
+1000040	Tomato (250 g)	food	250 g	50	60
+1000041	Tomato (1 kg)	food	1 kg	198	60
+1000042	Cucumber (500 g)	food	500 g	39	60
+1000043	Eggplant (500 g)	food	500 g	45	60
+1000044	Okra (500 g)	food	500 g	45	60
+1000045	Green Beans (500 g)	food	500 g	45	60
+1000046	Yardlong Beans (500 g)	food	500 g	45	60
+1000047	Bitter Gourd (500 g)	food	500 g	45	60
+1000048	Bottle Gourd (500 g)	food	500 g	45	60
+1000049	Ridge Gourd (500 g)	food	500 g	45	60
+1000050	Sponge Gourd (500 g)	food	500 g	45	60
+1000051	Snake Gourd (500 g)	food	500 g	45	60
+1000052	Pointed Gourd (500 g)	food	500 g	39	60
+1000053	Ash Gourd (500 g)	food	500 g	45	60
+1000054	Pumpkin (500 g)	food	500 g	45	60
+1000055	Zucchini (500 g)	food	500 g	45	60
+1000056	Cauliflower (500 g)	food	500 g	45	60
+1000057	Broccoli (500 g)	food	500 g	95	60
+1000058	Cabbage (500 g)	food	500 g	45	60
+1000059	Red Cabbage (500 g)	food	500 g	45	60
+1000060	Radish (500 g)	food	500 g	45	60
+1000061	Beetroot (500 g)	food	500 g	45	60
+1000062	Turnip (500 g)	food	500 g	45	60
+1000063	Sweet Potato (500 g)	food	500 g	45	60
+1000064	Potato (500 g)	food	500 g	15	60
+1000065	Potato (1 kg)	food	1 kg	29	60
+1000066	Potato (2 kg)	food	2 kg	58	60
+1000067	Potato (5 kg)	food	5 kg	145	60
+1000068	Red Potato (500 g)	food	500 g	35	60
+1000069	Taro Root (500 g)	food	500 g	45	60
+1000070	Green Papaya (500 g)	food	500 g	45	60
+1000071	Green Peas (500 g)	food	500 g	45	60
+1000072	Sweet Corn (500 g)	food	500 g	45	60
+1000073	Bell Pepper Green (250 g)	food	250 g	75	60
+1000074	Bell Pepper Red (250 g)	food	250 g	100	60
+1000075	Bell Pepper Yellow (250 g)	food	250 g	100	60
+1000076	Mushrooms (200 g)	food	200 g	110	60
+1000077	Bamboo Shoots (500 g)	food	500 g	45	60
+1000078	Kohlrabi (500 g)	food	500 g	45	60
+1000079	Raw Banana (500 g)	food	500 g	45	60
+1000080	Green Jackfruit (500 g)	food	500 g	45	60
+1000081	French Beans (500 g)	food	500 g	45	60
+1000082	Spinach (250 g)	food	250 g	30	60
+1000083	Spinach (500 g)	food	500 g	55	60
+1000084	Red Amaranth (Lal Shak) (250 g)	food	250 g	25	60
+1000085	Red Amaranth (Lal Shak) (500 g)	food	500 g	48	60
+1000086	Green Amaranth (250 g)	food	250 g	30	60
+1000087	Malabar Spinach (250 g)	food	250 g	30	60
+1000088	Water Spinach (Kalmi Shak) (250 g)	food	250 g	30	60
+1000089	Mustard Greens (250 g)	food	250 g	30	60
+1000090	Jute Leaves (250 g)	food	250 g	30	60
+1000091	Fenugreek Leaves (250 g)	food	250 g	30	60
+1000092	Coriander Leaves (100 g)	food	100 g	25	60
+1000093	Mint Leaves (100 g)	food	100 g	25	60
+1000094	Spring Onion (250 g)	food	250 g	30	60
+1000095	Celery (250 g)	food	250 g	30	60
+1000096	Lettuce (250 g)	food	250 g	30	60
+1000097	Parsley (250 g)	food	250 g	30	60
+1000098	Fresh Dill (100 g)	food	100 g	35	60
+1000099	Green Chili (100 g)	food	100 g	36	60
+1000100	Green Chili (250 g)	food	250 g	89	60
+1000101	Red Onion (500 g)	food	500 g	20	60
+1000102	Red Onion (1 kg)	food	1 kg	39	60
+1000103	Red Onion (2 kg)	food	2 kg	78	60
+1000104	White Onion (500 g)	food	500 g	55	60
+1000105	Shallots (500 g)	food	500 g	65	60
+1000106	Garlic (250 g)	food	250 g	40	60
+1000107	Garlic (100 g)	food	100 g	16	60
+1000108	Garlic (500 g)	food	500 g	79	60
+1000109	Ginger (250 g)	food	250 g	45	60
+1000110	Ginger (100 g)	food	100 g	18	60
+1000111	Ginger (500 g)	food	500 g	89	60
+1000112	Fresh Turmeric Root (100 g)	food	100 g	30	60
+1000113	Lemon (4 pcs)	food	4 pcs	40	60
+1000114	Lime (4 pcs)	food	4 pcs	35	60
+1000115	Miniket Rice (1 kg)	food	1 kg	78	60
+1000116	Miniket Rice (2 kg)	food	2 kg	156	60
+1000117	Miniket Rice (10 kg)	food	10 kg	778	60
+1000118	Miniket Rice (25 kg)	food	25 kg	1945	60
+1000119	Nazirshail Rice (1 kg)	food	1 kg	80	60
+1000120	Nazirshail Rice (5 kg)	food	5 kg	399	60
+1000121	Nazirshail Rice (10 kg)	food	10 kg	798	60
+1000122	Atop Rice (1 kg)	food	1 kg	75	60
+1000123	Parboiled Rice (1 kg)	food	1 kg	65	60
+1000124	Parboiled Rice (5 kg)	food	5 kg	315	60
+1000125	Parboiled Rice (10 kg)	food	10 kg	620	60
+1000126	Parboiled Rice (25 kg)	food	25 kg	1530	60
+1000127	Pajam Rice (1 kg)	food	1 kg	70	60
+1000128	BR28 Rice (1 kg)	food	1 kg	60	60
+1000129	BR28 Rice (5 kg)	food	5 kg	295	60
+1000130	BR28 Rice (10 kg)	food	10 kg	580	60
+1000131	Brown Rice (1 kg)	food	1 kg	100	60
+1000132	Red Rice (1 kg)	food	1 kg	110	60
+1000133	Chinigura Polao Rice (1 kg)	food	1 kg	169	60
+1000134	Chinigura Polao Rice (500 g)	food	500 g	85	60
+1000135	Chinigura Polao Rice (2 kg)	food	2 kg	338	60
+1000136	Chinigura Polao Rice (5 kg)	food	5 kg	845	60
+1000137	Kalijira Aromatic Rice (1 kg)	food	1 kg	160	60
+1000138	Kalijira Aromatic Rice (2 kg)	food	2 kg	315	60
+1000139	Basmati Rice (1 kg)	food	1 kg	270	60
+1000140	Basmati Rice (5 kg)	food	5 kg	1300	60
+1000141	Kataribhog Rice (1 kg)	food	1 kg	145	60
+1000142	Sticky Rice (1 kg)	food	1 kg	140	60
+1000143	Black Rice (1 kg)	food	1 kg	220	60
+1000144	Red Lentils (Masoor Dal) (500 g)	food	500 g	65	60
+1000145	Red Lentils (Masoor Dal) (1 kg)	food	1 kg	130	60
+1000146	Red Lentils (Masoor Dal) (2 kg)	food	2 kg	260	60
+1000147	Red Lentils (Masoor Dal) (5 kg)	food	5 kg	650	60
+1000148	Yellow Mung Dal (500 g)	food	500 g	89	60
+1000149	Yellow Mung Dal (1 kg)	food	1 kg	178	60
+1000150	Whole Green Mung Dal (500 g)	food	500 g	80	60
+1000151	Chana Dal (500 g)	food	500 g	59	60
+1000152	Chana Dal (1 kg)	food	1 kg	118	60
+1000153	Toor Dal (500 g)	food	500 g	80	60
+1000154	Black Urad Dal (500 g)	food	500 g	80	60
+1000155	Split Urad Dal (500 g)	food	500 g	80	60
+1000156	Dry Green Peas (500 g)	food	500 g	80	60
+1000157	Dried Chickpeas (500 g)	food	500 g	55	60
+1000158	Black Chickpeas (500 g)	food	500 g	80	60
+1000159	Red Kidney Beans (500 g)	food	500 g	80	60
+1000160	White Beans (500 g)	food	500 g	80	60
+1000161	Black Beans (500 g)	food	500 g	80	60
+1000162	Soybeans (500 g)	food	500 g	80	60
+1000163	Cowpeas (500 g)	food	500 g	80	60
+1000164	Mixed Lentils (500 g)	food	500 g	75	60
+1000165	Whole Wheat (500 g)	food	500 g	80	60
+1000166	Barley (500 g)	food	500 g	80	60
+1000167	Rolled Oats (500 g)	food	500 g	180	60
+1000168	Steel Cut Oats (500 g)	food	500 g	80	60
+1000169	Quinoa (500 g)	food	500 g	380	60
+1000170	Semolina (Suji) (500 g)	food	500 g	55	60
+1000171	Whole Wheat Atta (1 kg)	food	1 kg	65	60
+1000172	Whole Wheat Atta (2 kg)	food	2 kg	125	60
+1000173	Whole Wheat Atta (5 kg)	food	5 kg	300	60
+1000174	Refined Maida Flour (1 kg)	food	1 kg	75	60
+1000175	Refined Maida Flour (2 kg)	food	2 kg	145	60
+1000176	Rice Flour (500 g)	food	500 g	55	60
+1000177	Corn Flour (500 g)	food	500 g	80	60
+1000178	Gram Flour (Besan) (500 g)	food	500 g	80	60
+1000179	Tapioca Flour (500 g)	food	500 g	80	60
+1000180	Chira (Flattened Rice) (500 g)	food	500 g	55	60
+1000181	Muri (Puffed Rice) (500 g)	food	500 g	55	60
+1000182	Sago (500 g)	food	500 g	80	60
+1000183	Vermicelli (Shemai) (500 g)	food	500 g	80	60
+1000184	Rice Noodles (500 g)	food	500 g	80	60
+1000185	Wheat Noodles (500 g)	food	500 g	80	60
+1000186	Macaroni (500 g)	food	500 g	80	60
+1000187	Spaghetti (500 g)	food	500 g	80	60
+1000188	Penne Pasta (500 g)	food	500 g	80	60
+1000189	Lasagna Sheets (500 g)	food	500 g	80	60
+1000190	White Sugar (1 kg)	food	1 kg	135	60
+1000191	White Sugar (500 g)	food	500 g	70	60
+1000192	White Sugar (5 kg)	food	5 kg	660	60
+1000193	Brown Sugar (1 kg)	food	1 kg	155	60
+1000194	Date Palm Jaggery (500 g)	food	500 g	140	60
+1000195	Sugarcane Jaggery (500 g)	food	500 g	95	60
+1000196	Brown Farm Eggs (6 pcs)	food	6 pcs	73	60
+1000197	Brown Farm Eggs (12 pcs)	food	12 pcs	145	60
+1000198	Brown Farm Eggs (30 pcs)	food	30 pcs	363	60
+1000199	White Farm Eggs (6 pcs)	food	6 pcs	68	60
+1000200	White Farm Eggs (12 pcs)	food	12 pcs	135	60
+1000201	White Farm Eggs (30 pcs)	food	30 pcs	338	60
+1000202	Duck Eggs (6 pcs)	food	6 pcs	100	60
+1000203	Quail Eggs (12 pcs)	food	12 pcs	53	60
+1000204	Deshi Chicken Eggs (6 pcs)	food	6 pcs	105	60
+1000205	Fresh Cow Milk (500 ml)	food	500 ml	55	60
+1000206	Fresh Cow Milk (250 ml)	food	250 ml	30	60
+1000207	Fresh Cow Milk (1 L)	food	1 L	105	60
+1000208	Pasteurized Whole Milk (500 ml)	food	500 ml	55	60
+1000209	Pasteurized Whole Milk (250 ml)	food	250 ml	30	60
+1000210	Pasteurized Whole Milk (1 L)	food	1 L	105	60
+1000211	Low Fat Milk (500 ml)	food	500 ml	55	60
+1000212	UHT Whole Milk (500 ml)	food	500 ml	60	60
+1000213	UHT Whole Milk (1 L)	food	1 L	130	60
+1000214	Lactose Free Milk (500 ml)	food	500 ml	115	60
+1000215	Goat Milk (500 ml)	food	500 ml	130	60
+1000216	Plain Yogurt (250 g)	food	250 g	75	60
+1000217	Plain Yogurt (500 g)	food	500 g	145	60
+1000218	Plain Yogurt (1 kg)	food	1 kg	280	60
+1000219	Sour Yogurt (Tok Doi) (250 g)	food	250 g	65	60
+1000220	Sour Yogurt (Tok Doi) (500 g)	food	500 g	120	60
+1000221	Sweet Yogurt (Mishti Doi) (250 g)	food	250 g	85	60
+1000222	Greek Yogurt (200 g)	food	200 g	150	60
+1000223	Unsalted Butter (200 g)	food	200 g	245	60
+1000224	Salted Butter (200 g)	food	200 g	245	60
+1000225	Paneer (200 g)	food	200 g	155	60
+1000226	Cheddar Cheese (200 g)	food	200 g	295	60
+1000227	Mozzarella Cheese (200 g)	food	200 g	270	60
+1000228	Cream Cheese (200 g)	food	200 g	105	60
+1000229	Processed Cheese (200 g)	food	200 g	105	60
+1000230	Cottage Cheese (200 g)	food	200 g	105	60
+1000231	Full Cream Milk Powder (500 g)	food	500 g	460	60
+1000232	Skimmed Milk Powder (500 g)	food	500 g	410	60
+1000233	Condensed Milk (400 g)	food	400 g	160	60
+1000234	Evaporated Milk (400 g)	food	400 g	170	60
+1000235	Fresh Cream (200 ml)	food	200 ml	130	60
+1000236	Whipping Cream (200 ml)	food	200 ml	170	60
+1000237	Plain Bun (1 pc)	food	1 pc	35	60
+1000238	Sesame Burger Bun (1 pc)	food	1 pc	35	60
+1000239	Hot Dog Bun (1 pc)	food	1 pc	35	60
+1000240	Pav Bun (1 pc)	food	1 pc	35	60
+1000241	Butter Croissant (1 pc)	food	1 pc	35	60
+1000242	Chocolate Croissant (1 pc)	food	1 pc	35	60
+1000243	Plain Donut (1 pc)	food	1 pc	35	60
+1000244	Chocolate Donut (1 pc)	food	1 pc	35	60
+1000245	Custard Bun (1 pc)	food	1 pc	35	60
+1000246	Garlic Bread Roll (1 pc)	food	1 pc	35	60
+1000247	Rusk Toast (1 pc)	food	1 pc	35	60
+1000248	Pita Bread (1 pc)	food	1 pc	35	60
+1000249	Naan Bread (1 pc)	food	1 pc	35	60
+1000250	Chapati (1 pc)	food	1 pc	35	60
+1000251	Plain Paratha (1 pc)	food	1 pc	35	60
+1000252	Lachha Paratha (1 pc)	food	1 pc	35	60
+1000253	White Sandwich Bread (400 g)	food	400 g	90	60
+1000254	Whole Wheat Bread (400 g)	food	400 g	90	60
+1000255	Multigrain Bread (400 g)	food	400 g	90	60
+1000256	Milk Bread (400 g)	food	400 g	90	60
+1000257	Sourdough Bread (400 g)	food	400 g	90	60
+1000258	Rye Bread (400 g)	food	400 g	90	60
+1000259	Fruit Bread (400 g)	food	400 g	90	60
+1000260	Brown Bread (400 g)	food	400 g	90	60
+1000261	Banana Cake (400 g)	food	400 g	90	60
+1000262	Plain Pound Cake (400 g)	food	400 g	90	60
+1000263	Chocolate Cake (400 g)	food	400 g	90	60
+1000264	Vanilla Sponge Cake (400 g)	food	400 g	90	60
+1000265	Rui Fish (500 g)	fish_meat	500 g	220	25
+1000266	Rui Fish (250 g)	fish_meat	250 g	115	25
+1000267	Rui Fish (1 kg)	fish_meat	1 kg	430	25
+1000268	Katla Fish (500 g)	fish_meat	500 g	250	25
+1000269	Mrigel Fish (500 g)	fish_meat	500 g	240	25
+1000270	Pangas Fish (500 g)	fish_meat	500 g	125	25
+1000271	Pangas Fish (1 kg)	fish_meat	1 kg	245	25
+1000272	Tilapia Fish (500 g)	fish_meat	500 g	150	25
+1000273	Tilapia Fish (250 g)	fish_meat	250 g	78	25
+1000274	Tilapia Fish (1 kg)	fish_meat	1 kg	290	25
+1000275	Pabda Fish (500 g)	fish_meat	500 g	330	25
+1000276	Tengra Fish (500 g)	fish_meat	500 g	300	25
+1000277	Koi Fish (500 g)	fish_meat	500 g	240	25
+1000278	Shing Fish (500 g)	fish_meat	500 g	240	25
+1000279	Magur Fish (500 g)	fish_meat	500 g	240	25
+1000280	Mola Fish (500 g)	fish_meat	500 g	240	25
+1000281	Puti Fish (500 g)	fish_meat	500 g	240	25
+1000282	Kachki Fish (500 g)	fish_meat	500 g	240	25
+1000283	Baim Fish (500 g)	fish_meat	500 g	240	25
+1000284	Chital Fish (500 g)	fish_meat	500 g	240	25
+1000285	Boal Fish (500 g)	fish_meat	500 g	240	25
+1000286	Ilish Hilsa Fish (500 g)	fish_meat	500 g	720	25
+1000287	Ilish Hilsa Fish (1 kg)	fish_meat	1 kg	1400	25
+1000288	Silver Carp Fish (500 g)	fish_meat	500 g	240	25
+1000289	Grass Carp Fish (500 g)	fish_meat	500 g	240	25
+1000290	Kalibaus Fish (500 g)	fish_meat	500 g	240	25
+1000291	Gulsha Fish (500 g)	fish_meat	500 g	240	25
+1000292	Bata Fish (500 g)	fish_meat	500 g	240	25
+1000293	Foli Fish (500 g)	fish_meat	500 g	240	25
+1000294	Rupchanda Pomfret Fish (500 g)	fish_meat	500 g	350	25
+1000295	Koral Sea Bass Fish (500 g)	fish_meat	500 g	350	25
+1000296	Loitta Fish (500 g)	fish_meat	500 g	350	25
+1000297	Tuna Fish (500 g)	fish_meat	500 g	350	25
+1000298	Mackerel Fish (500 g)	fish_meat	500 g	350	25
+1000299	Sardine Fish (500 g)	fish_meat	500 g	350	25
+1000300	Red Snapper Fish (500 g)	fish_meat	500 g	350	25
+1000301	Bombay Duck Fish (500 g)	fish_meat	500 g	350	25
+1000302	Bhetki Fish (500 g)	fish_meat	500 g	350	25
+1000303	King Fish (500 g)	fish_meat	500 g	350	25
+1000304	Rohu Fish Fillet (500 g)	fish_meat	500 g	350	25
+1000305	Golda Prawns (500 g)	fish_meat	500 g	520	25
+1000306	Bagda Shrimp (500 g)	fish_meat	500 g	450	25
+1000307	Small Shrimp (250 g)	fish_meat	250 g	180	25
+1000308	Squid (500 g)	fish_meat	500 g	350	25
+1000309	Crab (500 g)	fish_meat	500 g	350	25
+1000310	Whole Broiler Chicken (1 kg)	fish_meat	1 kg	240	25
+1000311	Whole Broiler Chicken (500 g)	fish_meat	500 g	125	25
+1000312	Whole Broiler Chicken (2 kg)	fish_meat	2 kg	470	25
+1000313	Whole Sonali Chicken (1 kg)	fish_meat	1 kg	350	25
+1000314	Deshi Chicken (1 kg)	fish_meat	1 kg	530	25
+1000315	Boneless Chicken Breast (500 g)	fish_meat	500 g	240	25
+1000316	Boneless Chicken Breast (250 g)	fish_meat	250 g	125	25
+1000317	Boneless Chicken Breast (1 kg)	fish_meat	1 kg	470	25
+1000318	Chicken Thigh (500 g)	fish_meat	500 g	205	25
+1000319	Chicken Thigh (1 kg)	fish_meat	1 kg	400	25
+1000320	Chicken Drumsticks (500 g)	fish_meat	500 g	210	25
+1000321	Chicken Wings (500 g)	fish_meat	500 g	175	25
+1000322	Chicken Liver (500 g)	fish_meat	500 g	110	25
+1000323	Chicken Gizzard (500 g)	fish_meat	500 g	125	25
+1000324	Chicken Mince (500 g)	fish_meat	500 g	235	25
+1000325	Duck Meat (500 g)	fish_meat	500 g	270	25
+1000326	Quail Meat (500 g)	fish_meat	500 g	180	25
+1000327	Beef Curry Cut (500 g)	fish_meat	500 g	400	25
+1000328	Beef Curry Cut (1 kg)	fish_meat	1 kg	799	25
+1000329	Boneless Beef (500 g)	fish_meat	500 g	450	25
+1000330	Beef Mince (500 g)	fish_meat	500 g	430	25
+1000331	Beef Liver (500 g)	fish_meat	500 g	300	25
+1000332	Beef Ribs (500 g)	fish_meat	500 g	420	25
+1000333	Beef Brisket (500 g)	fish_meat	500 g	420	25
+1000334	Beef Shank (500 g)	fish_meat	500 g	420	25
+1000335	Mutton Curry Cut (500 g)	fish_meat	500 g	590	25
+1000336	Mutton Curry Cut (1 kg)	fish_meat	1 kg	1160	25
+1000337	Boneless Mutton (500 g)	fish_meat	500 g	650	25
+1000338	Goat Meat (500 g)	fish_meat	500 g	590	25
+1000339	Goat Meat (1 kg)	fish_meat	1 kg	1160	25
+1000340	Mutton Ribs (500 g)	fish_meat	500 g	530	25
+1000341	Mutton Mince (500 g)	fish_meat	500 g	600	25
+1000342	Goat Liver (500 g)	fish_meat	500 g	420	25
+1000343	Frozen Mixed Vegetables (500 g)	food	500 g	210	60
+1000344	Frozen Green Peas (500 g)	food	500 g	210	60
+1000345	Frozen Sweet Corn (500 g)	food	500 g	210	60
+1000346	Frozen French Fries (500 g)	food	500 g	210	60
+1000347	Frozen Potato Wedges (500 g)	food	500 g	210	60
+1000348	Frozen Chicken Nuggets (500 g)	food	500 g	210	60
+1000349	Frozen Chicken Sausage (500 g)	food	500 g	210	60
+1000350	Frozen Chicken Burger Patties (500 g)	food	500 g	210	60
+1000351	Frozen Beef Burger Patties (500 g)	food	500 g	210	60
+1000352	Frozen Fish Fingers (500 g)	food	500 g	210	60
+1000353	Frozen Fish Balls (500 g)	food	500 g	210	60
+1000354	Frozen Vegetable Samosa (500 g)	food	500 g	210	60
+1000355	Frozen Chicken Samosa (500 g)	food	500 g	210	60
+1000356	Frozen Singara (500 g)	food	500 g	210	60
+1000357	Frozen Spring Rolls (500 g)	food	500 g	210	60
+1000358	Frozen Plain Paratha (500 g)	food	500 g	210	60
+1000359	Frozen Roti (500 g)	food	500 g	210	60
+1000360	Frozen Chapati (500 g)	food	500 g	210	60
+1000361	Frozen Dumplings (500 g)	food	500 g	210	60
+1000362	Frozen Pizza Base (500 g)	food	500 g	210	60
+1000363	Vanilla Ice Cream (500 g)	food	500 g	210	60
+1000364	Chocolate Ice Cream (500 g)	food	500 g	210	60
+1000365	Mango Ice Cream (500 g)	food	500 g	210	60
+1000366	Strawberry Ice Cream (500 g)	food	500 g	210	60
+1000367	Turmeric Powder (100 g)	spices_oil	100 g	60	60
+1000368	Turmeric Powder (50 g)	spices_oil	50 g	32	60
+1000369	Turmeric Powder (200 g)	spices_oil	200 g	115	60
+1000370	Chili Powder (100 g)	spices_oil	100 g	75	60
+1000371	Chili Powder (50 g)	spices_oil	50 g	40	60
+1000372	Chili Powder (200 g)	spices_oil	200 g	145	60
+1000373	Coriander Powder (100 g)	spices_oil	100 g	55	60
+1000374	Coriander Powder (50 g)	spices_oil	50 g	30	60
+1000375	Coriander Powder (200 g)	spices_oil	200 g	105	60
+1000376	Cumin Powder (100 g)	spices_oil	100 g	105	60
+1000377	Cumin Powder (50 g)	spices_oil	50 g	55	60
+1000378	Cumin Powder (200 g)	spices_oil	200 g	200	60
+1000379	Cumin Seeds (100 g)	spices_oil	100 g	105	60
+1000380	Cumin Seeds (200 g)	spices_oil	200 g	200	60
+1000381	Coriander Seeds (100 g)	spices_oil	100 g	70	60
+1000382	Black Peppercorn (50 g)	spices_oil	50 g	85	60
+1000383	White Pepper Powder (100 g)	spices_oil	100 g	70	60
+1000384	Dried Red Chili (100 g)	spices_oil	100 g	70	60
+1000385	Mustard Seeds (100 g)	spices_oil	100 g	70	60
+1000386	Fenugreek Seeds (100 g)	spices_oil	100 g	70	60
+1000387	Fennel Seeds (100 g)	spices_oil	100 g	70	60
+1000388	Nigella Seeds (Kalo Jeera) (100 g)	spices_oil	100 g	70	60
+1000389	Carom Seeds (Ajwain) (100 g)	spices_oil	100 g	70	60
+1000390	Poppy Seeds (100 g)	spices_oil	100 g	70	60
+1000391	Sesame Seeds (100 g)	spices_oil	100 g	70	60
+1000392	Cinnamon Sticks (50 g)	spices_oil	50 g	60	60
+1000393	Green Cardamom (25 g)	spices_oil	25 g	130	60
+1000394	Black Cardamom (25 g)	spices_oil	25 g	80	60
+1000395	Cloves (25 g)	spices_oil	25 g	75	60
+1000396	Bay Leaf (25 g)	spices_oil	25 g	25	60
+1000397	Star Anise (100 g)	spices_oil	100 g	70	60
+1000398	Nutmeg (25 g)	spices_oil	25 g	70	60
+1000399	Mace (25 g)	spices_oil	25 g	115	60
+1000400	Dry Ginger Powder (100 g)	spices_oil	100 g	70	60
+1000401	Garlic Powder (100 g)	spices_oil	100 g	70	60
+1000402	Onion Powder (100 g)	spices_oil	100 g	70	60
+1000403	Dried Oregano (100 g)	spices_oil	100 g	70	60
+1000404	Dried Basil (100 g)	spices_oil	100 g	70	60
+1000405	Rosemary (100 g)	spices_oil	100 g	70	60
+1000406	Thyme (100 g)	spices_oil	100 g	70	60
+1000407	Dried Mint (100 g)	spices_oil	100 g	70	60
+1000408	Paprika (100 g)	spices_oil	100 g	70	60
+1000409	Dried Parsley (100 g)	spices_oil	100 g	70	60
+1000410	Dried Curry Leaves (100 g)	spices_oil	100 g	70	60
+1000411	Biryani Masala (50 g)	spices_oil	50 g	65	60
+1000412	Biryani Masala (100 g)	spices_oil	100 g	125	60
+1000413	Kacchi Masala (50 g)	spices_oil	50 g	65	60
+1000414	Kacchi Masala (100 g)	spices_oil	100 g	125	60
+1000415	Garam Masala (50 g)	spices_oil	50 g	65	60
+1000416	Garam Masala (100 g)	spices_oil	100 g	125	60
+1000417	Roast Masala (50 g)	spices_oil	50 g	65	60
+1000418	Chicken Curry Masala (50 g)	spices_oil	50 g	65	60
+1000419	Beef Curry Masala (50 g)	spices_oil	50 g	65	60
+1000420	Fish Curry Masala (50 g)	spices_oil	50 g	65	60
+1000421	Korma Masala (50 g)	spices_oil	50 g	65	60
+1000422	Pulao Masala (50 g)	spices_oil	50 g	65	60
+1000423	Haleem Masala (50 g)	spices_oil	50 g	65	60
+1000424	Bhuna Khichuri Masala (50 g)	spices_oil	50 g	65	60
+1000425	Chaat Masala (50 g)	spices_oil	50 g	65	60
+1000426	Tandoori Masala (50 g)	spices_oil	50 g	65	60
+1000427	Kebab Masala (50 g)	spices_oil	50 g	65	60
+1000428	Panch Phoron (50 g)	spices_oil	50 g	65	60
+1000429	Curry Powder (50 g)	spices_oil	50 g	65	60
+1000430	Shahi Masala (50 g)	spices_oil	50 g	65	60
+1000431	Soybean Cooking Oil (1 L)	spices_oil	1 L	199	60
+1000432	Soybean Cooking Oil (500 ml)	spices_oil	500 ml	100	60
+1000433	Soybean Cooking Oil (2 L)	spices_oil	2 L	398	60
+1000434	Soybean Cooking Oil (5 L)	spices_oil	5 L	975	60
+1000435	Sunflower Cooking Oil (1 L)	spices_oil	1 L	420	60
+1000436	Rice Bran Cooking Oil (1 L)	spices_oil	1 L	220	60
+1000437	Rice Bran Cooking Oil (2 L)	spices_oil	2 L	435	60
+1000438	Rice Bran Cooking Oil (5 L)	spices_oil	5 L	1080	60
+1000439	Canola Cooking Oil (1 L)	spices_oil	1 L	300	60
+1000440	Mustard Oil (500 ml)	spices_oil	500 ml	180	60
+1000441	Mustard Oil (1 L)	spices_oil	1 L	330	60
+1000442	Coconut Cooking Oil (500 ml)	spices_oil	500 ml	280	60
+1000443	Olive Cooking Oil (500 ml)	spices_oil	500 ml	650	60
+1000444	Sesame Cooking Oil (250 ml)	spices_oil	250 ml	240	60
+1000445	Iodized Salt (500 g)	spices_oil	500 g	21	60
+1000446	Iodized Salt (1 kg)	spices_oil	1 kg	42	60
+1000447	Sea Salt (500 g)	spices_oil	500 g	50	60
+1000448	Pink Rock Salt (500 g)	spices_oil	500 g	95	60
+1000449	Black Salt (500 g)	spices_oil	500 g	65	60
+1000450	Fine Table Salt (500 g)	spices_oil	500 g	21	60
+1000451	Fine Table Salt (1 kg)	spices_oil	1 kg	42	60
+1000452	Pure Cow Ghee (200 g)	spices_oil	200 g	240	60
+1000453	Pure Cow Ghee (100 g)	spices_oil	100 g	125	60
+1000454	Pure Cow Ghee (500 g)	spices_oil	500 g	580	60
+1000455	Buffalo Ghee (200 g)	spices_oil	200 g	220	60
+1000456	Clarified Butter Ghee (200 g)	spices_oil	200 g	220	60
+1000457	Tomato Ketchup (200 g)	food	200 g	95	60
+1000458	Tomato Paste (200 g)	food	200 g	95	60
+1000459	Tomato Puree (200 g)	food	200 g	95	60
+1000460	Soy Sauce (200 ml)	food	200 ml	95	60
+1000461	Chili Sauce (200 ml)	food	200 ml	90	60
+1000462	Garlic Sauce (200 ml)	food	200 ml	110	60
+1000463	Oyster Sauce (200 ml)	food	200 ml	155	60
+1000464	Mayonnaise (200 g)	food	200 g	95	60
+1000465	Mustard Paste (200 g)	food	200 g	95	60
+1000466	Peanut Butter (250 g)	food	250 g	230	60
+1000467	Mixed Fruit Jam (200 g)	food	200 g	95	60
+1000468	Strawberry Jam (200 g)	food	200 g	95	60
+1000469	Mango Jam (200 g)	food	200 g	95	60
+1000470	Honey (250 g)	food	250 g	180	60
+1000471	Mango Pickle (200 g)	food	200 g	95	60
+1000472	Mixed Vegetable Pickle (200 g)	food	200 g	95	60
+1000473	Lime Pickle (200 g)	food	200 g	95	60
+1000474	Tamarind Paste (200 g)	food	200 g	95	60
+1000475	Tamarind Pulp (200 g)	food	200 g	95	60
+1000476	Green Chili Pickle (200 g)	food	200 g	95	60
+1000477	Olives (200 g)	food	200 g	95	60
+1000478	Canned Chickpeas (200 g)	food	200 g	95	60
+1000479	Canned Sweet Corn (200 g)	food	200 g	95	60
+1000480	Canned Tuna (200 g)	food	200 g	95	60
+1000481	Canned Sardines (200 g)	food	200 g	95	60
+1000482	Coconut Milk (200 ml)	food	200 ml	110	60
+1000483	Coconut Cream (200 ml)	food	200 ml	150	60
+1000484	Desiccated Coconut (200 g)	food	200 g	95	60
+1000485	Baking Powder (100 g)	food	100 g	75	60
+1000486	Baking Soda (100 g)	food	100 g	45	60
+1000487	Instant Yeast (50 g)	food	50 g	80	60
+1000488	Custard Powder (200 g)	food	200 g	95	60
+1000489	Cocoa Powder (100 g)	food	100 g	160	60
+1000490	Gelatin (50 g)	food	50 g	100	60
+1000491	Pectin (50 g)	food	50 g	160	60
+1000492	Psyllium Husk (200 g)	food	200 g	95	60
+1000493	Malt Powder (200 g)	food	200 g	95	60
+1000494	Raw Peanuts (250 g)	food	250 g	75	60
+1000495	Roasted Peanuts (250 g)	food	250 g	90	60
+1000496	Cashew Nuts (250 g)	food	250 g	300	60
+1000497	Almonds (250 g)	food	250 g	290	60
+1000498	Walnuts (250 g)	food	250 g	350	60
+1000499	Pistachios (250 g)	food	250 g	390	60
+1000500	Raisins (250 g)	food	250 g	140	60
+1000501	Dates (250 g)	food	250 g	155	60
+1000502	Dried Figs (250 g)	food	250 g	160	60
+1000503	Dried Apricots (250 g)	food	250 g	160	60
+1000504	Dried Cranberries (250 g)	food	250 g	160	60
+1000505	Sunflower Seeds (250 g)	food	250 g	160	60
+1000506	Pumpkin Seeds (250 g)	food	250 g	160	60
+1000507	Chia Seeds (250 g)	food	250 g	160	60
+1000508	Flax Seeds (250 g)	food	250 g	160	60
+1000509	Mixed Nuts (250 g)	food	250 g	160	60
+1000510	Salted Potato Chips (100 g)	snacks	100 g	45	60
+1000511	Masala Potato Chips (100 g)	snacks	100 g	45	60
+1000512	Cheese Potato Chips (100 g)	snacks	100 g	45	60
+1000513	Corn Chips (100 g)	snacks	100 g	45	60
+1000514	Lentil Crackers (100 g)	snacks	100 g	45	60
+1000515	Prawn Crackers (100 g)	snacks	100 g	45	60
+1000516	Chanachur (100 g)	snacks	100 g	45	60
+1000517	Jhal Chanachur (100 g)	snacks	100 g	45	60
+1000518	Bombay Mix (100 g)	snacks	100 g	45	60
+1000519	Roasted Chickpeas (100 g)	snacks	100 g	45	60
+1000520	Roasted Makhana (100 g)	snacks	100 g	45	60
+1000521	Plain Popcorn (100 g)	snacks	100 g	45	60
+1000522	Caramel Popcorn (100 g)	snacks	100 g	45	60
+1000523	Salted Pretzels (100 g)	snacks	100 g	45	60
+1000524	Rice Crackers (100 g)	snacks	100 g	45	60
+1000525	Plain Biscuits (100 g)	snacks	100 g	45	60
+1000526	Marie Biscuits (100 g)	snacks	100 g	45	60
+1000527	Glucose Biscuits (100 g)	snacks	100 g	45	60
+1000528	Digestive Biscuits (100 g)	snacks	100 g	45	60
+1000529	Coconut Biscuits (100 g)	snacks	100 g	45	60
+1000530	Cream Biscuits (100 g)	snacks	100 g	45	60
+1000531	Chocolate Wafers (100 g)	snacks	100 g	45	60
+1000532	Vanilla Wafers (100 g)	snacks	100 g	45	60
+1000533	Butter Cookies (100 g)	snacks	100 g	45	60
+1000534	Oat Cookies (100 g)	snacks	100 g	45	60
+1000535	Chocolate Chip Cookies (100 g)	snacks	100 g	45	60
+1000536	Crackers (100 g)	snacks	100 g	45	60
+1000537	Fruit Cake Slices (100 g)	snacks	100 g	45	60
+1000538	Peanut Chikki (100 g)	snacks	100 g	45	60
+1000539	Sesame Brittle (100 g)	snacks	100 g	45	60
+1000540	Puffed Rice Snack (100 g)	snacks	100 g	45	60
+1000541	Potato Sticks (100 g)	snacks	100 g	45	60
+1000542	Milk Chocolate (50 g)	snacks	50 g	90	60
+1000543	Dark Chocolate (50 g)	snacks	50 g	90	60
+1000544	White Chocolate (50 g)	snacks	50 g	90	60
+1000545	Hazelnut Chocolate (50 g)	snacks	50 g	90	60
+1000546	Chocolate Truffles (50 g)	snacks	50 g	90	60
+1000547	Chocolate Wafer Bar (50 g)	snacks	50 g	90	60
+1000548	Caramel Candy (50 g)	snacks	50 g	90	60
+1000549	Fruit Candy (50 g)	snacks	50 g	90	60
+1000550	Mint Candy (50 g)	snacks	50 g	90	60
+1000551	Toffee (50 g)	snacks	50 g	90	60
+1000552	Gummy Candy (50 g)	snacks	50 g	90	60
+1000553	Marshmallows (50 g)	snacks	50 g	90	60
+1000554	Mango Juice (250 ml)	snacks	250 ml	35	60
+1000555	Orange Juice (250 ml)	snacks	250 ml	35	60
+1000556	Apple Juice (250 ml)	snacks	250 ml	35	60
+1000557	Guava Juice (250 ml)	snacks	250 ml	35	60
+1000558	Mixed Fruit Juice (250 ml)	snacks	250 ml	35	60
+1000559	Pineapple Juice (250 ml)	snacks	250 ml	35	60
+1000560	Litchi Juice (250 ml)	snacks	250 ml	35	60
+1000561	Grape Juice (250 ml)	snacks	250 ml	35	60
+1000562	Coconut Water (250 ml)	snacks	250 ml	65	60
+1000563	Lemon Drink (250 ml)	snacks	250 ml	35	60
+1000564	Ginger Drink (250 ml)	snacks	250 ml	35	60
+1000565	Cola Soft Drink (250 ml)	snacks	250 ml	35	60
+1000566	Lemon Lime Soft Drink (250 ml)	snacks	250 ml	35	60
+1000567	Orange Soft Drink (250 ml)	snacks	250 ml	35	60
+1000568	Soda Water (250 ml)	snacks	250 ml	35	60
+1000569	Tonic Water (250 ml)	snacks	250 ml	35	60
+1000570	Mineral Drinking Water (500 ml)	snacks	500 ml	20	60
+1000571	Iced Lemon Tea (250 ml)	snacks	250 ml	35	60
+1000572	Iced Peach Tea (250 ml)	snacks	250 ml	35	60
+1000573	Chocolate Milk Drink (250 ml)	snacks	250 ml	35	60
+1000574	Mango Lassi (250 ml)	snacks	250 ml	35	60
+1000575	Black Tea (200 g)	snacks	200 g	130	60
+1000576	Green Tea (100 g)	snacks	100 g	170	60
+1000577	Loose Leaf Tea (100 g)	snacks	100 g	125	60
+1000578	Masala Tea (100 g)	snacks	100 g	125	60
+1000579	Ginger Tea (100 g)	snacks	100 g	125	60
+1000580	Lemon Tea (100 g)	snacks	100 g	125	60
+1000581	Chamomile Tea (100 g)	snacks	100 g	125	60
+1000582	Peppermint Tea (100 g)	snacks	100 g	125	60
+1000583	Jasmine Tea (100 g)	snacks	100 g	125	60
+1000584	Instant Coffee (50 g)	snacks	50 g	210	60
+1000585	Ground Coffee (100 g)	snacks	100 g	125	60
+1000586	Coffee Beans (100 g)	snacks	100 g	125	60
+1000587	Decaffeinated Coffee (100 g)	snacks	100 g	125	60
+1000588	Coffee Creamer (100 g)	snacks	100 g	125	60
+1000589	Drinking Chocolate (100 g)	snacks	100 g	125	60
+1000590	Rice Baby Cereal (200 g)	baby	200 g	220	25
+1000591	Oat Baby Cereal (200 g)	baby	200 g	220	25
+1000592	Wheat Baby Cereal (200 g)	baby	200 g	220	25
+1000593	Banana Baby Cereal (200 g)	baby	200 g	220	25
+1000594	Apple Baby Puree (200 g)	baby	200 g	220	25
+1000595	Pear Baby Puree (200 g)	baby	200 g	220	25
+1000596	Pumpkin Baby Puree (200 g)	baby	200 g	220	25
+1000597	Carrot Baby Puree (200 g)	baby	200 g	220	25
+1000598	Mixed Fruit Baby Puree (200 g)	baby	200 g	220	25
+1000599	Baby Rice Rusks (200 g)	baby	200 g	220	25
+1000600	Baby Shampoo (200 ml)	baby	200 ml	180	25
+1000601	Gentle Baby Body Wash (200 ml)	baby	200 ml	180	25
+1000602	Baby Lotion (200 ml)	baby	200 ml	180	25
+1000603	Baby Massage Oil (200 ml)	baby	200 ml	180	25
+1000604	Baby Moisturising Cream (100 g)	baby	100 g	200	25
+1000605	Baby Feeding Bottle (1 pc)	baby	1 pc	210	25
+1000606	Baby Sippy Cup (1 pc)	baby	1 pc	150	25
+1000607	Baby Feeding Spoon (1 pc)	baby	1 pc	150	25
+1000608	Baby Bib (1 pc)	baby	1 pc	150	25
+1000609	Baby Cotton Towel (1 pc)	baby	1 pc	220	25
+1000610	Baby Soft Washcloth (1 pc)	baby	1 pc	150	25
+1000611	Baby Nail Clipper (1 pc)	baby	1 pc	150	25
+1000612	Baby Hair Brush (1 pc)	baby	1 pc	150	25
+1000613	Baby Teether (1 pc)	baby	1 pc	150	25
+1000614	Bottle Cleaning Brush (1 pc)	baby	1 pc	150	25
+1000615	Baby Bowl (1 pc)	baby	1 pc	150	25
+1000616	Baby Food Storage Cup (1 pc)	baby	1 pc	150	25
+1000617	Baby Bath Sponge (1 pc)	baby	1 pc	150	25
+1000618	Newborn Tape Diapers (20 pcs)	diapers	20 pcs	420	60
+1000619	Small Tape Diapers (20 pcs)	diapers	20 pcs	420	60
+1000620	Medium Tape Diapers (20 pcs)	diapers	20 pcs	420	60
+1000621	Medium Tape Diapers (40 pcs)	diapers	40 pcs	820	60
+1000622	Medium Tape Diapers (60 pcs)	diapers	60 pcs	1220	60
+1000623	Large Tape Diapers (20 pcs)	diapers	20 pcs	420	60
+1000624	Large Tape Diapers (40 pcs)	diapers	40 pcs	820	60
+1000625	Extra Large Tape Diapers (20 pcs)	diapers	20 pcs	420	60
+1000626	XXL Tape Diapers (20 pcs)	diapers	20 pcs	420	60
+1000627	Small Pants Diapers (20 pcs)	diapers	20 pcs	420	60
+1000628	Medium Pants Diapers (20 pcs)	diapers	20 pcs	420	60
+1000629	Medium Pants Diapers (40 pcs)	diapers	40 pcs	820	60
+1000630	Large Pants Diapers (20 pcs)	diapers	20 pcs	420	60
+1000631	Large Pants Diapers (40 pcs)	diapers	40 pcs	820	60
+1000632	Extra Large Pants Diapers (20 pcs)	diapers	20 pcs	420	60
+1000633	XXL Pants Diapers (20 pcs)	diapers	20 pcs	420	60
+1000634	Overnight Diapers (20 pcs)	diapers	20 pcs	420	60
+1000635	Unscented Baby Wipes (40 pcs)	diapers	40 pcs	100	60
+1000636	Unscented Baby Wipes (80 pcs)	diapers	80 pcs	190	60
+1000637	Aloe Baby Wipes (40 pcs)	diapers	40 pcs	100	60
+1000638	Water Baby Wipes (40 pcs)	diapers	40 pcs	100	60
+1000639	Sensitive Skin Baby Wipes (40 pcs)	diapers	40 pcs	100	60
+1000640	Regular Detergent Powder (500 g)	cleaning	500 g	95	60
+1000641	Regular Detergent Powder (1 kg)	cleaning	1 kg	185	60
+1000642	Regular Detergent Powder (2 kg)	cleaning	2 kg	360	60
+1000643	Regular Detergent Powder (5 kg)	cleaning	5 kg	870	60
+1000644	Front Load Detergent Powder (500 g)	cleaning	500 g	180	60
+1000645	Front Load Detergent Powder (1 kg)	cleaning	1 kg	350	60
+1000646	Top Load Detergent Powder (500 g)	cleaning	500 g	115	60
+1000647	Colour Care Detergent Powder (500 g)	cleaning	500 g	115	60
+1000648	Laundry Soap Bar (500 g)	cleaning	500 g	115	60
+1000649	Stain Remover Powder (500 g)	cleaning	500 g	115	60
+1000650	Liquid Laundry Detergent (500 ml)	cleaning	500 ml	150	60
+1000651	Fabric Softener (500 ml)	cleaning	500 ml	150	60
+1000652	Fabric Conditioner (500 ml)	cleaning	500 ml	150	60
+1000653	Laundry Starch Liquid (500 ml)	cleaning	500 ml	150	60
+1000654	Vim Dishwashing Bar (200 g)	cleaning	200 g	35	60
+1000655	Vim Dishwashing Bar (400 g)	cleaning	400 g	65	60
+1000656	Vim Dishwashing Bar (4 x 200 g)	cleaning	4 x 200 g	130	60
+1000657	Lemon Dishwashing Bar (200 g)	cleaning	200 g	35	60
+1000658	Lemon Dishwashing Bar (400 g)	cleaning	400 g	65	60
+1000659	Regular Dishwashing Bar (200 g)	cleaning	200 g	35	60
+1000660	Dish Cleaner Powder (200 g)	cleaning	200 g	35	60
+1000661	Lemon Dishwash Liquid (250 ml)	cleaning	250 ml	85	60
+1000662	Lemon Dishwash Liquid (500 ml)	cleaning	500 ml	160	60
+1000663	Regular Dishwash Liquid (250 ml)	cleaning	250 ml	85	60
+1000664	Regular Dishwash Liquid (500 ml)	cleaning	500 ml	160	60
+1000665	Regular Dishwash Liquid (1 L)	cleaning	1 L	310	60
+1000666	Lime Dishwashing Liquid (250 ml)	cleaning	250 ml	85	60
+1000667	Dishwashing Liquid Refill (250 ml)	cleaning	250 ml	85	60
+1000668	Lemon Floor Cleaner (500 ml)	cleaning	500 ml	135	60
+1000669	Lemon Floor Cleaner (1 L)	cleaning	1 L	255	60
+1000670	Pine Floor Cleaner (500 ml)	cleaning	500 ml	135	60
+1000671	Lavender Floor Cleaner (500 ml)	cleaning	500 ml	135	60
+1000672	Disinfectant Floor Cleaner (500 ml)	cleaning	500 ml	135	60
+1000673	Toilet Cleaner (500 ml)	cleaning	500 ml	120	60
+1000674	Toilet Cleaner (1 L)	cleaning	1 L	230	60
+1000675	Toilet Cleaning Gel (500 ml)	cleaning	500 ml	135	60
+1000676	Glass Cleaner (500 ml)	cleaning	500 ml	135	60
+1000677	Kitchen Degreaser (500 ml)	cleaning	500 ml	135	60
+1000678	Bathroom Cleaner (500 ml)	cleaning	500 ml	135	60
+1000679	Multipurpose Surface Cleaner (500 ml)	cleaning	500 ml	135	60
+1000680	Tile Cleaner (500 ml)	cleaning	500 ml	135	60
+1000681	Wood Surface Cleaner (500 ml)	cleaning	500 ml	135	60
+1000682	Furniture Polish (500 ml)	cleaning	500 ml	135	60
+1000683	Stainless Steel Cleaner (500 ml)	cleaning	500 ml	135	60
+1000684	Liquid Bleach (500 ml)	cleaning	500 ml	135	60
+1000685	Dish Sponge (1 pc)	cleaning	1 pc	35	60
+1000686	Scrub Pad (1 pc)	cleaning	1 pc	80	60
+1000687	Steel Scrubber (1 pc)	cleaning	1 pc	80	60
+1000688	Bottle Brush (1 pc)	cleaning	1 pc	80	60
+1000689	Toilet Brush (1 pc)	cleaning	1 pc	80	60
+1000690	Floor Brush (1 pc)	cleaning	1 pc	150	60
+1000691	Dustpan (1 pc)	cleaning	1 pc	80	60
+1000692	Broom (1 pc)	cleaning	1 pc	80	60
+1000693	Wet Mop (1 pc)	cleaning	1 pc	350	60
+1000694	Dry Mop (1 pc)	cleaning	1 pc	80	60
+1000695	Mop Refill (1 pc)	cleaning	1 pc	80	60
+1000696	Microfiber Cleaning Cloth (1 pc)	cleaning	1 pc	80	60
+1000697	Duster (1 pc)	cleaning	1 pc	80	60
+1000698	Rubber Cleaning Gloves (1 pc)	cleaning	1 pc	80	60
+1000699	Cleaning Bucket (1 pc)	cleaning	1 pc	220	60
+1000700	Spray Bottle (1 pc)	cleaning	1 pc	80	60
+1000701	Squeegee (1 pc)	cleaning	1 pc	80	60
+1000702	Lint Roller (1 pc)	cleaning	1 pc	80	60
+1000703	Laundry Brush (1 pc)	cleaning	1 pc	80	60
+1000704	Clothes Peg Set (1 pc)	cleaning	1 pc	80	60
+1000705	Small Garbage Bags (20 pcs)	cleaning	20 pcs	75	60
+1000706	Medium Garbage Bags (20 pcs)	cleaning	20 pcs	100	60
+1000707	Medium Garbage Bags (50 pcs)	cleaning	50 pcs	235	60
+1000708	Large Garbage Bags (20 pcs)	cleaning	20 pcs	140	60
+1000709	Large Garbage Bags (50 pcs)	cleaning	50 pcs	330	60
+1000710	Drawstring Garbage Bags (20 pcs)	cleaning	20 pcs	100	60
+1000711	Biodegradable Garbage Bags (20 pcs)	cleaning	20 pcs	100	60
+1000712	Aloe Vera Gel (100 g)	beauty	100 g	170	60
+1000713	Face Wash (100 ml)	beauty	100 ml	180	60
+1000714	Gentle Facial Cleanser (100 ml)	beauty	100 ml	180	60
+1000715	Micellar Water (100 ml)	beauty	100 ml	180	60
+1000716	Rose Water (100 ml)	beauty	100 ml	180	60
+1000717	Face Moisturiser (100 g)	beauty	100 g	220	60
+1000718	Body Lotion (100 ml)	beauty	100 ml	180	60
+1000719	Hand Cream (50 g)	beauty	50 g	130	60
+1000720	Foot Cream (50 g)	beauty	50 g	130	60
+1000721	Petroleum Jelly Lotion (100 ml)	beauty	100 ml	125	60
+1000722	Sunscreen Lotion (100 ml)	beauty	100 ml	180	60
+1000723	Face Toner (100 ml)	beauty	100 ml	180	60
+1000724	Cleansing Milk (100 ml)	beauty	100 ml	180	60
+1000725	Makeup Remover (100 ml)	beauty	100 ml	180	60
+1000726	Body Oil (100 ml)	beauty	100 ml	180	60
+1000727	Regular Shampoo (200 ml)	beauty	200 ml	180	60
+1000728	Regular Shampoo (400 ml)	beauty	400 ml	340	60
+1000729	Regular Shampoo (650 ml)	beauty	650 ml	530	60
+1000730	Anti Dandruff Shampoo (200 ml)	beauty	200 ml	180	60
+1000731	Moisturising Shampoo (200 ml)	beauty	200 ml	180	60
+1000732	Herbal Shampoo (200 ml)	beauty	200 ml	180	60
+1000733	Colour Care Shampoo (200 ml)	beauty	200 ml	180	60
+1000734	Hair Conditioner (200 ml)	beauty	200 ml	180	60
+1000735	Deep Hair Conditioner (200 ml)	beauty	200 ml	180	60
+1000736	Coconut Hair Oil (200 ml)	beauty	200 ml	180	60
+1000737	Almond Hair Oil (200 ml)	beauty	200 ml	180	60
+1000738	Hair Serum (200 ml)	beauty	200 ml	180	60
+1000739	Hair Styling Gel (200 ml)	beauty	200 ml	180	60
+1000740	Fluoride Toothpaste (100 g)	beauty	100 g	95	60
+1000741	Fluoride Toothpaste (200 g)	beauty	200 g	180	60
+1000742	Herbal Toothpaste (100 g)	beauty	100 g	95	60
+1000743	Sensitive Toothpaste (100 g)	beauty	100 g	95	60
+1000744	Kids Toothpaste (100 g)	beauty	100 g	95	60
+1000745	Mint Toothpaste (100 g)	beauty	100 g	95	60
+1000746	Mint Toothpaste (200 g)	beauty	200 g	180	60
+1000747	Salt Toothpaste (100 g)	beauty	100 g	95	60
+1000748	Whitening Toothpaste (100 g)	beauty	100 g	95	60
+1000749	Soft Toothbrush (1 pc)	beauty	1 pc	75	60
+1000750	Medium Toothbrush (1 pc)	beauty	1 pc	75	60
+1000751	Kids Toothbrush (1 pc)	beauty	1 pc	75	60
+1000752	Tongue Cleaner (1 pc)	beauty	1 pc	75	60
+1000753	Dental Floss (1 pc)	beauty	1 pc	120	60
+1000754	Interdental Brush (1 pc)	beauty	1 pc	75	60
+1000755	Mint Mouthwash (250 ml)	beauty	250 ml	150	60
+1000756	Alcohol Free Mouthwash (250 ml)	beauty	250 ml	150	60
+1000757	Regular Hand Wash (250 ml)	beauty	250 ml	125	60
+1000758	Regular Hand Wash (500 ml)	beauty	500 ml	235	60
+1000759	Regular Hand Wash (1 L)	beauty	1 L	450	60
+1000760	Lemon Hand Wash (250 ml)	beauty	250 ml	125	60
+1000761	Lemon Hand Wash (500 ml)	beauty	500 ml	235	60
+1000762	Aloe Hand Wash (250 ml)	beauty	250 ml	125	60
+1000763	Antibacterial Hand Wash (250 ml)	beauty	250 ml	125	60
+1000764	Hand Wash Refill (250 ml)	beauty	250 ml	125	60
+1000765	Hand Wash Refill (500 ml)	beauty	500 ml	215	60
+1000766	Hand Wash Refill (1 L)	beauty	1 L	410	60
+1000767	Foaming Hand Wash (250 ml)	beauty	250 ml	125	60
+1000768	Gentle Body Wash (250 ml)	beauty	250 ml	125	60
+1000769	Gentle Body Wash (500 ml)	beauty	500 ml	235	60
+1000770	Gentle Body Wash (1 L)	beauty	1 L	450	60
+1000771	Moisturising Body Wash (250 ml)	beauty	250 ml	125	60
+1000772	Rose Body Wash (250 ml)	beauty	250 ml	125	60
+1000773	Citrus Shower Gel (250 ml)	beauty	250 ml	125	60
+1000774	Fresh Shower Gel (250 ml)	beauty	250 ml	125	60
+1000775	Hand Sanitizer (100 ml)	beauty	100 ml	95	60
+1000776	Regular Bath Soap (100 g)	beauty	100 g	65	60
+1000777	Regular Bath Soap (200 g)	beauty	200 g	120	60
+1000778	Regular Bath Soap (4 x 100 g)	beauty	4 x 100 g	245	60
+1000779	Aloe Bath Soap (100 g)	beauty	100 g	65	60
+1000780	Milk Bath Soap (100 g)	beauty	100 g	65	60
+1000781	Herbal Bath Soap (100 g)	beauty	100 g	65	60
+1000782	Herbal Bath Soap (200 g)	beauty	200 g	120	60
+1000783	Glycerin Soap (100 g)	beauty	100 g	65	60
+1000784	Sandalwood Bath Soap (100 g)	beauty	100 g	65	60
+1000785	Lemon Bath Soap (100 g)	beauty	100 g	65	60
+1000786	Moisturising Beauty Bar (100 g)	beauty	100 g	65	60
+1000787	Gentle Bathing Bar (100 g)	beauty	100 g	65	60
+1000788	Cotton Buds (100 pcs)	beauty	100 pcs	65	60
+1000789	Cotton Pads (50 pcs)	beauty	50 pcs	100	60
+1000790	Bath Loofah (1 pc)	beauty	1 pc	95	60
+1000791	Shaving Razor (1 pc)	beauty	1 pc	95	60
+1000792	Shaving Brush (1 pc)	beauty	1 pc	95	60
+1000793	Hair Comb (1 pc)	beauty	1 pc	95	60
+1000794	Hair Brush (1 pc)	beauty	1 pc	95	60
+1000795	Nail Clipper (1 pc)	beauty	1 pc	95	60
+1000796	Nail File (1 pc)	beauty	1 pc	95	60
+1000797	Tweezers (1 pc)	beauty	1 pc	95	60
+1000798	Pocket Mirror (1 pc)	beauty	1 pc	95	60
+1000799	Shower Cap (1 pc)	beauty	1 pc	95	60
+1000800	Hair Band (1 pc)	beauty	1 pc	95	60
+1000801	Lip Balm (4 g)	beauty	4 g	90	60
+1000802	Roll On Deodorant (50 ml)	beauty	50 ml	180	60
+1000803	Talcum Powder (100 g)	beauty	100 g	85	60
+1000804	Regular Sanitary Pads (8 pcs)	beauty	8 pcs	95	60
+1000805	Regular Sanitary Pads (16 pcs)	beauty	16 pcs	180	60
+1000806	Regular Sanitary Pads (24 pcs)	beauty	24 pcs	265	60
+1000807	Long Sanitary Pads (8 pcs)	beauty	8 pcs	95	60
+1000808	Overnight Sanitary Pads (8 pcs)	beauty	8 pcs	95	60
+1000809	Overnight Sanitary Pads (16 pcs)	beauty	16 pcs	180	60
+1000810	Cotton Sanitary Pads (8 pcs)	beauty	8 pcs	95	60
+1000811	Ultra Thin Sanitary Pads (8 pcs)	beauty	8 pcs	95	60
+1000812	Panty Liners (8 pcs)	beauty	8 pcs	95	60
+1000813	Toilet Tissue (2 rolls)	kitchen	2 rolls	90	25
+1000814	Toilet Tissue (6 rolls)	kitchen	6 rolls	250	25
+1000815	Toilet Tissue (12 rolls)	kitchen	12 rolls	490	25
+1000816	Soft Toilet Paper (2 rolls)	kitchen	2 rolls	90	25
+1000817	Soft Toilet Paper (6 rolls)	kitchen	6 rolls	250	25
+1000818	Kitchen Paper Towels (2 rolls)	kitchen	2 rolls	120	25
+1000819	Paper Napkin Rolls (2 rolls)	kitchen	2 rolls	90	25
+1000820	Facial Tissue Box (1 pc)	kitchen	1 pc	80	25
+1000821	Pocket Tissue Pack (1 pc)	kitchen	1 pc	15	25
+1000822	Aluminium Foil Roll (1 pc)	kitchen	1 pc	100	25
+1000823	Cling Film Roll (1 pc)	kitchen	1 pc	100	25
+1000824	Baking Paper Roll (1 pc)	kitchen	1 pc	100	25
+1000825	Zip Lock Food Bags (1 pc)	kitchen	1 pc	100	25
+1000826	Reusable Shopping Bag (1 pc)	kitchen	1 pc	100	25
+1000827	Paper Shopping Bag (1 pc)	kitchen	1 pc	100	25
+1000828	Water Jug (1 pc)	kitchen	1 pc	100	25
+1000829	Laundry Basket (1 pc)	kitchen	1 pc	100	25
+1000830	Clothes Hanger (1 pc)	kitchen	1 pc	100	25
+1000831	Door Mat (1 pc)	kitchen	1 pc	100	25
+1000832	Bath Mat (1 pc)	kitchen	1 pc	100	25
+1000833	Ice Cube Tray (1 pc)	kitchen	1 pc	100	25
+1000834	Plastic Funnel (1 pc)	kitchen	1 pc	100	25
+1000835	Measuring Jug (1 pc)	kitchen	1 pc	100	25
+1000836	Measuring Spoons (1 pc)	kitchen	1 pc	100	25
+1000837	Kitchen Timer (1 pc)	kitchen	1 pc	100	25
+1000838	Stainless Steel Cooking Pot (1 pc)	kitchen	1 pc	550	25
+1000839	Aluminium Cooking Pot (1 pc)	kitchen	1 pc	220	25
+1000840	Cast Iron Pan (1 pc)	kitchen	1 pc	1100	25
+1000841	Tawa (1 pc)	kitchen	1 pc	220	25
+1000842	Saucepan (1 pc)	kitchen	1 pc	220	25
+1000843	Wok (1 pc)	kitchen	1 pc	220	25
+1000844	Pressure Cooker (1 pc)	kitchen	1 pc	2300	25
+1000845	Rice Cooking Pot (1 pc)	kitchen	1 pc	220	25
+1000846	Steamer Basket (1 pc)	kitchen	1 pc	220	25
+1000847	Soup Ladle (1 pc)	kitchen	1 pc	220	25
+1000848	Slotted Spoon (1 pc)	kitchen	1 pc	220	25
+1000849	Wooden Spatula (1 pc)	kitchen	1 pc	220	25
+1000850	Silicone Spatula (1 pc)	kitchen	1 pc	220	25
+1000851	Kitchen Knife (1 pc)	kitchen	1 pc	180	25
+1000852	Vegetable Peeler (1 pc)	kitchen	1 pc	220	25
+1000853	Chopping Board (1 pc)	kitchen	1 pc	220	25
+1000854	Grater (1 pc)	kitchen	1 pc	220	25
+1000855	Colander (1 pc)	kitchen	1 pc	220	25
+1000856	Sieve (1 pc)	kitchen	1 pc	220	25
+1000857	Rolling Pin (1 pc)	kitchen	1 pc	220	25
+1000858	Mortar and Pestle (1 pc)	kitchen	1 pc	220	25
+1000859	Measuring Cup (1 pc)	kitchen	1 pc	220	25
+1000860	Serving Spoon (1 pc)	kitchen	1 pc	220	25
+1000861	Dinner Fork (1 pc)	kitchen	1 pc	220	25
+1000862	Dinner Spoon (1 pc)	kitchen	1 pc	220	25
+1000863	Teaspoon (1 pc)	kitchen	1 pc	220	25
+1000864	Soup Spoon (1 pc)	kitchen	1 pc	220	25
+1000865	Dinner Plate (1 pc)	kitchen	1 pc	220	25
+1000866	Side Plate (1 pc)	kitchen	1 pc	220	25
+1000867	Ceramic Bowl (1 pc)	kitchen	1 pc	220	25
+1000868	Glass Tumbler (1 pc)	kitchen	1 pc	220	25
+1000869	Tea Cup (1 pc)	kitchen	1 pc	220	25
+1000870	Airtight Rice Container (1 pc)	kitchen	1 pc	450	25
+1000871	Spice Jar (1 pc)	kitchen	1 pc	180	25
+1000872	Glass Storage Jar (1 pc)	kitchen	1 pc	180	25
+1000873	Plastic Food Container (1 pc)	kitchen	1 pc	180	25
+1000874	Steel Lunch Box (1 pc)	kitchen	1 pc	180	25
+1000875	Insulated Lunch Bag (1 pc)	kitchen	1 pc	180	25
+1000876	Water Bottle (1 pc)	kitchen	1 pc	180	25
+1000877	Thermos Flask (1 pc)	kitchen	1 pc	650	25
+1000878	Oil Dispenser (1 pc)	kitchen	1 pc	180	25
+1000879	Salt Shaker (1 pc)	kitchen	1 pc	180	25
+1000880	Sugar Jar (1 pc)	kitchen	1 pc	180	25
+1000881	Tea Canister (1 pc)	kitchen	1 pc	180	25
+1000882	Dry Food Storage Box (1 pc)	kitchen	1 pc	180	25
+1000883	Fridge Storage Basket (1 pc)	kitchen	1 pc	180	25
+1000884	Egg Storage Box (1 pc)	kitchen	1 pc	180	25
+1000885	Snack Box (1 pc)	kitchen	1 pc	180	25
+1000886	Bread Box (1 pc)	kitchen	1 pc	180	25
+1000887	Cutlery Organiser (1 pc)	kitchen	1 pc	180	25
+1000888	Dry Cat Food Chicken (400 g)	pets	400 g	240	25
+1000889	Dry Cat Food Fish (400 g)	pets	400 g	240	25
+1000890	Dry Cat Food Kitten (400 g)	pets	400 g	240	25
+1000891	Dry Cat Food Adult (400 g)	pets	400 g	240	25
+1000892	Wet Cat Food Tuna (400 g)	pets	400 g	240	25
+1000893	Wet Cat Food Salmon (400 g)	pets	400 g	240	25
+1000894	Wet Cat Food Chicken (400 g)	pets	400 g	240	25
+1000895	Cat Treats Chicken (400 g)	pets	400 g	240	25
+1000896	Cat Treats Fish (400 g)	pets	400 g	240	25
+1000897	Dry Dog Food Chicken (1 kg)	pets	1 kg	520	25
+1000898	Dry Dog Food Beef (1 kg)	pets	1 kg	520	25
+1000899	Dry Puppy Food (1 kg)	pets	1 kg	520	25
+1000900	Dry Adult Dog Food (1 kg)	pets	1 kg	520	25
+1000901	Wet Dog Food Chicken (1 kg)	pets	1 kg	520	25
+1000902	Wet Dog Food Beef (1 kg)	pets	1 kg	520	25
+1000903	Dog Dental Treats (1 kg)	pets	1 kg	520	25
+1000904	Dog Biscuits (1 kg)	pets	1 kg	520	25
+1000905	Cat Feeding Bowl (1 pc)	pets	1 pc	190	25
+1000906	Dog Feeding Bowl (1 pc)	pets	1 pc	190	25
+1000907	Pet Water Bowl (1 pc)	pets	1 pc	190	25
+1000908	Pet Brush (1 pc)	pets	1 pc	190	25
+1000909	Pet Comb (1 pc)	pets	1 pc	190	25
+1000910	Cat Collar (1 pc)	pets	1 pc	190	25
+1000911	Dog Collar (1 pc)	pets	1 pc	190	25
+1000912	Dog Leash (1 pc)	pets	1 pc	190	25
+1000913	Cat Litter Scoop (1 pc)	pets	1 pc	190	25
+1000914	Cat Litter Tray (1 pc)	pets	1 pc	450	25
+1000915	Pet Chew Toy (1 pc)	pets	1 pc	190	25
+1000916	Cat Ball Toy (1 pc)	pets	1 pc	190	25
+1000917	Pet Waste Bag Roll (15 pcs)	pets	15 pcs	85	25
+1000918	Pet Towel (1 pc)	pets	1 pc	190	25
+1000919	Clumping Cat Litter (5 kg)	pets	5 kg	450	25
+1000920	Non Clumping Cat Litter (5 kg)	pets	5 kg	450	25
+1000921	Cotton Hijab (1 pc)	fashion	1 pc	350	25
+1000922	Plain Cotton Scarf (1 pc)	fashion	1 pc	350	25
+1000923	Printed Scarf (1 pc)	fashion	1 pc	350	25
+1000924	Women's Cotton T-Shirt (1 pc)	fashion	1 pc	350	25
+1000925	Women's Socks (1 pc)	fashion	1 pc	350	25
+1000926	Women's Leggings (1 pc)	fashion	1 pc	350	25
+1000927	Women's Hair Clip (1 pc)	fashion	1 pc	350	25
+1000928	Women's Hair Tie (1 pc)	fashion	1 pc	350	25
+1000929	Women's Canvas Bag (1 pc)	fashion	1 pc	350	25
+1000930	Women's Sandals (1 pc)	fashion	1 pc	350	25
+1000931	Men's Cotton T-Shirt (1 pc)	fashion	1 pc	350	25
+1000932	Men's Polo Shirt (1 pc)	fashion	1 pc	350	25
+1000933	Men's Cotton Socks (1 pc)	fashion	1 pc	350	25
+1000934	Men's Sandals (1 pc)	fashion	1 pc	350	25
+1000935	Men's Belt (1 pc)	fashion	1 pc	350	25
+1000936	Men's Wallet (1 pc)	fashion	1 pc	350	25
+1000937	Men's Cap (1 pc)	fashion	1 pc	350	25
+1000938	Men's Handkerchief (1 pc)	fashion	1 pc	350	25
+1000939	Men's Cotton Lunggi (1 pc)	fashion	1 pc	350	25
+1000940	Men's Basic Undershirt (1 pc)	fashion	1 pc	350	25
+1000941	Canvas Tote Bag (1 pc)	fashion	1 pc	200	25
+1000942	Reusable Grocery Tote (1 pc)	fashion	1 pc	200	25
+1000943	Full Size Umbrella (1 pc)	fashion	1 pc	200	25
+1000944	Rain Poncho (1 pc)	fashion	1 pc	200	25
+1000945	Travel Pouch (1 pc)	fashion	1 pc	200	25
+1000946	Drawstring Bag (1 pc)	fashion	1 pc	200	25
+1000947	Key Ring (1 pc)	fashion	1 pc	200	25
+1000948	Sunglasses Case (1 pc)	fashion	1 pc	200	25
+1000949	Cloth Face Mask (1 pc)	fashion	1 pc	200	25
+1000950	Travel Neck Pillow (1 pc)	fashion	1 pc	200	25
+1000951	Shoe Brush (1 pc)	fashion	1 pc	200	25
+1000952	Blue Ballpoint Pen (1 pc)	stationery	1 pc	10	25
+1000953	Black Ballpoint Pen (1 pc)	stationery	1 pc	10	25
+1000954	Red Ballpoint Pen (1 pc)	stationery	1 pc	10	25
+1000955	Blue Gel Pen (1 pc)	stationery	1 pc	35	25
+1000956	Black Gel Pen (1 pc)	stationery	1 pc	35	25
+1000957	HB Pencil (1 pc)	stationery	1 pc	12	25
+1000958	2B Pencil (1 pc)	stationery	1 pc	35	25
+1000959	Mechanical Pencil (1 pc)	stationery	1 pc	35	25
+1000960	Eraser (1 pc)	stationery	1 pc	10	25
+1000961	Pencil Sharpener (1 pc)	stationery	1 pc	15	25
+1000962	Highlighter (1 pc)	stationery	1 pc	35	25
+1000963	Permanent Marker (1 pc)	stationery	1 pc	35	25
+1000964	Whiteboard Marker (1 pc)	stationery	1 pc	35	25
+1000965	Fine Liner Pen (1 pc)	stationery	1 pc	35	25
+1000966	Ruler (1 pc)	stationery	1 pc	35	25
+1000967	Geometry Compass (1 pc)	stationery	1 pc	35	25
+1000968	Protractor (1 pc)	stationery	1 pc	35	25
+1000969	Glue Stick (1 pc)	stationery	1 pc	35	25
+1000970	Craft Scissors (1 pc)	stationery	1 pc	35	25
+1000971	Colour Pencils Set (12 pcs)	stationery	12 pcs	150	25
+1000972	Wax Crayon Set (12 pcs)	stationery	12 pcs	150	25
+1000973	Sketch Pens Set (12 pcs)	stationery	12 pcs	150	25
+1000974	Oil Pastels Set (12 pcs)	stationery	12 pcs	150	25
+1000975	Watercolour Set (12 pcs)	stationery	12 pcs	150	25
+1000976	Ruled Exercise Book (1 pc)	stationery	1 pc	75	25
+1000977	Squared Exercise Book (1 pc)	stationery	1 pc	75	25
+1000978	Blank Drawing Book (1 pc)	stationery	1 pc	75	25
+1000979	A4 Notebook (1 pc)	stationery	1 pc	75	25
+1000980	A5 Notebook (1 pc)	stationery	1 pc	75	25
+1000981	Spiral Notebook (1 pc)	stationery	1 pc	75	25
+1000982	Pocket Notebook (1 pc)	stationery	1 pc	75	25
+1000983	Hardcover Diary (1 pc)	stationery	1 pc	75	25
+1000984	Daily Planner Notebook (1 pc)	stationery	1 pc	75	25
+1000985	Graph Paper Pad (1 pc)	stationery	1 pc	75	25
+1000986	Sticky Notes Pad (1 pc)	stationery	1 pc	75	25
+1000987	Index Cards Pack (1 pc)	stationery	1 pc	75	25
+1000988	Stapler (1 pc)	stationery	1 pc	100	25
+1000989	Staple Pins Pack (1 pc)	stationery	1 pc	100	25
+1000990	Paper Clips Pack (1 pc)	stationery	1 pc	100	25
+1000991	Binder Clips Pack (1 pc)	stationery	1 pc	100	25
+1000992	Document File (1 pc)	stationery	1 pc	100	25
+1000993	Clear Folder (1 pc)	stationery	1 pc	100	25
+1000994	Ring Binder (1 pc)	stationery	1 pc	100	25
+1000995	Envelope Pack (1 pc)	stationery	1 pc	100	25
+1000996	Packing Tape Roll (1 pc)	stationery	1 pc	100	25
+1000997	Transparent Tape Roll (1 pc)	stationery	1 pc	100	25
+1000998	Correction Tape (1 pc)	stationery	1 pc	100	25
+1000999	Clipboard (1 pc)	stationery	1 pc	100	25
+1001000	Calculator (1 pc)	stationery	1 pc	100	25
+1001001	A4 Copier Paper Ream (500 pcs)	stationery	500 pcs	520	25
+1001002	Printer Labels Pack (1 pc)	stationery	1 pc	100	25
+1001003	Wooden Alphabet Puzzle (1 pc)	toys	1 pc	240	25
+1001004	Number Puzzle (1 pc)	toys	1 pc	240	25
+1001005	Jigsaw Puzzle (1 pc)	toys	1 pc	240	25
+1001006	Building Blocks Set (1 pc)	toys	1 pc	240	25
+1001007	Stacking Rings (1 pc)	toys	1 pc	240	25
+1001008	Shape Sorter (1 pc)	toys	1 pc	240	25
+1001009	Toy Car (1 pc)	toys	1 pc	240	25
+1001010	Toy Truck (1 pc)	toys	1 pc	240	25
+1001011	Toy Train (1 pc)	toys	1 pc	240	25
+1001012	Toy Bus (1 pc)	toys	1 pc	240	25
+1001013	Teddy Bear (1 pc)	toys	1 pc	240	25
+1001014	Soft Rabbit Toy (1 pc)	toys	1 pc	240	25
+1001015	Soft Cat Toy (1 pc)	toys	1 pc	240	25
+1001016	Doll (1 pc)	toys	1 pc	240	25
+1001017	Toy Kitchen Set (1 pc)	toys	1 pc	240	25
+1001018	Toy Doctor Set (1 pc)	toys	1 pc	240	25
+1001019	Toy Tool Set (1 pc)	toys	1 pc	240	25
+1001020	Playing Cards (1 pc)	toys	1 pc	240	25
+1001021	Chess Set (1 pc)	toys	1 pc	240	25
+1001022	Carrom Board (1 pc)	toys	1 pc	2200	25
+1001023	Ludo Board Game (1 pc)	toys	1 pc	240	25
+1001024	Domino Set (1 pc)	toys	1 pc	240	25
+1001025	Rubik Cube (1 pc)	toys	1 pc	240	25
+1001026	Flash Cards (1 pc)	toys	1 pc	240	25
+1001027	Colouring Book (1 pc)	toys	1 pc	240	25
+1001028	Sticker Activity Book (1 pc)	toys	1 pc	240	25
+1001029	Cricket Tennis Ball (1 pc)	toys	1 pc	300	25
+1001030	Cricket Bat (1 pc)	toys	1 pc	700	25
+1001031	Badminton Racket (1 pc)	toys	1 pc	550	25
+1001032	Shuttlecock Pack (1 pc)	toys	1 pc	300	25
+1001033	Table Tennis Paddle (1 pc)	toys	1 pc	300	25
+1001034	Table Tennis Ball Pack (1 pc)	toys	1 pc	300	25
+1001035	Basketball (1 pc)	toys	1 pc	300	25
+1001036	Volleyball (1 pc)	toys	1 pc	300	25
+1001037	Hula Hoop (1 pc)	toys	1 pc	300	25
+1001038	Yoga Mat (1 pc)	toys	1 pc	300	25
+1001039	Resistance Band (1 pc)	toys	1 pc	300	25
+1001040	Hand Grip Exerciser (1 pc)	toys	1 pc	300	25
+1001041	Sports Water Bottle (1 pc)	toys	1 pc	300	25
+1001042	Swimming Goggles (1 pc)	toys	1 pc	300	25
+1001043	Wired Earphones 3.5mm (1 pc)	gadgets	1 pc	450	25
+1001044	USB-C Wired Earphones (1 pc)	gadgets	1 pc	450	25
+1001045	Bluetooth Earbuds (1 pair)	gadgets	1 pair	1100	25
+1001046	On Ear Headphones (1 pc)	gadgets	1 pc	450	25
+1001047	Bluetooth Speaker (1 pc)	gadgets	1 pc	1300	25
+1001048	Audio AUX Cable (1 pc)	gadgets	1 pc	450	25
+1001049	USB-A Wall Charger (1 pc)	gadgets	1 pc	320	25
+1001050	USB-C Wall Charger (1 pc)	gadgets	1 pc	750	25
+1001051	USB-C Charging Cable 1m (1 m)	gadgets	1 m	180	25
+1001052	USB-C Charging Cable 2m (2 m)	gadgets	2 m	260	25
+1001053	Micro USB Cable 1m (1 m)	gadgets	1 m	120	25
+1001054	Lightning Compatible Cable (1 pc)	gadgets	1 pc	350	25
+1001055	Dual USB Car Charger (1 pc)	gadgets	1 pc	350	25
+1001056	USB Power Adapter (1 pc)	gadgets	1 pc	350	25
+1001057	Power Bank 10000mAh (1 pc)	gadgets	1 pc	1250	25
+1001058	Power Bank 20000mAh (1 pc)	gadgets	1 pc	2200	25
+1001059	Tablet Stand (1 pc)	gadgets	1 pc	200	25
+1001060	Phone Grip Holder (1 pc)	gadgets	1 pc	200	25
+1001061	Phone Tripod (1 pc)	gadgets	1 pc	200	25
+1001062	USB Flash Drive 32GB (1 pc)	gadgets	1 pc	480	25
+1001063	USB Flash Drive 64GB (1 pc)	gadgets	1 pc	700	25
+1001064	USB Hub (1 pc)	gadgets	1 pc	200	25
+1001065	Memory Card Reader (1 pc)	gadgets	1 pc	200	25
+1001066	Wired Mouse (1 pc)	gadgets	1 pc	200	25
+1001067	Wireless Mouse (1 pc)	gadgets	1 pc	200	25
+1001068	Mouse Pad (1 pc)	gadgets	1 pc	200	25
+1001069	USB Keyboard (1 pc)	gadgets	1 pc	200	25
+1001070	Cable Organiser (1 pc)	gadgets	1 pc	200	25
+1001071	Screen Cleaning Kit (1 pc)	gadgets	1 pc	200	25
+1001072	Laptop Sleeve (1 pc)	gadgets	1 pc	200	25
+1001073	AA Battery Pack (4 pcs)	gadgets	4 pcs	160	25
+1001074	AAA Battery Pack (4 pcs)	gadgets	4 pcs	145	25
+1001075	LED Torch (1 pc)	gadgets	1 pc	220	25
+1001076	Extension Socket (1 pc)	gadgets	1 pc	520	25
+1001077	LED Night Light (1 pc)	gadgets	1 pc	200	25
