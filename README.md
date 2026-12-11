@@ -4,11 +4,11 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Java-17%2B-orange?style=flat-square&logo=openjdk&logoColor=white">
-  <img src="https://img.shields.io/badge/UI-Swing-blue?style=flat-square">
-  <img src="https://img.shields.io/badge/Database-SQLite%20%2B%20JDBC-336791?style=flat-square&logo=sqlite&logoColor=white">
+  <img alt="UI: Android Views (Java + XML)" src="https://img.shields.io/badge/UI-Android%20Views%20%28Java%20%2B%20XML%29-blue?style=flat-square&logo=android&logoColor=white">
+  <img alt="Database: Supabase (PostgreSQL)" src="https://img.shields.io/badge/Database-Supabase%20%28PostgreSQL%29-336791?style=flat-square&logo=postgresql&logoColor=white">
   <img src="https://img.shields.io/badge/Paradigm-OOP-6f42c1?style=flat-square">
   <img src="https://img.shields.io/badge/AI-Rule--based-b088f2?style=flat-square">
-  <img src="https://img.shields.io/badge/Status-In%20Development-yellow?style=flat-square">
+  <img alt="Status: Developed" src="https://img.shields.io/badge/Status-Developed-brightgreen?style=flat-square">
 </p>
 
 <p align="center"><b>Type a dish or a family size. Get a ready shopping list with prices.</b></p>
