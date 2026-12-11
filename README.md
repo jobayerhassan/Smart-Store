@@ -7,622 +7,192 @@
   <img alt="UI: Android Views (Java + XML)" src="https://img.shields.io/badge/UI-Android%20Views%20%28Java%20%2B%20XML%29-blue?style=flat-square&logo=android&logoColor=white">
   <img alt="Database: Supabase (PostgreSQL)" src="https://img.shields.io/badge/Database-Supabase%20%28PostgreSQL%29-336791?style=flat-square&logo=postgresql&logoColor=white">
   <img src="https://img.shields.io/badge/Paradigm-OOP-6f42c1?style=flat-square">
-  <img src="https://img.shields.io/badge/AI-Rule--based-b088f2?style=flat-square">
+  <img src="https://img.shields.io/badge/AI-Gemini-b088f2?style=flat-square">
   <img alt="Status: Developed" src="https://img.shields.io/badge/Status-Developed-brightgreen?style=flat-square">
 </p>
 
-<p align="center"><b>Type a dish or a family size. Get a ready shopping list with prices.</b></p>
+<p align="center"><b>Plan groceries, browse the catalog and shop from one Android app.</b></p>
 
 ---
 
 ## Table of Contents
 
 - [About the Project](#about-the-project)
-- [Problem Statement](#problem-statement)
-- [Objectives](#objectives)
-- [Functional Requirements](#functional-requirements)
-- [Non-Functional Requirements](#non-functional-requirements)
-- [System Modules](#system-modules)
 - [Key Features](#key-features)
-- [Feature Implementation Details](#feature-implementation-details)
-- [How the Smart Assistant Works](#how-the-smart-assistant-works)
-- [Sample Chat](#sample-chat)
-- [System Workflow](#system-workflow)
+- [App Screenshots](#app-screenshots)
+- [Tech Stack](#tech-stack)
 - [System Architecture](#system-architecture)
 - [OOP Implementation](#oop-implementation)
-- [Design Patterns](#design-patterns)
+- [UML Class Diagram](#uml-class-diagram)
 - [Database Design](#database-design)
-- [Exception Handling](#exception-handling)
-- [Testing Strategy](#testing-strategy)
-- [Tech Stack](#tech-stack)
 - [Project Structure](#project-structure)
-- [Development Roadmap](#development-roadmap)
+- [Installation and Setup](#installation-and-setup)
 - [Team](#team)
 - [Future Improvements](#future-improvements)
-- [Contributing](#contributing)
 
 ---
 
 ## About the Project
 
-**Smart Store** is a Java-based intelligent grocery retail management system, developed as a university Object-Oriented Programming lab project. It is inspired by modern superstore applications but is an independent academic implementation.
-
-Instead of searching for items one by one, a customer can simply describe what they want — a dish, a family size, or a monthly budget — and Smart Store works out the ingredients, quantities, and cost automatically.
-
-Smart Store combines traditional shopping operations with intelligent features:
-
-- Smart shopping assistant
-- Recipe-based grocery planning
-- Family budget management
-- Smart pantry
-- Inventory intelligence
-- Product substitution
-- Expiry-based pricing
-- Stock reservation
-- Eco-friendly shopping
-
-The goal is to demonstrate practical Java OOP concepts through a realistic retail system.
-
----
-
-## Problem Statement
-
-Traditional grocery systems mainly provide product browsing and purchasing. Common problems:
-
-- Customers cannot efficiently plan groceries.
-- Budget management is difficult.
-- Recipe ingredients are forgotten.
-- Products become unavailable.
-- Expired products create waste.
-- Inventory management becomes complex.
-
-Smart Store provides intelligent solutions for both customers and store administrators.
-
----
-
-## Objectives
-
-| Objective | Solution |
-|---|---|
-| Smart grocery planning | Recipe Planner |
-| Budget control | Family Budget Planner |
-| Reduce waste | Expiry Pricing |
-| Better recommendation | Substitute Engine |
-| Inventory control | Batch Inventory |
-| Prevent overselling | Reservation System |
-| Sustainability | Eco Container |
-
----
-
-## Functional Requirements
-
-### FR-01 — User Authentication
-
-The system shall allow users to register and log in.
-
-**Classes:** `User`, `Customer`, `Admin`, `AuthService`
-
-### FR-02 — Product Management
-
-The Admin can:
-- Add products
-- Update products
-- Remove products
-- Manage categories
-
-**Classes:** `Product`, `Category`, `ProductService`
-
-### FR-03 — Smart Assistant
-
-The system shall provide shopping assistance.
-
-**Input:**
-```
-Chicken roast for 5 people
-```
-
-**Output:**
-```
-Ingredient list
-Required quantity
-Estimated cost
-```
-
-**Classes:** `ChatAssistant`, `ChatIntent`, `RecipeIntent`
-
----
-
-## Non-Functional Requirements
-
-| Requirement | Description |
-|---|---|
-| **Performance** | The system should respond quickly during normal operations. |
-| **Maintainability** | The code should follow a modular architecture. |
-| **Security** | User data should be protected. |
-| **Reliability** | Database operations should maintain consistency. |
-
----
-
-## System Modules
-
-| Module | Responsible for |
-|---|---|
-| **1. Authentication** | User registration, login, role management |
-| **2. Smart Assistant** | Recipe processing, user query handling, recommendation |
-| **3. Planning System** | Budget planning, pantry management |
-| **4. Inventory System** | Products, stock, expiry, pricing |
-| **5. Transaction System** | Cart, order, payment |
-
----
+**Smart Store** is a native Android grocery app developed as a university Object-Oriented Programming lab project at Daffodil International University. It combines grocery shopping, meal and family budget planning, and store administration. Shoppers can compare available products, prepare a basket and place cash-on-delivery orders. Store staff use a role-based dashboard to manage catalog and order operations.
 
 ## Key Features
 
-| # | Feature | What it does | OOP idea | Status |
-|---|---|---|---|---|
-| 1 | Recipe-to-Grocery Bundler | Dish name + number of people → full ingredient list, quantities and cost | Polymorphism, Abstraction | ✅ Core ready |
-| 2 | Family Monthly Budget Planner | Family size + budget → a monthly grocery list that fits the budget (greedy by priority) | Encapsulation | ✅ Core ready |
-| 3 | Smart Substitution | If an item is out of stock, suggests a similar one (same category, close price, in stock) | Interface, Open/Closed | ✅ Core ready |
-| 4 | Dynamic Expiry Pricing | Discounts increase as the expiry date gets closer (tier-based) | Interface, Polymorphism | 🚧 Planned |
-| 5 | Eco Container Return & Cashback | Container moves through states (issued, returned, refunded); cashback goes to a wallet | State Pattern | 🚧 Planned |
-| 6 | Cart Stock Lock (3 min) | Reserves stock briefly so two users can't buy the last item at once | Multithreading | 🚧 Planned |
-
-> Features marked "Planned" may change as development continues.
-
----
-
-## Feature Implementation Details
-
-### Smart Recipe Planner
-
-**Purpose:** Convert recipes into shopping requirements.
-
-**Workflow:**
-```
-Recipe Input
-    │
-    ▼
-Ingredient Calculation
-    │
-    ▼
-Inventory Check
-    │
-    ▼
-Missing Items
-    │
-    ▼
-Cart
-```
-
-**Classes:** `Recipe`, `RecipeIngredient`, `RecipeService`, `ShoppingList`
-
-**Database tables:** `recipes`, `recipe_items`, `products`
-
----
-
-### Smart Pantry
-
-**Purpose:** Track the customer's available household items.
-
-**Example:**
-```
-Required Rice: 2kg
-
-Available:
-Rice 5kg
-
-Purchase:
-0kg
-```
-
-**Classes:** `Pantry`, `PantryItem`, `PantryService`
-
----
-
-### Family Budget Planner
-
-**Purpose:** Create optimized grocery plans.
-
-**Inputs:** Family size, Budget, Priority items
-
-**Classes:** `FamilyProfile`, `BudgetPlanner`, `BudgetPlan`, `Optimizer`
-
----
-
-### Inventory Management
-
-**Features:** Product stock, Batch tracking, Expiry tracking
-
-**Classes:** `Product`, `InventoryBatch`, `InventoryService`
-
----
-
-### FEFO Algorithm (First Expired, First Out)
-
-**Logic:**
-```
-Sort inventory batches by expiry date
-Select earliest expiry batch
-Reduce quantity
-Continue until requirement completed
-```
-
----
-
-### Smart Substitution Engine
-
-**Purpose:** Recommend alternatives.
-
-**Factors:** Category, Brand, Price, Size, Availability
-
-**Classes:** `SubstitutionStrategy`, `SubstitutionService`
-
----
-
-### Dynamic Pricing
-
-**Purpose:** Generate expiry-based discounts.
-
-**Example:**
-```
-Normal:      100%
-Near Expiry: Discount
-Expired:     Unavailable
-```
-
-**Classes:** `PricingRule`, `ExpiryPricingRule`, `PricingService`
-
----
-
-### Cart and Order
-
-**Workflow:**
-```
-Cart
-  │
-  ▼
-Reservation
-  │
-  ▼
-Payment
-  │
-  ▼
-Order
-  │
-  ▼
-Receipt
-```
-
-**Classes:** `Cart`, `Order`, `Payment`, `Receipt`
-
----
-
-### Stock Reservation
-
-**Purpose:** Prevent selling unavailable stock.
-
-**Classes:** `Reservation`, `ReservationService`
-
----
-
-### Eco Container System
-
-Uses state management.
-
-**States:** `Available → Issued → Returned → Refunded`
-
----
-
-### Smart Rescue Basket
-
-**Purpose:** Creates discounted bundles from near-expiry products.
-
-**Example:**
-```
-Milk + Bread + Egg  =  Breakfast Rescue Pack
-```
-
----
-
-## How the Smart Assistant Works
-
-The Smart Assistant reads a short, free-text request and turns it into a ready-to-buy shopping list.
-
-```
-Recipe / Family-size Input
-        │
-        ▼
-Ingredient Calculation
-        │
-        ▼
-Inventory Check
-        │
-        ▼
-Missing Items Identified
-        │
-        ▼
-Shopping List / Cart
-```
-
-**Classes involved:** `ChatAssistant`, `ChatIntent`, `RecipeIntent`, `FamilyPlanIntent`, `HelpIntent`, `RecipeService`, `ShoppingList`
-
----
-
-## Sample Chat
-
-```
-You:      Chicken roast for 5 people
-
-Assistant:
-  Ingredients required:
-    - Chicken            1.5 kg
-    - Onion               0.4 kg
-    - Garlic & Ginger      0.1 kg
-    - Cooking Oil          0.3 L
-    - Spices (mixed)       0.15 kg
-
-  Estimated cost:  ৳ 850
-
-  ✅ All items are currently in stock.
-  Add to cart? (yes/no)
-```
-
----
-
-## System Workflow
-
-**Customer workflow:**
-
-```mermaid
-flowchart TD
-    A[Register] --> B[Login]
-    B --> C[Dashboard]
-    C --> D[Smart Assistant / Shopping]
-    D --> E[Cart]
-    E --> F[Reservation]
-    F --> G[Payment]
-    G --> H[Order]
-    H --> I[Receipt]
-```
-
-**Admin workflow:**
-
-```mermaid
-flowchart TD
-    A[Admin Login] --> B[Dashboard]
-    B --> C[Product Management]
-    C --> D[Inventory Control]
-    D --> E[Reports]
-```
-
----
-
-## System Architecture
-
-Smart Store follows a classic layered architecture, which keeps the UI, business rules, and data access cleanly separated.
-
-```mermaid
-flowchart TD
-    A["Presentation Layer<br/>Swing UI"] --> B["Controller Layer<br/>Handles user actions"]
-    B --> C["Service Layer<br/>Business logic"]
-    C --> D["Repository Layer<br/>Data access (DAO)"]
-    D --> E[("SQLite Database")]
-```
-
-| Layer | Responsibility |
+| Area | What the app supports |
 |---|---|
-| Presentation | Swing screens, user input/output |
-| Controller | Receives UI events, delegates to services |
-| Service | Core business rules (pricing, recipes, budget, substitution) |
-| Repository | CRUD operations via JDBC, isolates SQL from business logic |
-| Database | Persistent storage (SQLite) |
+| Accounts | Email/password and Google sign-in with Supabase Auth, saved sessions and role-based routing |
+| Storefront | Home, categories, catalog search and filtering |
+| Smart Assistant | Grocery questions and recipe ingredient suggestions through Gemini. The app reviews suggested items against the catalog before they enter the cart |
+| Shopping Planner | Recipe-to-basket flow, family budget planning and shopping-list scanning with on-device OCR and a cloud fallback |
+| Cart and Orders | Quantity adjustments, delivery address selection, cash-on-delivery checkout and order history |
+| Store Admin | Role-protected dashboard, sales summaries, product and stock management, and order operations |
+| Eco Wallet | Android demonstration of reusable-container return and refund states |
 
----
+## App Screenshots
 
-## OOP Implementation
+<p align="center">
+  <img src="android/docs/v2/01-login.png" width="29%" alt="Smart Store login">
+  <img src="android/docs/v2/02-home.png" width="29%" alt="Smart Store home">
+  <img src="android/docs/v2/03-categories.png" width="29%" alt="Smart Store categories">
+</p>
 
-| Pillar | Used in | Notes |
-|---|---|---|
-| **Encapsulation** | `Product`, `User`, `Order` | Private fields with getters and setters |
-| **Inheritance** | `User` → `Customer`, `Admin` | Shared authentication fields, specialized behavior |
-| **Polymorphism** | `Payment`, `PricingRule`, `SubstitutionStrategy` | Same call, different implementation per strategy |
-| **Abstraction** | `ChatIntent`, `PricingRule`, `ContainerState`, `Repository` | Abstract classes & interfaces define the contract |
-
-**User hierarchy:**
-
-```mermaid
-classDiagram
-    class User {
-        <<abstract>>
-        -int userId
-        -String name
-        -String email
-    }
-    class Customer
-    class Admin
-    User <|-- Customer
-    User <|-- Admin
-```
-
-**Chat Assistant & Eco Container — class relationships:**
-
-```mermaid
-classDiagram
-    class ChatAssistant {
-        +reply(String) String
-    }
-    class ChatIntent {
-        <<interface>>
-        +matches(String) boolean
-        +respond(String) String
-    }
-    class RecipeIntent
-    class FamilyPlanIntent
-    class HelpIntent
-
-    class ContainerState {
-        <<interface>>
-        +next(Container)
-    }
-    class IssuedState
-    class ReturnedState
-    class RefundedState
-
-    ChatAssistant o-- ChatIntent : uses
-    ChatIntent <|.. RecipeIntent
-    ChatIntent <|.. FamilyPlanIntent
-    ChatIntent <|.. HelpIntent
-
-    ContainerState <|.. IssuedState
-    ContainerState <|.. ReturnedState
-    ContainerState <|.. RefundedState
-```
-
----
-
-## Design Patterns
-
-| Pattern | Used for |
-|---|---|
-| **Strategy** | Payment methods, pricing rules, substitution logic |
-| **State** | Eco container lifecycle (Issued → Returned → Refunded) |
-| **Repository** | Isolating database access from business logic |
-
----
-
-## Database Design
-
-**Technology:** SQLite + JDBC
-
-| Table | Purpose |
-|---|---|
-| `users` | User data |
-| `products` | Product data |
-| `categories` | Categories |
-| `inventory_batches` | Stock and expiry |
-| `recipes` | Recipe data |
-| `pantry_items` | Customer pantry |
-| `carts` | Shopping cart |
-| `orders` | Orders |
-| `payments` | Payments |
-| `reservations` | Stock reservation |
-| `wallets` | Wallet data |
-
----
-
-## Exception Handling
-
-Custom exceptions used across the system:
-
-- `UserNotFoundException`
-- `ProductNotFoundException`
-- `InsufficientStockException`
-- `PaymentFailedException`
-
----
-
-## Testing Strategy
-
-Manually and unit-tested areas include:
-
-- Authentication
-- Recipe calculation
-- Budget optimization
-- Inventory
-- Pricing
-- Reservation
-- Payment
-- Order
-
----
+These repository screenshots show an earlier Android build.
 
 ## Tech Stack
 
 | Component | Technology |
 |---|---|
-| Language | Java 17+ |
-| UI | Swing |
-| Database | SQLite + JDBC |
-| Assistant logic | Rule-based intent matching |
-| Build | (add your build tool — Maven/Gradle) |
+| Android client | Java 17, Android Views and XML layouts |
+| Build | Android Gradle Plugin and Gradle Wrapper |
+| Authentication | Supabase Auth |
+| Backend and database | Supabase REST/RPC, PostgreSQL and TypeScript Edge Functions |
+| Assistant and OCR | Gemini API for shopping assistance and cloud OCR fallback, with Google ML Kit for on-device OCR |
+| Unit tests | JUnit and Robolectric |
 
----
+## System Architecture
+
+```mermaid
+flowchart TD
+    Screens["Android Views and XML layouts"] --> Host["StoreActivity"]
+    Host --> Repo["StoreRepository"]
+    Repo --> Auth["Supabase Auth"]
+    Repo --> RPC["Supabase REST and RPC"]
+    Repo --> Edge["Supabase Edge Functions"]
+    RPC --> DB[("PostgreSQL")]
+    Edge --> Auth
+    Edge --> Gemini["Gemini API"]
+```
+
+`StoreActivity` hosts navigation and coordinates background work. `StoreRepository` handles authenticated requests for the UI. PostgreSQL functions handle store operations and enforce access rules. Edge Functions verify sessions and call Gemini using server-side credentials.
+
+## OOP Implementation
+
+| Concept | Example from the Android source |
+|---|---|
+| Encapsulation | `StoreActivity` keeps its `StoreRepository` field private and exposes it through `repository()` |
+| Abstraction | `ScreenHost` defines the contract implemented by `StoreActivity` |
+| Inheritance | `StoreActivity` extends Android's `Activity`, and `StoreImage` extends `FrameLayout` |
+| Polymorphism | `EcoContainer` delegates return and refund behavior to its current `ContainerState` implementation |
+| Repository pattern | `StoreRepository` groups backend calls used by the app screens |
+| Exception handling | `Http.Failure` represents HTTP failures. `StoreRepository.AdminApiFailure` represents admin API failures |
+
+## UML Class Diagram
+
+### Android app host
+
+```mermaid
+classDiagram
+    class Activity
+    class ScreenHost {
+        <<interface>>
+    }
+    class StoreActivity {
+        -StoreRepository repo
+        +repository() StoreRepository
+    }
+    class StoreRepository
+    Activity <|-- StoreActivity
+    ScreenHost <|.. StoreActivity
+    StoreActivity --> StoreRepository : holds
+```
+
+### Eco Wallet state pattern
+
+The classes below are nested types declared in `EcoWalletScreen`.
+
+```mermaid
+classDiagram
+    direction TB
+    class EcoContainer {
+        -ContainerState state
+    }
+    class ContainerState {
+        <<interface>>
+        +returnContainer(EcoContainer container)
+        +approveRefund(EcoContainer container, Wallet wallet)
+    }
+    class IssuedState
+    class ReturnedState
+    class RefundedState
+    EcoContainer --> ContainerState : current state
+    ContainerState <|.. IssuedState
+    ContainerState <|.. ReturnedState
+    ContainerState <|.. RefundedState
+```
+
+## Database Design
+
+| PostgreSQL table | Purpose |
+|---|---|
+| `auth.users` | Supabase Auth identities |
+| `store_private.accounts` | Store account data |
+| `store_private.staff_allowlist` | Eligibility for staff access |
+| `store_private.catalog` and `store_private.content` | Product catalog and storefront content |
+| `store_private.orders` and `store_private.cart_receipts` | Orders and checkout records |
+| `store_private.admin_product_meta` and `store_private.admin_stock_movements` | Admin product metadata and stock history |
+
+See [the base schema](backend/database/001-schema.sql) and [admin operations migration](backend/database/010-admin-operations.sql) for the full definitions.
 
 ## Project Structure
 
-```
-Smart-Store
-└── src
-    ├── model
-    ├── service
-    ├── repository
-    ├── database
-    ├── assistant
-    ├── inventory
-    ├── planner
-    ├── cart
-    ├── order
-    ├── payment
-    ├── eco
-    └── ui
-```
+| Path | Contents |
+|---|---|
+| `android/app/src/main/java/member1backend/` | Account and admin screens, repository, HTTP, JSON and secure sessions |
+| `android/app/src/main/java/member2account/` | Login, onboarding, demo store and Eco Wallet |
+| `android/app/src/main/java/member3catalog/` | Home, categories, catalog, product cards and notifications |
+| `android/app/src/main/java/member4shopping/` | Planner, list scanning, cart and orders |
+| `android/app/src/main/java/member5core/` | Android app host, theme, language and custom views |
+| `android/app/src/main/res/` and `android/app/src/main/assets/` | Android resources and bundled catalog |
+| `android/app/src/test/java/` | Android unit tests |
+| `backend/database/` | PostgreSQL schema, migrations and seed data |
+| `backend/functions/` and `backend/tests/` | Supabase Edge Functions and backend tests |
+| `docs/` and `scripts/` | Documentation and build/catalog utilities |
 
----
+The Android Gradle module uses `android/app/src/` as its source tree. The top-level `src/member5core/` contains a separate copy outside the app module.
 
-## Development Roadmap
+## Installation and Setup
 
-**Phase 1**
-- [x] Models
-- [x] Database
-- [x] Authentication
+1. Open `android/` in Android Studio, select JDK 17 and sync Gradle.
+2. For live services, copy `android/store-config.example.properties` to `android/store-config.properties` and fill in the project's public client settings. Follow the [backend guide](backend/README.md) to configure Supabase Auth, the database and Edge Functions.
+3. Build and run the `app` module. For local checks, run `./gradlew :app:testDebugUnitTest :app:lintRelease` from `android/`. On Windows, use `gradlew.bat`.
 
-**Phase 2**
-- [x] Product
-- [x] Inventory
-- [x] Recipe
-- [x] Budget
-
-**Phase 3**
-- [ ] Pricing
-- [ ] Reservation
-- [ ] Eco System
-
-**Phase 4**
-- [ ] Testing
-- [ ] UI
-- [ ] Documentation
-
----
+See the [Android setup guide](android/README.md) for SDK requirements, packaging and APK location.
 
 ## Team
 
 | Member | Responsibility |
 |---|---|
-| Member 1 | Authentication + Smart Assistant |
-| Member 2 |Ai + Smart Planner + Scan list|
-| Member 3 | Cart + Checkout + Orders + Transaction system |
-| Member 4 | Cart + Order + Payment |
-| Member 5 | UI\UX + Navigation +Integration + Testing |
-
----
+| 1 — Jobayer Hossen | Core backend, store admin and account management |
+| 2 — Ishtiak Inan | Authentication, onboarding, offline preview and Eco Wallet |
+| 3 — Nafisa | Storefront, catalog filtering and alerts |
+| 4 — Tafhim Hossain | Smart Planner, family budget, shopping lists, cart and orders |
+| 5 — Nowshad Islam | App host, navigation, themes and custom graphics |
 
 ## Future Improvements
 
-- Mobile application
-- AI chatbot
-- Online delivery
-- Supplier management
-- Analytics dashboard
-
----
-
-## Contributing
-
-This is an academic lab project, but suggestions and pull requests are welcome:
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/your-feature`)
-3. Commit your changes
-4. Open a pull request
+- Integrate a payment provider alongside cash on delivery.
+- Add delivery tracking and push notifications.
+- Expand automated testing across customer and admin workflows.
 
 ---
 
