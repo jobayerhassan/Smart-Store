@@ -1,0 +1,2307 @@
+--- a/android/app/src/main/java/member3catalog/HomeBannerCarousel.java
++++ b/android/app/src/main/java/member3catalog/HomeBannerCarousel.java
+@@ -18,15 +18,13 @@
+ import android.widget.*;
+ import bd.edu.smartstore.R;
+ import member1backend.Json;
++import member5core.Lang;
+ import member5core.ScreenHost;
+ import member5core.StoreImage;
+ import java.util.List;
+ import org.json.JSONObject;
+ 
+-/**
+- * Shwapno-style side-peeking 3-card banner strip symmetrically positioned inside
+- * a FrameLayout of exact screen width with zero asymmetric left/right gaps.
+- */
++/** One contained, responsive promotion at a time, using the store's existing banner data. */
+ public final class HomeBannerCarousel extends LinearLayout {
+   private final ScreenHost host;
+   private final List<JSONObject> banners;
+@@ -41,13 +39,13 @@
+         public void onActivityCreated(Activity a, Bundle state) {}
+         public void onActivityStarted(Activity a) {}
+         public void onActivityResumed(Activity a) {
+-          if (a == host.activity()) {
++          if (host != null && a == host.activity()) {
+             resumed = true;
+             schedule();
+           }
+         }
+         public void onActivityPaused(Activity a) {
+-          if (a == host.activity()) {
++          if (host != null && a == host.activity()) {
+             resumed = false;
+             handler.removeCallbacks(next);
+           }
+@@ -59,8 +57,9 @@
+ 
+   public HomeBannerCarousel(Context c) {
+     super(c);
+-    this.host = null;
+-    this.banners = java.util.Collections.emptyList();
++    host = null;
++    banners = java.util.Collections.emptyList();
++    setOrientation(VERTICAL);
+   }
+ 
+   public HomeBannerCarousel(ScreenHost h) {
+@@ -73,226 +72,217 @@
+     if (banners.isEmpty()) {
+       banners.add(
+           Json.obj(
+-              "title",
+-              "Fresh groceries,\ndelivered smart.",
+-              "subtitle",
+-              "Explore everyday essentials and weekly deals.",
+-              "category",
+-              "food"));
++              "title", "Fresh groceries,\ndelivered smart.",
++              "subtitle", "Explore everyday essentials and weekly deals.",
++              "category", "food"));
+     }
+     show(0);
+   }
+ 
+-  private View buildSlide(Context c, JSONObject banner, int widthPx, int heightPx) {
+-    FrameLayout hero = new FrameLayout(c);
+-    hero.setTag("home_carousel_slide");
+-    hero.setBackground(outlined(c, SURFACE_ALT, LINE, 20));
+-    hero.setClipToOutline(true);
+-
++  private View buildSlide(Context c, JSONObject banner) {
+     String imageUrl = banner.optString("image_url", "").trim();
+     boolean hasImage = imageUrl.startsWith("https://");
+-    boolean showTextOverlay = banner.optBoolean("show_text", false);
++    BannerFrame hero = new BannerFrame(c, hasImage);
++    hero.setTag("home_carousel_slide");
++    hero.setBackground(outlined(c, hasImage ? SURFACE_ALT : MINT, LINE, 16));
++    hero.setClipToOutline(true);
+ 
+     if (hasImage) {
+       StoreImage fullBanner = StoreImage.banner(c, imageUrl);
++      fullBanner.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+       hero.addView(fullBanner, new FrameLayout.LayoutParams(-1, -1));
+ 
+-      if (showTextOverlay && !banner.optString("title").trim().isEmpty()) {
++      if (banner.optBoolean("show_text", false) && !banner.optString("title").trim().isEmpty()) {
+         LinearLayout scrim = column(c);
+-        GradientDrawable grad =
++        scrim.setBackground(
+             new GradientDrawable(
+                 GradientDrawable.Orientation.BOTTOM_TOP,
+-                new int[] {0xCC0D1814, 0x000D1814});
+-        scrim.setBackground(grad);
++                new int[] {0xE60D1814, 0x000D1814}));
+         scrim.setPadding(dp(c, 16), dp(c, 24), dp(c, 16), dp(c, 14));
+-        TextView title = text(c, banner.optString("title"), 18, true, WHITE);
++        TextView title = text(c, banner.optString("title"), 19, true, WHITE);
+         title.setMaxLines(2);
+         title.setEllipsize(TextUtils.TruncateAt.END);
+         add(scrim, title);
+-        if (!banner.optString("subtitle").trim().isEmpty()) {
++        String subtitle = banner.optString("subtitle").trim();
++        if (!subtitle.isEmpty()) {
+           gap(scrim, 4);
+-          TextView sub = text(c, banner.optString("subtitle"), 11, false, 0xFFE3F0DF);
+-          sub.setMaxLines(1);
++          TextView sub = text(c, subtitle, 12, false, WHITE);
++          sub.setMaxLines(2);
++          sub.setEllipsize(TextUtils.TruncateAt.END);
+           add(scrim, sub);
+         }
+         hero.addView(scrim, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
+       }
+     } else {
+-      hero.setBackground(round(c, FOREST, 20));
+-
+-      int contentWidth = widthPx - dp(c, 36);
+-      int artWidth = Math.max(dp(c, 72), Math.min(dp(c, 116), contentWidth / 3));
+-
++      LinearLayout content = row(c);
++      content.setGravity(Gravity.CENTER_VERTICAL);
++      content.setPadding(dp(c, 16), dp(c, 16), dp(c, 16), dp(c, 16));
+       LinearLayout copy = column(c);
+-      copy.setPadding(dp(c, 16), dp(c, 12), artWidth, dp(c, 12));
+-      add(copy, text(c, "SMART STORE PICKS", 8.5f, true, 0xFFC7DCB0));
+-      gap(copy, 6);
+-      TextView title = text(c, banner.optString("title"), 18, true, WHITE);
+-      title.setMaxLines(2);
++      int accent = isDark() ? INK : FOREST;
++      add(copy, text(c, Lang.tr(c, "SMART STORE PICKS", "স্মার্ট স্টোরের বাছাই"), 10, true, accent));
++      gap(copy, 7);
++      TextView title = text(c, banner.optString("title"), 20, true, INK);
++      title.setMaxLines(3);
+       title.setEllipsize(TextUtils.TruncateAt.END);
+       add(copy, title);
+-      gap(copy, 4);
+-      TextView subtitle = text(c, banner.optString("subtitle"), 10.5f, false, 0xFFD7E7D3);
+-      subtitle.setMaxLines(1);
+-      add(copy, subtitle);
+-      gap(copy, 6);
+-      add(copy, text(c, "Shop now  →", 10.5f, true, GOLD));
+-      hero.addView(copy, new FrameLayout.LayoutParams(-1, -1, Gravity.START));
+-
+-      ImageView img = new ImageView(c);
+-      img.setImageResource(R.drawable.smart_store_cart);
+-      img.setScaleType(ImageView.ScaleType.FIT_CENTER);
+-      img.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+-      hero.addView(
+-          img,
+-          new FrameLayout.LayoutParams(artWidth, dp(c, 112), Gravity.END | Gravity.BOTTOM));
++      String subtitle = banner.optString("subtitle").trim();
++      if (!subtitle.isEmpty()) {
++        gap(copy, 5);
++        TextView sub = text(c, subtitle, 12, false, MUTED);
++        sub.setMaxLines(3);
++        sub.setEllipsize(TextUtils.TruncateAt.END);
++        add(copy, sub);
++      }
++      gap(copy, 10);
++      add(copy, text(c, Lang.tr(c, "Shop now  →", "কেনাকাটা করুন  →"), 13, true, accent));
++      content.addView(copy, new LinearLayout.LayoutParams(0, -2, 1));
++
++      ImageView art = new ImageView(c);
++      art.setImageResource(R.drawable.smart_store_cart);
++      art.setScaleType(ImageView.ScaleType.FIT_CENTER);
++      art.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
++      LinearLayout.LayoutParams artLp = new LinearLayout.LayoutParams(dp(c, 88), dp(c, 112));
++      artLp.leftMargin = dp(c, 10);
++      content.addView(art, artLp);
++      hero.artwork = art;
++      hero.addView(content, new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER_VERTICAL));
+     }
+ 
+     hero.setContentDescription(
+-        banner.optString("title", "Promotion") + ". Swipe for more offers.");
++        banner.optString("title", "Promotion")
++            + (banners.size() > 1 ? ". Swipe for more offers. Double tap to shop." : ". Double tap to shop."));
++    hero.setOnClickListener(
++        v -> host.browse(banner.optString("category"), "", banner.optString("target")));
++    hero.setFocusable(true);
++    if (banners.size() > 1) attachSwipe(hero);
+     return hero;
+   }
+ 
+-  private void show(int n) {
+-    index = n;
+-    removeAllViews();
++  /** Measure against the actual parent, including split-screen and large text settings. */
++  private static final class BannerFrame extends FrameLayout {
++    private final boolean imageMode;
++    private View artwork;
++
++    BannerFrame(Context c, boolean imageMode) {
++      super(c);
++      this.imageMode = imageMode;
++      setMinimumHeight(dp(c, 156));
++    }
++
++    @Override
++    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
++      Context c = getContext();
++      int availableWidth = MeasureSpec.getSize(widthMeasureSpec);
++      float fontScale = c.getResources().getConfiguration().fontScale;
++      if (artwork != null) {
++        boolean showArt = availableWidth >= dp(c, 320) && fontScale <= 1.2f;
++        artwork.setVisibility(showArt ? View.VISIBLE : View.GONE);
++      }
++      if (imageMode) {
++        int height = Math.max(dp(c, 156), Math.min(dp(c, 220), Math.round(availableWidth * 0.43f)));
++        height += dp(c, 100 * Math.max(0, fontScale - 1));
++        super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY));
++      } else {
++        // The copy determines height, so longer titles or large text cannot overlap the artwork.
++        super.onMeasure(widthMeasureSpec, heightMeasureSpec);
++      }
++    }
++  }
++
++  @android.annotation.SuppressLint("ClickableViewAccessibility")
++  private void attachSwipe(View slide) {
+     Context c = getContext();
+-    setClipChildren(false);
+-    setClipToPadding(false);
+-    setPadding(0, 0, 0, 0);
+-
+-    int screenW = c.getResources().getDisplayMetrics().widthPixels;
+-    int mainW = Math.round(screenW * 0.86f);
+-    int bannerH = Math.round(mainW * 0.38f);
+-    bannerH = Math.max(dp(c, 126), Math.min(dp(c, 140), bannerH));
+-
+-    FrameLayout track = new FrameLayout(c);
+-    track.setClipChildren(true);
+-    track.setClipToPadding(true);
+-    LayoutParams trackLp = new LayoutParams(screenW, bannerH);
+-    trackLp.leftMargin = 0;
+-    trackLp.rightMargin = 0;
+-
+-    int gapPx = dp(c, 8);
+-    int peekW = (screenW - mainW) / 2 - gapPx;
+-
+-    if (banners.size() == 1) {
+-      JSONObject banner = banners.get(0);
+-      View slide = buildSlide(c, banner, screenW - dp(c, 20), bannerH);
+-      slide.setElevation(dp(c, 4));
+-      slide.setOnClickListener(
+-          v -> host.browse(banner.optString("category"), "", banner.optString("target")));
+-      FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(screenW - dp(c, 20), bannerH, Gravity.CENTER);
+-      track.addView(slide, lp);
+-    } else {
+-      // Left Peek
+-      JSONObject leftBanner = banners.get((index - 1 + banners.size()) % banners.size());
+-      View slideLeft = buildSlide(c, leftBanner, mainW, bannerH);
+-      slideLeft.setScaleY(0.92f);
+-      slideLeft.setAlpha(0.85f);
+-      FrameLayout.LayoutParams lpLeft = new FrameLayout.LayoutParams(mainW, bannerH, Gravity.START | Gravity.TOP);
+-      lpLeft.leftMargin = -(mainW - peekW);
+-      slideLeft.setOnClickListener(v -> {
+-        show((index - 1 + banners.size()) % banners.size());
+-        schedule();
+-      });
+-      track.addView(slideLeft, lpLeft);
+-
+-      // Center Active Banner
+-      JSONObject banner = banners.get(index);
+-      View slideCenter = buildSlide(c, banner, mainW, bannerH);
+-      slideCenter.setElevation(dp(c, 4));
+-      FrameLayout.LayoutParams lpCenter = new FrameLayout.LayoutParams(mainW, bannerH, Gravity.START | Gravity.TOP);
+-      lpCenter.leftMargin = peekW + gapPx;
+-      slideCenter.setOnClickListener(
+-          v -> host.browse(banner.optString("category"), "", banner.optString("target")));
+-      slideCenter.setOnTouchListener(
+-          (v, e) -> {
+-            if (e.getAction() == MotionEvent.ACTION_DOWN) {
+-              down = e.getX();
+-              downY = e.getY();
++    slide.setOnTouchListener(
++        (v, event) -> {
++          switch (event.getActionMasked()) {
++            case MotionEvent.ACTION_DOWN:
++              down = event.getX();
++              downY = event.getY();
+               dragging = false;
+               handler.removeCallbacks(next);
+               return true;
+-            }
+-            if (e.getAction() == MotionEvent.ACTION_MOVE) {
+-              float dx = Math.abs(e.getX() - down), dy = Math.abs(e.getY() - downY);
++            case MotionEvent.ACTION_MOVE:
++              float dx = Math.abs(event.getX() - down);
++              float dy = Math.abs(event.getY() - downY);
+               if (dx > dp(c, 12) && dx > dy) {
+                 dragging = true;
+                 v.getParent().requestDisallowInterceptTouchEvent(true);
+               }
+               return true;
+-            }
+-            if (e.getAction() == MotionEvent.ACTION_CANCEL) {
++            case MotionEvent.ACTION_CANCEL:
+               v.getParent().requestDisallowInterceptTouchEvent(false);
+               schedule();
+               return true;
+-            }
+-            if (e.getAction() == MotionEvent.ACTION_UP) {
+-              float d = e.getX() - down;
++            case MotionEvent.ACTION_UP:
++              float distance = event.getX() - down;
+               v.getParent().requestDisallowInterceptTouchEvent(false);
+-              if (Math.abs(d) > dp(c, 36))
+-                show((index + (d < 0 ? 1 : banners.size() - 1)) % banners.size());
+-              else if (!dragging && Math.abs(e.getY() - downY) < dp(c, 12)) v.performClick();
++              if (dragging && Math.abs(distance) > dp(c, 36)) {
++                show((index + (distance < 0 ? 1 : banners.size() - 1)) % banners.size());
++              } else if (!dragging && Math.abs(event.getY() - downY) < dp(c, 12)) {
++                v.performClick();
++              }
+               schedule();
+               return true;
+-            }
+-            return true;
+-          });
+-      track.addView(slideCenter, lpCenter);
+-
+-      // Right Peek
+-      JSONObject rightBanner = banners.get((index + 1) % banners.size());
+-      View slideRight = buildSlide(c, rightBanner, mainW, bannerH);
+-      slideRight.setScaleY(0.92f);
+-      slideRight.setAlpha(0.85f);
+-      FrameLayout.LayoutParams lpRight = new FrameLayout.LayoutParams(mainW, bannerH, Gravity.START | Gravity.TOP);
+-      lpRight.leftMargin = peekW + gapPx + mainW + gapPx;
+-      slideRight.setOnClickListener(v -> {
+-        show((index + 1) % banners.size());
+-        schedule();
+-      });
+-      track.addView(slideRight, lpRight);
+-    }
+-
+-    addView(track, trackLp);
++            default:
++              return false;
++          }
++        });
++  }
++
++  private void show(int n) {
++    if (banners.isEmpty() || host == null) return;
++    index = Math.floorMod(n, banners.size());
++    removeAllViews();
++    Context c = getContext();
++    addView(buildSlide(c, banners.get(index)), new LayoutParams(-1, -2));
+ 
+     if (banners.size() > 1) {
++      // Keep the indicators reachable without making the banner wider than its container.
++      HorizontalScrollView indicatorScroll = new HorizontalScrollView(c);
++      indicatorScroll.setHorizontalScrollBarEnabled(false);
++      indicatorScroll.setFillViewport(true);
+       LinearLayout dots = row(c);
+       dots.setGravity(Gravity.CENTER);
+-      LayoutParams dotsLp = new LayoutParams(-1, -2);
+-      dotsLp.topMargin = dp(c, 6);
+       for (int i = 0; i < banners.size(); i++) {
+-        final int j = i;
+-        TextView dot = text(c, i == index ? "━" : "•", 15, true, i == index ? FOREST : LINE);
+-        dot.setGravity(Gravity.CENTER);
+-        dot.setContentDescription("Banner " + (i + 1) + (i == index ? ", selected" : ""));
+-        dot.setSelected(i == index);
+-        dot.setOnClickListener(
++        final int selectedIndex = i;
++        FrameLayout target = new FrameLayout(c);
++        target.setContentDescription("Banner " + (i + 1) + " of " + banners.size()
++            + (i == index ? ", selected" : ""));
++        target.setSelected(i == index);
++        target.setFocusable(true);
++        target.setOnClickListener(
+             v -> {
+-              show(j);
++              show(selectedIndex);
+               schedule();
+             });
+-        dots.addView(dot, new LayoutParams(dp(c, 26), dp(c, 26)));
+-      }
+-      addView(dots, dotsLp);
++        View marker = new View(c);
++        marker.setBackground(round(c, i == index ? FOREST : LINE, 3));
++        marker.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
++        target.addView(marker, new FrameLayout.LayoutParams(dp(c, i == index ? 18 : 6), dp(c, 6), Gravity.CENTER));
++        dots.addView(target, new LayoutParams(dp(c, 44), dp(c, 40)));
++      }
++      indicatorScroll.addView(dots, new HorizontalScrollView.LayoutParams(-1, -2));
++      addView(indicatorScroll, new LayoutParams(-1, -2));
+     }
+   }
+ 
+   private void advance() {
+-    show((index + 1) % Math.max(1, banners.size()));
++    if (banners.isEmpty()) return;
++    show((index + 1) % banners.size());
+     schedule();
+   }
+ 
+   private void schedule() {
+     handler.removeCallbacks(next);
+-    if (isAttachedToWindow()
++    if (host != null
++        && isAttachedToWindow()
+         && resumed
+         && getWindowVisibility() == View.VISIBLE
+         && Settings.Global.getFloat(
+-                getContext().getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1)
+-            > 0
+-        && banners.size() > 1) handler.postDelayed(next, 3500);
++                getContext().getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1) > 0
++        && banners.size() > 1) {
++      handler.postDelayed(next, 5000);
++    }
+   }
+ 
+   @Override
+--- a/android/app/src/main/java/member3catalog/HomeScreen.java
++++ b/android/app/src/main/java/member3catalog/HomeScreen.java
+@@ -5,14 +5,9 @@
+ 
+ import static member5core.Ui.*;
+ 
+-import android.animation.ValueAnimator;
+ import android.content.Context;
+-import android.graphics.Color;
+-import android.os.Handler;
+-import android.os.Looper;
+ import android.text.TextUtils;
+ import android.view.*;
+-import android.view.animation.DecelerateInterpolator;
+ import android.view.inputmethod.EditorInfo;
+ import android.widget.*;
+ import member1backend.Json;
+@@ -24,168 +19,97 @@
+ import java.util.*;
+ import org.json.*;
+ 
+-/**
+- * 4-Per-Row Shwapno-style Layout Update:
+- * - Recommended for you: Diverse top-rated items (4 per row).
+- * - Weekday Flash Deals!: 4 deal cards per row.
+- * - Everyday Essentials: ProductCards.grid4 for 4-per-row vertical grid.
+- */
++/** Customer home with a calm white surface and the existing shopping/planning entry points. */
+ public final class HomeScreen {
+   private static String selectedChip = "All";
+   private static int shownCount = 12;
+ 
+   private HomeScreen() {}
+ 
++
+   public static View build(ScreenHost h) {
+     Context c = h.activity();
+     LinearLayout root = column(c);
+-    root.setClipChildren(false);
+-    root.setClipToPadding(false);
++    root.setTag("v2_page_home");
+     root.setPadding(0, 0, 0, dp(c, 16));
+ 
+     List<JSONObject> allProducts = Json.list(h.data(), "products");
+     allProducts.removeIf(p -> !p.optBoolean("active", true));
+     List<JSONObject> filtered = filterProducts(allProducts, selectedChip);
+-    if (filtered.isEmpty()) filtered = allProducts;
+-
+     LinearLayout everydayGridHolder = column(c);
+ 
+-    // 1. Compact Header ("Smart Store", "📍 YKSG 3 · ● Live", "Eco Wallet ৳50", Bell) - UNCHANGED
+-    View headerView = header(h);
+-    add(root, headerView);
+-    gap(root, 8);
+-
+-    // 2. Frosted Search Bar + "Scan List 📷" Pill - UNCHANGED
+-    View searchView = searchBar(h);
+-    add(root, searchView);
++    add(root, header(h));
++    gap(root, 12);
++    add(root, searchBar(h));
++    gap(root, 16);
++    add(root, new HomeBannerCarousel(h));
++    gap(root, 16);
++    add(root, quickActionRow(h));
++    gap(root, 20);
++    add(root, smartRefillBudgetBar(h));
++    gap(root, 24);
++    add(root, favoriteCategoriesView(h));
++    gap(root, 24);
++    add(root, recommendedRow(h, allProducts));
++    gap(root, 24);
++    add(root, flashDealsSection(h, allProducts));
++    gap(root, 24);
++    add(root, buyAgainAndUtilitySection(h, allProducts));
++    gap(root, 24);
++    add(root, quickFilterChips(h, allProducts, everydayGridHolder));
++    gap(root, 12);
++    add(root, sectionHeader(c,
++        Lang.tr(c, "Everyday Essentials", "প্রতিদিনের প্রয়োজনীয় পণ্য"),
++        Lang.tr(c, "See all ›", "সব দেখুন ›"), () -> h.browse("", "", "")));
+     gap(root, 10);
+-
+-    // 3. Full-width Banner Carousel - UNCHANGED
+-    int screenW = c.getResources().getDisplayMetrics().widthPixels;
+-    int totalSidePad = dp(c, 8) + root.getPaddingLeft();
+-    LinearLayout.LayoutParams bLp = new LinearLayout.LayoutParams(screenW, -2);
+-    bLp.leftMargin = -totalSidePad;
+-    bLp.rightMargin = -totalSidePad;
+-    HomeBannerCarousel carousel = new HomeBannerCarousel(h);
+-    carousel.setClipChildren(false);
+-    carousel.setClipToPadding(false);
+-    root.addView(carousel, bLp);
+-    gap(root, 10);
+-
+-    // 4. 5 Circular Quick Action Icons
+-    View quickActions = quickActionRow(h);
+-    add(root, quickActions);
+-    gap(root, 10);
+-
+-    // 5. Dual "Smart Refill + Live Budget" Bar
+-    View refillBudgetBar = smartRefillBudgetBar(h);
+-    add(root, refillBudgetBar);
+-    gap(root, 12);
+-
+-    // 6. Shwapno-Style 3-Row Horizontally Scrollable Favourite Categories
+-    View favCategories = favoriteCategoriesView(h);
+-    add(root, favCategories);
+-    gap(root, 12);
+-
+-    // 7. Recommended for you 4-per-row Row (Diverse Items)
+-    View recsView = recommendedRow(h, allProducts);
+-    add(root, recsView);
+-    gap(root, 14);
+-
+-    // 8. Weekday Flash Deals with Live Countdown (4 per row)
+-    View flashView = flashDealsSection(h, allProducts);
+-    add(root, flashView);
+-    gap(root, 14);
+-
+-    // 9. Buy Again in 1-Tap + Smart Store Feature Cards
+-    View buyAgainUtility = buyAgainAndUtilitySection(h, allProducts);
+-    add(root, buyAgainUtility);
+-    gap(root, 14);
+-
+-    // 10. Everyday Essentials 4-Per-Row Vertical Grid with category filter chips
+-    View chipsView = quickFilterChips(h, allProducts, everydayGridHolder);
+-    add(root, chipsView);
+-    gap(root, 10);
+-
+-    add(
+-        root,
+-        sectionHeader(
+-            c,
+-            Lang.tr(c, "Everyday Essentials", "প্রতিদিনের প্রয়োজনীয় পণ্য"),
+-            Lang.tr(c, "See All ›", "সব দেখুন ›"),
+-            () -> h.browse("", "", "")));
+-    gap(root, 8);
+     shownCount = 12;
+     renderEverydayGrid(h, everydayGridHolder, filtered);
+     add(root, everydayGridHolder);
+-    gap(root, 16);
+-
+-    // 11. 4-Item Trust Footer
++    gap(root, 24);
+     add(root, trustFooter(c));
+-
+-    // Staggered smooth entrance cascade animation
+-    animateCascade(root);
+     return root;
+   }
+ 
++
+   private static View quickActionRow(ScreenHost h) {
+     Context c = h.activity();
+     LinearLayout row = row(c);
+-    row.setGravity(Gravity.CENTER);
+-
++    row.setGravity(Gravity.TOP);
+     String[][] actions = {
+-      {"Offers", "discount", "#FFFFECEB", "#D9383A"},
+-      {"Expiring", "magic", "#FFF4DE", "#D97706"},
+-      {"Combos", "pantry", "#E2F6EC", "#1E8A5E"},
+-      {"Reorder", "refresh", "#E4F1FF", "#0288D1"},
+-      {"Brands", "orders", "#F1E8FF", "#7C3AED"}
++      {"Offers", "discount", "অফার"},
++      {"Expiring", "clock", "মেয়াদ"},
++      {"Combos", "layers", "কম্বো"},
++      {"Reorder", "refresh", "আবার কিনুন"},
++      {"Brands", "tag", "ব্র্যান্ড"}
+     };
+-
+     for (String[] act : actions) {
+       final String label = act[0];
+-      final String kind = act[1];
+-      int bgHex = Color.parseColor(act[2]);
+-      int tintHex = Color.parseColor(act[3]);
+-
+       LinearLayout item = column(c);
+-      item.setGravity(Gravity.CENTER);
+-      item.setPadding(dp(c, 2), dp(c, 2), dp(c, 2), dp(c, 2));
+-      attachPressScale(item);
+-
+-      FrameLayout circle = new FrameLayout(c);
+-      circle.setBackground(round(c, bgHex, 24));
+-      ArtView art = new ArtView(c, kind, true, tintHex);
+-      circle.addView(art, new FrameLayout.LayoutParams(dp(c, 26), dp(c, 26), Gravity.CENTER));
+-
+-      LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(dp(c, 46), dp(c, 46));
+-      item.addView(circle, cp);
+-
+-      gap(item, 4);
+-      TextView tv = text(c, label, 11, true, INK);
+-      tv.setSingleLine(true);
+-      tv.setGravity(Gravity.CENTER);
+-      item.addView(tv);
+-
++      item.setGravity(Gravity.CENTER_HORIZONTAL);
++      item.setPadding(dp(c, 2), 0, dp(c, 2), 0);
++      FrameLayout icon = new FrameLayout(c);
++      icon.setBackground(round(c, SURFACE_ALT, 14));
++      icon.addView(new ArtView(c, act[1], true, isDark() ? INK : FOREST),
++          new FrameLayout.LayoutParams(dp(c, 25), dp(c, 25), Gravity.CENTER));
++      item.addView(icon, new LinearLayout.LayoutParams(dp(c, 48), dp(c, 48)));
++      gap(item, 6);
++      TextView name = text(c, Lang.tr(c, label, act[2]), 11, false, INK);
++      name.setGravity(Gravity.CENTER);
++      name.setMaxLines(2);
++      add(item, name);
++      item.setContentDescription(Lang.tr(c, label, act[2]));
++      item.setFocusable(true);
+       item.setOnClickListener(v -> {
+         switch (label) {
+-          case "Offers":
+-            h.browse("", "", "offers");
+-            break;
++          case "Offers": h.browse("", "", "offers"); break;
+           case "Expiring":
+-          case "Combos":
+-            h.navigate("Planner");
+-            break;
+-          case "Reorder":
+-            h.navigate("Orders");
+-            break;
+-          case "Brands":
+-            h.browse("", "", "all-brands");
+-            break;
++          case "Combos": h.navigate("Planner"); break;
++          case "Reorder": h.navigate("Orders"); break;
++          case "Brands": h.browse("", "", "all-brands"); break;
+         }
+       });
+-
+-      LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
+-      row.addView(item, lp);
++      attachPressScale(item);
++      row.addView(item, new LinearLayout.LayoutParams(0, -2, 1));
+     }
+     return row;
+   }
+@@ -193,36 +117,46 @@
+   private static View smartRefillBudgetBar(ScreenHost h) {
+     Context c = h.activity();
+     LinearLayout card = card(c);
+-    card.setBackground(outlined(c, isDark() ? SURFACE : 0xD9E4F5EC, LINE, 16));
+-    card.setPadding(dp(c, 10), dp(c, 10), dp(c, 10), dp(c, 10));
++    card.setBackground(null);
++    card.setPadding(0, 0, 0, 0);
+ 
+     LinearLayout row = row(c);
+ 
+     // Left: Smart Refill
+     LinearLayout refill = column(c);
+-    refill.setPadding(dp(c, 8), dp(c, 8), dp(c, 8), dp(c, 8));
+-    refill.setBackground(round(c, isDark() ? SURFACE_ALT : 0xFFFFFFFF, 12));
++    refill.setPadding(dp(c, 12), dp(c, 12), dp(c, 12), dp(c, 12));
++    refill.setBackground(outlined(c, SURFACE, LINE, 14));
+     attachPressScale(refill);
+-    add(refill, text(c, "✨ Smart Refill", 11, true, FOREST));
++    add(refill, featureLabel(c, "refresh", Lang.tr(c, "Smart Refill", "স্মার্ট রিফিল")));
+     gap(refill, 2);
+-    add(refill, text(c, "Milk & Eggs · 1-Tap Add", 10.5f, false, INK));
++    add(refill, text(c, Lang.tr(c, "Milk & eggs", "দুধ ও ডিম"), 12, false, MUTED));
++    gap(refill, 4);
++    add(refill, text(c, Lang.tr(c, "Tap to add ›", "যোগ করুন ›"), 12, true, isDark() ? INK : FOREST));
+     refill.setOnClickListener(v -> {
+       List<JSONObject> products = Json.list(h.data(), "products");
+       List<JSONObject> items = new ArrayList<>();
+-      for (JSONObject p : products) {
+-        if (!p.optBoolean("active", true) || p.optInt("stock", 0) <= 0) continue;
+-        String n = p.optString("name").toLowerCase(Locale.ROOT);
+-        if (n.contains("milk") || n.contains("egg")) {
++      for (String query : new String[] {"milk", "egg"}) {
++        for (JSONObject p : products) {
++          if (!p.optBoolean("active", true) || p.optInt("stock", 0) <= 0) continue;
++          if (!"food-dairy-eggs".equals(p.optString("subcategory"))) continue;
++          int score = ProductSearch.score(query, p.optString("name"), p.optString("product_name"),
++              p.optString("nameBn", p.optString("name_bn")), p.optString("brand"), p.optString("unit"),
++              p.optString("category"), p.optString("subcategory"));
++          if (score < 0) continue;
+           long pid = p.optLong("id");
++          boolean duplicate = false;
++          for (JSONObject item : items) if (item.optLong("product_id") == pid) duplicate = true;
++          if (duplicate) continue;
+           int current = Json.find(h.data(), "cart", "product_id", pid).optInt("quantity");
+           int next = Math.min(Math.min(99, p.optInt("stock", 1)), current + 1);
+           if (next > current) {
+             items.add(Json.obj("product_id", pid, "quantity", next));
++            break;
+           }
+-          if (items.size() >= 2) break;
+         }
+       }
+-      h.addManyToCart(items, "Added Milk & Eggs to cart!", "");
++      if (items.isEmpty()) h.toast(Lang.tr(c, "No milk or eggs available to add.", "যোগ করার মতো দুধ বা ডিম পাওয়া যায়নি।"));
++      else h.addManyToCart(items, Lang.tr(c, "Available refill items added.", "পাওয়া যাওয়া রিফিল পণ্য যোগ হয়েছে।"), "");
+     });
+     LinearLayout.LayoutParams rLp = new LinearLayout.LayoutParams(0, -2, 1);
+     rLp.rightMargin = dp(c, 5);
+@@ -230,8 +164,8 @@
+ 
+     // Right: Budget
+     LinearLayout budget = column(c);
+-    budget.setPadding(dp(c, 8), dp(c, 8), dp(c, 8), dp(c, 8));
+-    budget.setBackground(round(c, isDark() ? SURFACE_ALT : 0xFFFFFFFF, 12));
++    budget.setPadding(dp(c, 12), dp(c, 12), dp(c, 12), dp(c, 12));
++    budget.setBackground(outlined(c, SURFACE, LINE, 14));
+     attachPressScale(budget);
+ 
+     double cartTotal = 0;
+@@ -248,11 +182,13 @@
+       }
+     }
+     double weeklyBudget = 1500.0;
+-    add(budget, text(c, "Live Budget", 11, true, GOLD));
++    add(budget, featureLabel(c, "wallet", Lang.tr(c, "Live Budget", "বাজেট")));
+     gap(budget, 2);
+-    add(budget, text(c, money(cartTotal) + " / " + money(weeklyBudget), 10.5f, true, INK));
++    add(budget, text(c, money(cartTotal) + " / " + money(weeklyBudget), 12, true, INK));
+ 
+     ProgressBar bar = new ProgressBar(c, null, android.R.attr.progressBarStyleHorizontal);
++    bar.setProgressTintList(android.content.res.ColorStateList.valueOf(FOREST));
++    bar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(LINE));
+     bar.setMax(100);
+     int pct = (int) Math.min(100, (cartTotal / weeklyBudget) * 100);
+     bar.setProgress(pct);
+@@ -265,7 +201,8 @@
+     bLp.leftMargin = dp(c, 5);
+     row.addView(budget, bLp);
+ 
+-    card.addView(row);
++    row.setGravity(Gravity.TOP);
++    card.addView(row, new LinearLayout.LayoutParams(-1, -2));
+     return card;
+   }
+ 
+@@ -327,15 +264,15 @@
+ 
+         LinearLayout card = row(c);
+         card.setGravity(Gravity.CENTER_VERTICAL);
+-        card.setBackground(outlined(c, isDark() ? SURFACE : 0xFFFFFFFF, LINE, 12));
++        card.setBackground(outlined(c, SURFACE, LINE, 12));
+         card.setPadding(dp(c, 4), dp(c, 4), dp(c, 8), dp(c, 4));
+         attachPressScale(card);
+ 
+         StoreImage img = new StoreImage(c, drawableKey, "");
+-        img.setBackground(round(c, isDark() ? SURFACE_ALT : 0xFFF2F8F5, 10));
++        img.setBackground(round(c, SURFACE_ALT, 10));
+         card.addView(img, new LinearLayout.LayoutParams(dp(c, 48), dp(c, 40)));
+ 
+-        TextView tv = text(c, name, 11.5f, true, INK);
++        TextView tv = text(c, name, 12, false, INK);
+         tv.setSingleLine(true);
+         tv.setEllipsize(TextUtils.TruncateAt.END);
+         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, -2, 1);
+@@ -344,7 +281,7 @@
+ 
+         card.setOnClickListener(v -> h.browse("", query, ""));
+ 
+-        LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(dp(c, 136), dp(c, 48));
++        LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(dp(c, 150), dp(c, 56));
+         if (i < rowsData[r].length - 1) cardLp.rightMargin = dp(c, 8);
+         rowLayout.addView(card, cardLp);
+       }
+@@ -391,148 +328,30 @@
+       }
+     }
+ 
+-    ProductCards.grid4(h, container, recs);
++    add(container, productRail(h, recs));
+     return container;
+   }
+ 
++
+   private static View flashDealsSection(ScreenHost h, List<JSONObject> allProducts) {
+     Context c = h.activity();
+     LinearLayout container = column(c);
+-
+-    LinearLayout headerRow = row(c);
+-    headerRow.addView(text(c, Lang.tr(c, "Weekday Flash Deals!", "সপ্তাহের ফ্ল্যাশ ডিল!"), 16, true, INK), new LinearLayout.LayoutParams(0, -2, 1));
+-
+-    TextView countdownBadge = text(c, "01 : 02 : 30 : 45", 11, true, WHITE);
+-    countdownBadge.setBackground(round(c, DANGER, 14));
+-    countdownBadge.setPadding(dp(c, 8), dp(c, 4), dp(c, 8), dp(c, 4));
+-    headerRow.addView(countdownBadge);
+-
+-    Handler handler = new Handler(Looper.getMainLooper());
+-    final long[] endTime = {System.currentTimeMillis() + 3600000 * 24};
+-    Runnable timerRunnable = new Runnable() {
+-      @Override
+-      public void run() {
+-        long diff = Math.max(0, endTime[0] - System.currentTimeMillis());
+-        long hours = diff / (1000 * 60 * 60);
+-        long mins = (diff / (1000 * 60)) % 60;
+-        long secs = (diff / 1000) % 60;
+-        long millis = (diff / 10) % 100;
+-        countdownBadge.setText(String.format(Locale.ROOT, "%02d : %02d : %02d : %02d", hours, mins, secs, millis));
+-        handler.postDelayed(this, 100);
+-      }
+-    };
+-    countdownBadge.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+-      @Override public void onViewAttachedToWindow(View v) { handler.post(timerRunnable); }
+-      @Override public void onViewDetachedFromWindow(View v) { handler.removeCallbacks(timerRunnable); }
+-    });
+-
+-    container.addView(headerRow);
+-    gap(container, 8);
+-
+-    LinearLayout cardStripContainer = column(c);
+-    updateFlashCardStrip(h, cardStripContainer, allProducts, "Cooking Oil");
+-    container.addView(cardStripContainer);
+-
+-    return container;
+-  }
+-
+-  private static void updateFlashCardStrip(ScreenHost h, LinearLayout stripHolder, List<JSONObject> allProducts, String tab) {
+-    stripHolder.removeAllViews();
+-    Context c = h.activity();
+-    LinearLayout stripRow = row(c);
+-    stripRow.setGravity(Gravity.TOP);
+-
+-    List<JSONObject> flashItems = new ArrayList<>();
++    add(container, sectionHeader(c, Lang.tr(c, "Store deals", "স্টোরের অফার"),
++        Lang.tr(c, "See all ›", "সব দেখুন ›"), () -> h.browse("", "", "offers")));
++    gap(container, 10);
++    List<JSONObject> offers = new ArrayList<>();
+     for (JSONObject p : allProducts) {
+       double price = p.optDouble("price", 0);
+-      double old = p.optDouble("old_price", 0);
+-      if (old > price) {
+-        String name = p.optString("name").toLowerCase(Locale.ROOT);
+-        String sub = p.optString("subcategory").toLowerCase(Locale.ROOT);
+-        if (tab.equals("Cooking Oil") && (name.contains("oil") || sub.contains("oil"))) flashItems.add(p);
+-        else if (tab.equals("Spices") && (name.contains("spice") || name.contains("masala") || sub.contains("spice"))) flashItems.add(p);
+-        else if (tab.equals("Fish & Meat") && (name.contains("fish") || name.contains("meat") || name.contains("chicken") || name.contains("beef"))) flashItems.add(p);
+-        else if (tab.equals("Rice & Dal") && (name.contains("rice") || name.contains("dal") || name.contains("lentil"))) flashItems.add(p);
+-        else if (tab.equals("All Offers")) flashItems.add(p);
+-      }
+-    }
+-    if (flashItems.isEmpty()) flashItems = allProducts.subList(0, Math.min(4, allProducts.size()));
+-
+-    for (int i = 0; i < Math.min(4, flashItems.size()); i++) {
+-      JSONObject p = flashItems.get(i);
+-      long id = p.optLong("id");
+-      double price = p.optDouble("price", 0);
+-      double old = p.optDouble("old_price", 0);
+-      int pct = old > price && old > 0 ? (int) Math.round((old - price) / old * 100) : 0;
+-
+-      int screenW = c.getResources().getDisplayMetrics().widthPixels;
+-      int cardW4 = (screenW - dp(c, 16) - dp(c, 18)) / 4;
+-
+-      LinearLayout card = card(c);
+-      card.setLayoutParams(new LinearLayout.LayoutParams(cardW4, -2));
+-      card.setPadding(dp(c, 6), dp(c, 6), dp(c, 6), dp(c, 6));
+-      card.setGravity(Gravity.CENTER_HORIZONTAL);
+-      attachPressScale(card);
+-
+-      FrameLayout media = new FrameLayout(c);
+-      media.setBackground(round(c, 0xFFF2F8F5, 12));
+-      StoreImage img = StoreImage.product(c, p);
+-      media.addView(img, new FrameLayout.LayoutParams(-1, dp(c, 58)));
+-
+-      if (pct > 0) {
+-        TextView badge = text(c, pct + "%", 8.5f, true, WHITE);
+-        badge.setBackground(round(c, DANGER, 8));
+-        badge.setPadding(dp(c, 4), dp(c, 2), dp(c, 4), dp(c, 2));
+-        FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.START);
+-        bp.setMargins(dp(c, 3), dp(c, 3), 0, 0);
+-        media.addView(badge, bp);
+-      }
+-
+-      String unit = p.optString("unit", "1 pc");
+-      TextView packPill = text(c, unit, 8.5f, true, INK);
+-      packPill.setBackground(outlined(c, SURFACE, LINE, 8));
+-      packPill.setPadding(dp(c, 4), dp(c, 1), dp(c, 4), dp(c, 1));
+-      FrameLayout.LayoutParams pp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.START);
+-      pp.setMargins(dp(c, 3), 0, 0, dp(c, 3));
+-      media.addView(packPill, pp);
+-
+-      card.addView(media, new LinearLayout.LayoutParams(-1, dp(c, 58)));
+-      gap(card, 4);
+-
+-      TextView title = text(c, p.optString("name"), 10.5f, true, INK);
+-      title.setMinLines(2);
+-      title.setMaxLines(2);
+-      title.setEllipsize(TextUtils.TruncateAt.END);
+-      title.setGravity(Gravity.START);
+-      add(card, title);
+-
+-      gap(card, 4);
+-      LinearLayout bottom = row(c);
+-      bottom.addView(text(c, money(price), 11f, true, INK), new LinearLayout.LayoutParams(0, -2, 1));
+-
+-      TextView addBtn = text(c, "+", 11.5f, true, WHITE);
+-      addBtn.setGravity(Gravity.CENTER);
+-      addBtn.setBackground(round(c, FOREST, 11));
+-      addBtn.setOnClickListener(v -> h.mutate("cart.set", Json.obj("product_id", id, "quantity", 1)));
+-      bottom.addView(addBtn, new LinearLayout.LayoutParams(dp(c, 22), dp(c, 22)));
+-
+-      add(card, bottom);
+-
+-      media.setOnClickListener(v -> h.showProduct(p));
+-      title.setOnClickListener(v -> h.showProduct(p));
+-
+-      LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
+-      if (i > 0) lp.leftMargin = dp(c, 6);
+-      stripRow.addView(card, lp);
+-    }
+-    for (int j = flashItems.size(); j < 4; j++) {
+-      View empty = new View(c);
+-      LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, 0, 1);
+-      if (j > 0) lp.leftMargin = dp(c, 6);
+-      stripRow.addView(empty, lp);
+-    }
+-
+-    stripHolder.addView(stripRow);
++      if (price > 0 && p.optDouble("old_price", 0) > price) offers.add(p);
++      if (offers.size() == 4) break;
++    }
++    if (offers.isEmpty()) {
++      add(container, text(c, Lang.tr(c, "New offers will appear here.", "নতুন অফার এখানে দেখা যাবে।"),
++          13, false, MUTED));
++    } else {
++      add(container, productRail(h, offers));
++    }
++    return container;
+   }
+ 
+   private static View buyAgainAndUtilitySection(ScreenHost h, List<JSONObject> allProducts) {
+@@ -540,14 +359,11 @@
+     LinearLayout container = column(c);
+ 
+     List<JSONObject> again = buyAgain(h);
+-    if (again.isEmpty() && !allProducts.isEmpty()) {
+-      again = allProducts.subList(0, Math.min(6, allProducts.size()));
+-    }
+     if (!again.isEmpty()) {
+       add(
+           container,
+           sectionHeader(
+-              c, Lang.tr(c, "↺  Buy Again in 1-Tap", "↺  ১-ট্যাপে আবার কিনুন"), Lang.tr(c, "See All ›", "সব দেখুন ›"), () -> h.browse("", "", "buy-again")));
++              c, Lang.tr(c, "Buy again", "আবার কিনুন"), Lang.tr(c, "See All ›", "সব দেখুন ›"), () -> h.browse("", "", "buy-again")));
+       gap(container, 8);
+       add(container, buyAgainRow(h, again));
+       gap(container, 12);
+@@ -559,44 +375,45 @@
+     return container;
+   }
+ 
++
+   private static View utilityRow(ScreenHost h) {
+     Context c = h.activity();
+     LinearLayout row = row(c);
+-
+-    LinearLayout planner = card(c);
+-    planner.setBackground(outlined(c, isDark() ? SURFACE : 0xD9E4F5EC, LINE, 18));
+-    planner.setPadding(dp(c, 12), dp(c, 12), dp(c, 12), dp(c, 12));
+-    attachPressScale(planner);
+-    LinearLayout pTop = row(c);
+-    pTop.addView(text(c, "🍱", 18, false, INK), new LinearLayout.LayoutParams(0, -2, 1));
+-    pTop.addView(text(c, "🥗", 18, false, INK));
+-    add(planner, pTop);
+-    gap(planner, 6);
+-    add(planner, text(c, "Smart Meal\nPlanner", 14, true, INK));
+-    gap(planner, 4);
+-    add(planner, text(c, "Auto-build weekly list ›", 11, true, FOREST));
+-    planner.setOnClickListener(v -> h.navigate("Planner"));
+-    LinearLayout.LayoutParams lp1 = new LinearLayout.LayoutParams(0, -2, 1);
+-    lp1.rightMargin = dp(c, 5);
+-    row.addView(planner, lp1);
+-
+-    LinearLayout eco = card(c);
+-    eco.setBackground(outlined(c, isDark() ? SURFACE : 0xD9E4F5EC, LINE, 18));
+-    eco.setPadding(dp(c, 12), dp(c, 12), dp(c, 12), dp(c, 12));
+-    attachPressScale(eco);
+-    LinearLayout eTop = row(c);
+-    eTop.addView(text(c, "🫙", 18, false, INK), new LinearLayout.LayoutParams(0, -2, 1));
+-    eTop.addView(text(c, "📦", 18, false, INK));
+-    add(eco, eTop);
+-    gap(eco, 6);
+-    add(eco, text(c, "Eco Container ·\n+৳50 Cashback", 14, true, INK));
+-    gap(eco, 4);
+-    add(eco, text(c, "Issued → Returned", 11, true, FOREST));
+-    eco.setOnClickListener(v -> h.navigate("EcoWallet"));
+-    LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(0, -2, 1);
+-    lp2.leftMargin = dp(c, 5);
+-    row.addView(eco, lp2);
+-
++    row.setGravity(Gravity.TOP);
++    String[][] items = {
++      {"calendar", "Smart Meal Planner", "মিল প্ল্যানার", "Recipes & family essentials", "রেসিপি ও পরিবারের প্রয়োজন", "Planner"},
++      {"pantry", "Eco Container", "ইকো কন্টেইনার", "Returns & rewards", "রিটার্ন ও রিওয়ার্ড", "EcoWallet"}
++    };
++    for (int i = 0; i < items.length; i++) {
++      final String[] item = items[i];
++      LinearLayout tile = card(c);
++      tile.setPadding(dp(c, 12), dp(c, 14), dp(c, 12), dp(c, 14));
++      tile.addView(new ArtView(c, item[0], true, isDark() ? INK : FOREST),
++          new LinearLayout.LayoutParams(dp(c, 28), dp(c, 28)));
++      gap(tile, 10);
++      TextView title = text(c, Lang.tr(c, item[1], item[2]), 14, true, INK);
++      title.setMinLines(2);
++      add(tile, title);
++      gap(tile, 6);
++      add(tile, text(c, Lang.tr(c, item[3], item[4]) + " ›", 12, false, MUTED));
++      tile.setOnClickListener(v -> h.navigate(item[5]));
++      tile.setFocusable(true);
++      attachPressScale(tile);
++      LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
++      if (i > 0) lp.leftMargin = dp(c, 10);
++      row.addView(tile, lp);
++    }
++    return row;
++  }
++
++  private static View featureLabel(Context c, String icon, String label) {
++    LinearLayout row = row(c);
++    row.addView(new ArtView(c, icon, true, isDark() ? INK : FOREST),
++        new LinearLayout.LayoutParams(dp(c, 20), dp(c, 20)));
++    TextView title = text(c, label, 12, true, INK);
++    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
++    lp.leftMargin = dp(c, 6);
++    row.addView(title, lp);
+     return row;
+   }
+ 
+@@ -622,170 +439,161 @@
+     return new ArrayList<>(unique.values());
+   }
+ 
++
+   private static View buyAgainRow(ScreenHost h, List<JSONObject> products) {
+-    Context c = h.activity();
++    View rail = productRail(h, products.subList(0, Math.min(6, products.size())));
++    rail.setTag("home_buy_again");
++    return rail;
++  }
++
++  /** Keep discovery sections short while retaining all their products by horizontal scrolling. */
++  private static View productRail(ScreenHost h, List<JSONObject> products) {
++    Context c = h.activity();
++    HorizontalScrollView scroll = new HorizontalScrollView(c);
++    scroll.setHorizontalScrollBarEnabled(false);
+     LinearLayout row = row(c);
+     row.setGravity(Gravity.TOP);
+-    row.setTag("home_buy_again");
+-
+-    List<JSONObject> sub = new ArrayList<>(products);
+-    for (int i = 0; i < Math.min(4, sub.size()); i++) {
+-      View card = ProductCards.buyAgainMiniCard(h, sub.get(i));
+-      LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
+-      if (i > 0) lp.leftMargin = dp(c, 6);
+-      row.addView(card, lp);
+-    }
+-    return row;
++    int cardWidth = dp(c, c.getResources().getConfiguration().fontScale > 1.2f ? 208 : 176);
++    for (int i = 0; i < products.size(); i++) {
++      View product = ProductCards.coverFlowCard(h, products.get(i));
++      LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(cardWidth, -1);
++      if (i > 0) lp.leftMargin = dp(c, 10);
++      row.addView(product, lp);
++    }
++    scroll.addView(row, new HorizontalScrollView.LayoutParams(-2, -2));
++    return scroll;
+   }
+ 
+   private static View trustFooter(Context c) {
+     LinearLayout row = row(c);
+-    row.setGravity(Gravity.CENTER);
+-    String[] items = {"🚚 45m Delivery", "🔍 Fresh Check", "🌿 Eco Pay", "💳 Easy Pay"};
+-    for (String item : items) {
+-      TextView tv = text(c, item, 10.5f, true, MUTED);
+-      tv.setGravity(Gravity.CENTER);
+-      tv.setPadding(dp(c, 6), dp(c, 8), dp(c, 6), dp(c, 8));
+-      LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
+-      row.addView(tv, lp);
++    row.setGravity(Gravity.TOP);
++    row.setPadding(0, dp(c, 12), 0, 0);
++    String[][] items = {
++      {"cart", "Delivery", "ডেলিভারি"}, {"shield", "Fresh picks", "তাজা পণ্য"},
++      {"leaf", "Eco wallet", "ইকো ওয়ালেট"}, {"wallet", "Payments", "পেমেন্ট"}
++    };
++    for (String[] item : items) {
++      LinearLayout cell = column(c);
++      cell.setGravity(Gravity.CENTER_HORIZONTAL);
++      cell.addView(new ArtView(c, item[0], true, MUTED),
++          new LinearLayout.LayoutParams(dp(c, 22), dp(c, 22)));
++      gap(cell, 6);
++      TextView label = text(c, Lang.tr(c, item[1], item[2]), 10, false, MUTED);
++      label.setGravity(Gravity.CENTER);
++      add(cell, label);
++      row.addView(cell, new LinearLayout.LayoutParams(0, -2, 1));
+     }
+     return row;
+   }
+ 
+-  private static void animateCascade(LinearLayout root) {
+-    int count = root.getChildCount();
+-    long delay = 0;
+-    for (int i = 0; i < count; i++) {
+-      View child = root.getChildAt(i);
+-      if (child.getLayoutParams() != null && child.getLayoutParams().height <= 20) continue;
+-      child.setAlpha(0f);
+-      child.setTranslationY(dp(root.getContext(), 14));
+-      child
+-          .animate()
+-          .alpha(1f)
+-          .translationY(0f)
+-          .setStartDelay(delay)
+-          .setDuration(240)
+-          .setInterpolator(new DecelerateInterpolator())
+-          .start();
+-      delay += 35;
+-    }
+-  }
+ 
+   private static View header(ScreenHost h) {
+     Context c = h.activity();
++    LinearLayout header = column(c);
+     LinearLayout top = row(c);
+-
+-    LinearLayout left = column(c);
+-    left.setBackground(null);
+-    add(left, text(c, "Smart Store", 21, true, INK));
+-    gap(left, 2);
+-
+-    LinearLayout subRow = row(c);
+-    TextView address = text(c, "📍 " + deliveryLabel(h.data()) + " · ", 11, false, MUTED);
+-    address.setSingleLine(true);
+-    address.setEllipsize(TextUtils.TruncateAt.END);
+-    subRow.addView(address);
+-
+-    TextView liveDot = text(c, "●", 10, true, FOREST);
+-    TextView liveText = text(c, " Live", 11, true, FOREST);
+-    subRow.addView(liveDot);
+-    subRow.addView(liveText);
+-
+-    ValueAnimator pulse = ValueAnimator.ofFloat(1f, 0.35f);
+-    pulse.setDuration(900);
+-    pulse.setRepeatCount(ValueAnimator.INFINITE);
+-    pulse.setRepeatMode(ValueAnimator.REVERSE);
+-    pulse.addUpdateListener(
+-        anim -> {
+-          float v = (float) anim.getAnimatedValue();
+-          liveDot.setAlpha(v);
+-        });
+-    liveDot.addOnAttachStateChangeListener(
+-        new View.OnAttachStateChangeListener() {
+-          @Override public void onViewAttachedToWindow(View v) { pulse.start(); }
+-          @Override public void onViewDetachedFromWindow(View v) { pulse.cancel(); }
+-        });
+-
+-    add(left, subRow);
+-    left.setOnClickListener(v -> h.navigate("Addresses"));
+-    top.addView(left, new LinearLayout.LayoutParams(0, -2, 1));
+-
+-    LinearLayout walletPill = column(c);
+-    walletPill.setGravity(Gravity.CENTER);
+-    walletPill.setBackground(outlined(c, SURFACE_SOLID, LINE, 16));
+-    walletPill.setElevation(dp(c, 3));
+-    walletPill.setPadding(dp(c, 13), dp(c, 6), dp(c, 13), dp(c, 6));
+-    add(walletPill, text(c, "Eco Wallet", 10, false, INK));
+-    TextView bal = text(c, money(EcoWalletScreen.getWalletBalance(c)), 13, true, FOREST);
+-    bal.setGravity(Gravity.CENTER);
+-    add(walletPill, bal);
+-    attachPressScale(walletPill);
+-    walletPill.setOnClickListener(v -> h.navigate("EcoWallet"));
++    TextView brand = text(c, "Smart Store", 22, true, INK);
++    top.addView(brand, new LinearLayout.LayoutParams(0, -2, 1));
++
++    LinearLayout wallet = column(c);
++    wallet.setGravity(Gravity.CENTER);
++    wallet.setMinimumHeight(dp(c, 48));
++    wallet.setBackground(outlined(c, SURFACE, LINE, 14));
++    wallet.setPadding(dp(c, 10), dp(c, 6), dp(c, 10), dp(c, 6));
++    add(wallet, text(c, Lang.tr(c, "Eco Wallet", "ইকো ওয়ালেট"), 10, false, MUTED));
++    gap(wallet, 2);
++    TextView balance = text(c, money(EcoWalletScreen.getWalletBalance(c)), 14, true,
++        isDark() ? INK : FOREST);
++    balance.setGravity(Gravity.CENTER);
++    add(wallet, balance);
++    wallet.setOnClickListener(v -> h.navigate("EcoWallet"));
++    wallet.setFocusable(true);
++    attachPressScale(wallet);
+     LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(-2, -2);
+-    wp.rightMargin = dp(c, 8);
+-    top.addView(walletPill, wp);
++    wp.setMargins(dp(c, 8), 0, dp(c, 8), 0);
++    top.addView(wallet, wp);
+ 
+     FrameLayout bell = new FrameLayout(c);
+-    bell.setBackground(outlined(c, SURFACE, LINE, 20));
+-    ArtView bellIcon = new ArtView(c, "bell", true, INK);
+-    bell.addView(bellIcon, new FrameLayout.LayoutParams(dp(c, 21), dp(c, 21), Gravity.CENTER));
++    bell.setBackground(outlined(c, SURFACE, LINE, 14));
++    bell.addView(new ArtView(c, "bell", true, INK),
++        new FrameLayout.LayoutParams(dp(c, 24), dp(c, 24), Gravity.CENTER));
+     int count = notificationCount(h.data());
+     if (count > 0) {
+       TextView badge = text(c, count > 9 ? "9+" : String.valueOf(count), 9, true, WHITE);
+       badge.setGravity(Gravity.CENTER);
+       badge.setBackground(round(c, DANGER, 10));
+-      FrameLayout.LayoutParams bp =
+-          new FrameLayout.LayoutParams(dp(c, 16), dp(c, 16), Gravity.TOP | Gravity.END);
++      FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(dp(c, 17), dp(c, 17), Gravity.TOP | Gravity.END);
+       bell.addView(badge, bp);
+     }
+     bell.setTag("home_notifications");
+-    bell.setContentDescription("Notifications" + (count > 0 ? ", " + count + " updates" : ""));
++    bell.setContentDescription(Lang.tr(c, "Notifications", "নোটিফিকেশন") + (count > 0 ? ", " + count : ""));
++    bell.setOnClickListener(v -> h.navigate("Notifications"));
++    bell.setFocusable(true);
+     attachPressScale(bell);
+-    bell.setOnClickListener(v -> h.navigate("Notifications"));
+-    top.addView(bell, new LinearLayout.LayoutParams(dp(c, 40), dp(c, 40)));
+-
+-    return top;
+-  }
++    top.addView(bell, new LinearLayout.LayoutParams(dp(c, 48), dp(c, 48)));
++    add(header, top);
++    gap(header, 4);
++
++    LinearLayout location = row(c);
++    location.setMinimumHeight(dp(c, 40));
++    location.addView(new ArtView(c, "location", true, isDark() ? INK : FOREST),
++        new LinearLayout.LayoutParams(dp(c, 17), dp(c, 17)));
++    TextView address = text(c, deliveryLabel(h.data()) + "  ›", 12, false, MUTED);
++    address.setSingleLine(true);
++    address.setEllipsize(TextUtils.TruncateAt.END);
++    LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(0, -2, 1);
++    ap.leftMargin = dp(c, 5);
++    location.addView(address, ap);
++    if (h.demo()) location.addView(text(c, Lang.tr(c, "Preview", "প্রিভিউ"), 11, false, MUTED));
++    location.setOnClickListener(v -> h.navigate("Addresses"));
++    location.setFocusable(true);
++    add(header, location);
++    return header;
++  }
++
+ 
+   private static View searchBar(ScreenHost h) {
+     Context c = h.activity();
+     LinearLayout search = row(c);
+-    search.setBackground(outlined(c, SURFACE_SOLID, LINE, 18));
+-    search.setElevation(dp(c, 3));
+-    search.setPadding(dp(c, 6), dp(c, 5), dp(c, 6), dp(c, 5));
+-
++    search.setBackground(outlined(c, SURFACE_ALT, LINE, 14));
++    search.setPadding(dp(c, 10), dp(c, 4), dp(c, 5), dp(c, 4));
++    search.addView(new ArtView(c, "search", true, MUTED),
++        new LinearLayout.LayoutParams(dp(c, 22), dp(c, 22)));
+     EditText query = new EditText(c);
+-    query.setHint(Lang.tr(c, "Search items or scan…", "পণ্য খুঁজুন বা স্ক্যান করুন…"));
+-    query.setTextSize(13);
++    query.setHint(Lang.tr(c, "Search groceries", "পণ্য খুঁজুন"));
++    query.setContentDescription(Lang.tr(c, "Search groceries", "পণ্য খুঁজুন"));
++    query.setTextSize(14);
+     query.setTextColor(INK);
+     query.setHintTextColor(MUTED);
+     query.setBackground(null);
+     query.setSingleLine(true);
+-    query.setPadding(dp(c, 10), dp(c, 8), dp(c, 8), dp(c, 8));
++    query.setPadding(dp(c, 8), dp(c, 10), dp(c, 8), dp(c, 10));
+     query.setTag("home_search");
+     query.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
+-    query.setOnEditorActionListener(
+-        (v, action, event) -> {
+-          if (action == EditorInfo.IME_ACTION_SEARCH) {
+-            h.browse("", query.getText().toString(), "");
+-            return true;
+-          }
+-          return false;
+-        });
+-    search.addView(query, new LinearLayout.LayoutParams(0, dp(c, 40), 1));
+-
+-    TextView scan =
+-        text(c, Lang.tr(c, "Scan List  📷", "স্ক্যান লিস্ট  📷"), 12, true, isDark() ? WHITE : INK);
++    query.setOnEditorActionListener((v, action, event) -> {
++      if (action == EditorInfo.IME_ACTION_SEARCH) {
++        h.browse("", query.getText().toString(), "");
++        return true;
++      }
++      return false;
++    });
++    query.setMinimumHeight(dp(c, 48));
++    search.addView(query, new LinearLayout.LayoutParams(0, -2, 1));
++    LinearLayout scan = row(c);
+     scan.setTag("home_scan_list");
+-    scan.setGravity(Gravity.CENTER);
+-    scan.setPadding(dp(c, 12), dp(c, 8), dp(c, 12), dp(c, 8));
+-    scan.setBackground(round(c, isDark() ? FOREST : 0xFFEDEFF3, 13));
+-    scan.setClickable(true);
++    scan.setMinimumHeight(dp(c, 48));
++    scan.setPadding(dp(c, 8), dp(c, 4), dp(c, 8), dp(c, 4));
++    scan.setBackground(round(c, SURFACE, 10));
++    scan.addView(new ArtView(c, "scan", true, INK),
++        new LinearLayout.LayoutParams(dp(c, 22), dp(c, 22)));
++    TextView label = text(c, Lang.tr(c, "Scan List", "স্ক্যান লিস্ট"), 12, true, INK);
++    LinearLayout.LayoutParams labelParams = new LinearLayout.LayoutParams(-2, -2);
++    labelParams.leftMargin = dp(c, 5);
++    scan.addView(label, labelParams);
++    scan.setContentDescription(Lang.tr(c, "Scan shopping list", "বাজারের তালিকা স্ক্যান করুন"));
+     scan.setFocusable(true);
++    scan.setOnClickListener(v -> h.navigate("ShoppingList"));
+     attachPressScale(scan);
+-    scan.setOnClickListener(v -> h.navigate("ShoppingList"));
+-    search.addView(scan, new LinearLayout.LayoutParams(-2, dp(c, 36)));
++    search.addView(scan, new LinearLayout.LayoutParams(-2, -2));
+     return search;
+   }
+ 
+@@ -800,11 +608,11 @@
+ 
+     String[][] chips = {
+       {"All", Lang.tr(c, "All", "সব")},
+-      {"Offers", Lang.tr(c, "🔥 Offers", "🔥 অফার")},
+-      {"Cooking", Lang.tr(c, "🍳 Cooking", "🍳 রান্নার জিনিস")},
+-      {"Fruits & Veg", Lang.tr(c, "🥬 Fruits & Veg", "🥬 ফল ও শাকসবজি")},
+-      {"Fish & Meat", Lang.tr(c, "🐟 Fish & Meat", "🐟 মাছ ও মাংস")},
+-      {"Dairy & Eggs", Lang.tr(c, "🥛 Dairy & Eggs", "🥛 ডেইরি ও ডিম")}
++      {"Offers", Lang.tr(c, "Offers", "অফার")},
++      {"Cooking", Lang.tr(c, "Cooking", "রান্নার জিনিস")},
++      {"Fruits & Veg", Lang.tr(c, "Fruits & Veg", "ফল ও শাকসবজি")},
++      {"Fish & Meat", Lang.tr(c, "Fish & Meat", "মাছ ও মাংস")},
++      {"Dairy & Eggs", Lang.tr(c, "Dairy & Eggs", "ডেইরি ও ডিম")}
+     };
+ 
+     List<TextView> views = new ArrayList<>();
+@@ -816,7 +624,9 @@
+       chip.setSingleLine(true);
+       chip.setPadding(dp(c, 14), dp(c, 8), dp(c, 14), dp(c, 8));
+       chip.setBackground(active ? round(c, FOREST, 20) : outlined(c, SURFACE_SOLID, LINE, 20));
+-      chip.setElevation(dp(c, active ? 3 : 1));
++      chip.setMinHeight(dp(c, 44));
++      chip.setGravity(Gravity.CENTER);
++      chip.setSelected(active);
+       attachPressScale(chip);
+       LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+       lp.rightMargin = dp(c, 8);
+@@ -831,23 +641,13 @@
+               tv.setTextColor(isAct ? WHITE : INK);
+               tv.setBackground(
+                   isAct ? round(c, FOREST, 20) : outlined(c, SURFACE_SOLID, LINE, 20));
+-              tv.setElevation(dp(c, isAct ? 3 : 1));
++              tv.setSelected(isAct);
+             }
+             List<JSONObject> next = filterProducts(allProducts, selectedChip);
+-            if (next.isEmpty()) next = allProducts;
+             final List<JSONObject> targetList = next;
+             shownCount = 12;
+ 
+-            everydayGridHolder
+-                .animate()
+-                .alpha(0f)
+-                .setDuration(70)
+-                .withEndAction(
+-                    () -> {
+-                      renderEverydayGrid(h, everydayGridHolder, targetList);
+-                      everydayGridHolder.animate().alpha(1f).setDuration(70).start();
+-                    })
+-                .start();
++            renderEverydayGrid(h, everydayGridHolder, targetList);
+           });
+       row.addView(chip, lp);
+     }
+@@ -946,7 +746,9 @@
+               shownCount += 12;
+               renderEverydayGrid(h, holder, products);
+             });
+-        holder.addView(showMoreBtn);
++        showMoreBtn.setTextColor(isDark() ? INK : FOREST);
++        showMoreBtn.setBackground(outlined(c, SURFACE, LINE, 12));
++        add(holder, showMoreBtn);
+       }
+     }
+   }
+@@ -956,11 +758,10 @@
+     JSONObject selected = null;
+     for (JSONObject a : addresses) if (a.optBoolean("is_default")) selected = a;
+     if (selected == null && !addresses.isEmpty()) selected = addresses.get(0);
+-    if (selected == null) return "YKSG 3";
++    if (selected == null) return "Choose delivery address";
+     String label = selected.optString("label", "Home");
+     String address = selected.optString("address", "").trim();
+     if (address.isEmpty()) return label;
+-    if (address.length() > 18) address = address.substring(0, 18).trim() + "…";
+     return address;
+   }
+ 
+@@ -975,9 +776,10 @@
+ 
+   private static View sectionHeader(Context c, String title, String action, Runnable click) {
+     LinearLayout row = row(c);
+-    row.addView(text(c, title, 16, true, INK), new LinearLayout.LayoutParams(0, -2, 1));
++    row.addView(text(c, title, 18, true, INK), new LinearLayout.LayoutParams(0, -2, 1));
+     TextView link = link(c, action, click);
+-    link.setMinHeight(dp(c, 30));
++    link.setMinHeight(dp(c, 44));
++    link.setPadding(dp(c, 10), dp(c, 4), 0, dp(c, 4));
+     row.addView(link);
+     return row;
+   }
+--- a/android/app/src/main/java/member3catalog/ProductCards.java
++++ b/android/app/src/main/java/member3catalog/ProductCards.java
+@@ -15,15 +15,10 @@
+ import member5core.ScreenHost;
+ import member5core.StoreImage;
+ import member5core.Ui;
+-import java.util.*;
++import java.util.List;
+ import org.json.*;
+ 
+-/**
+- * Frosted-glass product cards matching Reference Pages 1 & 2:
+- * - Cover-Flow showcase cards
+- * - Everyday 2-column cards & 4-per-row grid4 cards
+- * - Buy Again 1-Tap & Recommended 4-per-row mini cards
+- */
++/** Shared product cards with calm surfaces, readable packs and clear cart controls. */
+ public final class ProductCards {
+   private ProductCards() {}
+ 
+@@ -37,323 +32,257 @@
+     return false;
+   }
+ 
+-  /** Page 2 style 2-column frosted product card with pastel category badge & inline [- 1 +] stepper. */
+   public static View card(ScreenHost h, JSONObject p) {
+     return buildCard(h, p, false);
+   }
+ 
+-  /** Page 1 style elevated Cover-Flow showcase card (~216dp wide). */
++  /** The existing showcase API also uses the shared, lightweight card styling. */
+   public static View coverFlowCard(ScreenHost h, JSONObject p) {
+     return buildCard(h, p, true);
+   }
+ 
+-  private static View buildCard(ScreenHost h, JSONObject p, boolean coverFlow) {
++  private static LinearLayout baseCard(Context c) {
++    LinearLayout card = Ui.card(c);
++    card.setBackground(outlined(c, SURFACE_SOLID, LINE, 16));
++    card.setElevation(0);
++    card.setPadding(dp(c, 10), dp(c, 10), dp(c, 10), dp(c, 10));
++    return card;
++  }
++
++  private static String productTitle(JSONObject p) {
++    String title = p.optString("name");
++    String unit = p.optString("unit", "");
++    if (!unit.isEmpty() && title.endsWith(" (" + unit + ")")) {
++      return title.substring(0, title.length() - unit.length() - 3);
++    }
++    return title;
++  }
++
++  private static void addPackAndDisclosure(Context c, LinearLayout card, JSONObject p) {
++    String unit = p.optString("unit", "");
++    if (!unit.isEmpty()) add(card, text(c, unit, 11.5f, false, MUTED));
++    String disclosure = p.optBoolean("reference_photo")
++        ? Lang.tr(c, "Reference photo", "নমুনা ছবি") : "";
++    if (p.optBoolean("sample_price")) {
++      if (!disclosure.isEmpty()) disclosure += " · ";
++      disclosure += Lang.tr(c, "Demo price", "নমুনা মূল্য");
++    }
++    if (!disclosure.isEmpty()) {
++      gap(card, 3);
++      add(card, text(c, disclosure, 10, false, MUTED));
++    }
++  }
++
++  private static View buildCard(ScreenHost h, JSONObject p, boolean showcase) {
+     Context c = h.activity();
+     long id = p.optLong("id");
+-    int stockCount = p.optInt("stock");
++    int stock = p.optInt("stock");
+     double price = p.optDouble("price"), old = p.optDouble("old_price", 0);
+-
+-    LinearLayout card = Ui.card(c);
+-    card.setBackground(outlined(c, coverFlow ? SURFACE_SOLID : SURFACE, LINE, 20));
+-    card.setElevation(dp(c, coverFlow ? 6 : 3));
+-    card.setPadding(dp(c, 11), dp(c, 11), dp(c, 11), dp(c, 11));
+-    attachPressScale(card);
++    LinearLayout card = baseCard(c);
+ 
+     FrameLayout media = new FrameLayout(c);
+-    media.setBackground(round(c, isDark() ? SURFACE_ALT : 0xFFF7F9F7, 15));
++    media.setBackground(round(c, isDark() ? SURFACE_ALT : WHITE, 12));
+     media.setClipToOutline(true);
+-    media.addView(
+-        StoreImage.product(c, p),
+-        new FrameLayout.LayoutParams(-1, -1));
+-
+-    if (coverFlow) {
+-      String label =
+-          (stockCount > 0 && stockCount <= 10)
+-              ? "Only " + stockCount + " left!"
+-              : (old > price && old > 0)
+-                  ? Math.round((old - price) * 100 / old) + "% OFF"
+-                  : "";
+-      if (!label.isEmpty()) {
+-        TextView badge = text(c, label, 9, true, INK);
+-        badge.setPadding(dp(c, 8), dp(c, 4), dp(c, 8), dp(c, 4));
+-        badge.setBackground(outlined(c, isDark() ? SURFACE : 0xF5FFFFFF, LINE, 12));
+-        badge.setElevation(dp(c, 2));
+-        FrameLayout.LayoutParams bp =
+-            new FrameLayout.LayoutParams(-2, -2, Gravity.START | Gravity.TOP);
+-        bp.setMargins(dp(c, 7), dp(c, 7), 0, 0);
+-        media.addView(badge, bp);
+-      }
+-    }
+-
+-    card.addView(media, new LinearLayout.LayoutParams(-1, dp(c, coverFlow ? 128 : 108)));
+-
+-    gap(card, 9);
+-    String titleText = p.optString("name");
+-    String unitText = p.optString("unit", "");
+-    if (!unitText.isEmpty() && titleText.endsWith(" (" + unitText + ")")) {
+-      titleText = titleText.substring(0, titleText.length() - unitText.length() - 3);
+-    }
+-    TextView name = text(c, titleText, coverFlow ? 14 : 13, true, INK);
+-    name.setMinLines(coverFlow ? 1 : 2);
+-    name.setMaxLines(coverFlow ? 1 : 2);
++    media.addView(StoreImage.product(c, p), new FrameLayout.LayoutParams(-1, -1));
++
++    String badgeLabel = "";
++    if (showcase && stock > 0 && stock <= 10) badgeLabel = "Only " + stock + " left";
++    else if (old > price && old > 0) badgeLabel = Math.round((old - price) * 100 / old) + "% off";
++    if (!badgeLabel.isEmpty()) {
++      TextView badge = text(c, badgeLabel, 10, true, isDark() ? INK : FOREST);
++      badge.setPadding(dp(c, 6), dp(c, 3), dp(c, 6), dp(c, 3));
++      badge.setBackground(outlined(c, SURFACE_SOLID, LINE, 8));
++      FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(-2, -2, Gravity.START | Gravity.TOP);
++      bp.setMargins(dp(c, 4), dp(c, 4), dp(c, 4), 0);
++      media.addView(badge, bp);
++    }
++    card.addView(media, new LinearLayout.LayoutParams(-1, dp(c, showcase ? 142 : 120)));
++    gap(card, 10);
++
++    TextView name = text(c, productTitle(p), 14, true, INK);
++    name.setMinLines(2);
++    name.setMaxLines(2);
+     name.setEllipsize(TextUtils.TruncateAt.END);
+     add(card, name);
+-    if (!unitText.isEmpty()) add(card, text(c, unitText, 11, false, MUTED));
+-    if (p.optBoolean("reference_photo")) add(card, text(c, "Reference photo", 9, false, MUTED));
+-    if (p.optBoolean("sample_price")) add(card, text(c, "Demo price", 9, false, MUTED));
+-
+-    gap(card, 7);
+-    LinearLayout bottom = row(c);
+-    LinearLayout priceCol = row(c);
+-    priceCol.addView(text(c, money(price), coverFlow ? 16 : 14, true, INK));
++    gap(card, 3);
++    addPackAndDisclosure(c, card, p);
++    // Horizontal grid rows equalize card height; surplus height belongs above the price.
++    card.addView(new View(c), new LinearLayout.LayoutParams(-1, 0, 1));
++    gap(card, 9);
++
++    // Keep price separate from the controls so narrow cards and long prices never overlap.
++    add(card, text(c, money(price), 16, true, INK));
+     if (old > price) {
+       TextView oldPrice = text(c, money(old), 11, false, MUTED);
+       oldPrice.setPaintFlags(oldPrice.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
+-      LinearLayout.LayoutParams op = new LinearLayout.LayoutParams(-2, -2);
+-      op.leftMargin = dp(c, 5);
+-      priceCol.addView(oldPrice, op);
+-    }
+-    bottom.addView(priceCol, new LinearLayout.LayoutParams(0, -2, 1));
+-
+-    int qty = quantity(h, id);
+-    if (qty > 0) {
+-      LinearLayout stepper = row(c);
+-      stepper.setBackground(round(c, isDark() ? FOREST : 0xFF63B995, 15));
+-      stepper.setPadding(dp(c, 6), dp(c, 3), dp(c, 6), dp(c, 3));
+-
+-      TextView minus = text(c, "−", 14, true, WHITE);
+-      minus.setGravity(Gravity.CENTER);
+-      minus.setPadding(dp(c, 6), dp(c, 2), dp(c, 6), dp(c, 2));
+-      minus.setOnClickListener(
+-          v -> h.mutate("cart.set", Json.obj("product_id", id, "quantity", qty - 1)));
+-
+-      TextView count = text(c, String.valueOf(qty), 12, true, WHITE);
+-      count.setGravity(Gravity.CENTER);
+-      count.setPadding(dp(c, 5), 0, dp(c, 5), 0);
+-
+-      TextView plus = text(c, "+", 14, true, WHITE);
+-      plus.setGravity(Gravity.CENTER);
+-      plus.setPadding(dp(c, 6), dp(c, 2), dp(c, 6), dp(c, 2));
+-      plus.setEnabled(stockCount > qty && qty < 99);
+-      plus.setOnClickListener(
+-          v -> h.mutate("cart.set", Json.obj("product_id", id, "quantity", qty + 1)));
+-
+-      stepper.addView(minus);
+-      stepper.addView(count);
+-      stepper.addView(plus);
+-      bottom.addView(stepper);
+-    } else if (coverFlow) {
+-      TextView addBtn = text(c, stockCount > 0 ? Lang.tr(c, "+ Add", "+ যোগ") : "Sold out", 12, true, WHITE);
+-      addBtn.setGravity(Gravity.CENTER);
+-      addBtn.setPadding(dp(c, 13), dp(c, 7), dp(c, 13), dp(c, 7));
+-      addBtn.setBackground(round(c, FOREST, 16));
+-      attachPressScale(addBtn);
+-      addBtn.setEnabled(stockCount > 0);
+-      addBtn.setOnClickListener(
+-          v -> {
+-            if (stockCount > 0) h.mutate("cart.set", Json.obj("product_id", id, "quantity", 1));
+-          });
+-      bottom.addView(addBtn);
+-    } else {
+-      TextView addBtn = text(c, stockCount > 0 ? Lang.tr(c, "+ Add", "+ যোগ") : "Sold out", 12, true, FOREST);
+-      addBtn.setGravity(Gravity.CENTER);
+-      addBtn.setPadding(dp(c, 12), dp(c, 6), dp(c, 12), dp(c, 6));
+-      addBtn.setBackground(outlined(c, SURFACE_SOLID, LINE, 16));
+-      addBtn.setElevation(dp(c, 1));
+-      attachPressScale(addBtn);
+-      addBtn.setEnabled(stockCount > 0);
+-      addBtn.setOnClickListener(
+-          v -> {
+-            if (stockCount > 0) h.mutate("cart.set", Json.obj("product_id", id, "quantity", 1));
+-          });
+-      bottom.addView(addBtn);
+-    }
+-
+-    add(card, bottom);
+-
++      add(card, oldPrice);
++    }
++    gap(card, 8);
++    addCartControls(h, card, p, quantity(h, id), stock);
++
++    card.setOnClickListener(v -> h.showProduct(p));
+     media.setOnClickListener(v -> h.showProduct(p));
+     name.setOnClickListener(v -> h.showProduct(p));
+     return card;
+   }
+ 
+-  private static int badgeTintFor(JSONObject p) {
+-    if (isDark()) return SURFACE;
+-    String n = p.optString("name", "").toLowerCase(Locale.ROOT);
+-    if (n.contains("banana") || n.contains("apple") || n.contains("vegetable")) return 0xFFD4F4DD;
+-    if (n.contains("bread") || n.contains("rice") || n.contains("egg")) return 0xFFFCE8C8;
+-    return 0xFFFFD9D9;
+-  }
+-
+-  /** Compact Buy-Again 1-Tap mini card sized for 4 per row across screen width. */
++  private static void addCartControls(ScreenHost h, LinearLayout card, JSONObject p, int qty, int stock) {
++    Context c = h.activity();
++    long id = p.optLong("id");
++    String title = p.optString("name");
++    if (qty > 0) {
++      LinearLayout stepper = row(c);
++      stepper.setBackground(outlined(c, MINT, LINE, 12));
++
++      TextView minus = text(c, "−", 20, true, isDark() ? INK : FOREST);
++      minus.setGravity(Gravity.CENTER);
++      minus.setFocusable(true);
++      minus.setContentDescription(Lang.tr(c, "Remove one ", "একটি কমান ") + title);
++      minus.setOnClickListener(v -> h.mutate("cart.set", Json.obj("product_id", id, "quantity", qty - 1)));
++      stepper.addView(minus, new LinearLayout.LayoutParams(dp(c, 44), dp(c, 44)));
++
++      TextView count = text(c, String.valueOf(qty), 13, true, INK);
++      count.setGravity(Gravity.CENTER);
++      count.setContentDescription(qty + Lang.tr(c, " in cart", "টি কার্টে"));
++      stepper.addView(count, new LinearLayout.LayoutParams(0, dp(c, 44), 1));
++
++      TextView plus = text(c, "+", 20, true, isDark() ? INK : FOREST);
++      plus.setGravity(Gravity.CENTER);
++      plus.setFocusable(true);
++      plus.setContentDescription(Lang.tr(c, "Add one ", "একটি যোগ করুন ") + title);
++      boolean canAdd = stock > qty && qty < 99;
++      plus.setEnabled(canAdd);
++      plus.setAlpha(canAdd ? 1f : 0.4f);
++      plus.setOnClickListener(v -> {
++        if (stock > qty && qty < 99) h.mutate("cart.set", Json.obj("product_id", id, "quantity", qty + 1));
++      });
++      stepper.addView(plus, new LinearLayout.LayoutParams(dp(c, 44), dp(c, 44)));
++      card.addView(stepper, new LinearLayout.LayoutParams(-1, -2));
++    } else {
++      TextView addButton = text(c,
++          stock > 0 ? Lang.tr(c, "+ Add", "+ যোগ করুন") : Lang.tr(c, "Sold out", "স্টক নেই"),
++          12.5f, true, stock > 0 ? WHITE : MUTED);
++      addButton.setGravity(Gravity.CENTER);
++      addButton.setMinHeight(dp(c, 44));
++      addButton.setPadding(dp(c, 6), dp(c, 8), dp(c, 6), dp(c, 8));
++      addButton.setBackground(stock > 0 ? round(c, FOREST, 12) : outlined(c, SURFACE_ALT, LINE, 12));
++      addButton.setEnabled(stock > 0);
++      addButton.setFocusable(stock > 0);
++      addButton.setContentDescription(stock > 0
++          ? Lang.tr(c, "Add to cart: ", "কার্টে যোগ করুন: ") + title
++          : title + Lang.tr(c, ", sold out", ", স্টক নেই"));
++      addButton.setOnClickListener(v -> {
++        if (stock > 0) h.mutate("cart.set", Json.obj("product_id", id, "quantity", 1));
++      });
++      card.addView(addButton, new LinearLayout.LayoutParams(-1, -2));
++    }
++  }
++
++  /** A compact card whose price and one-tap action fit the existing 118dp detail strips. */
+   public static View buyAgainMiniCard(ScreenHost h, JSONObject p) {
+     Context c = h.activity();
+     long id = p.optLong("id");
+-    int stockCount = p.optInt("stock");
+-    int qty = quantity(h, id);
+-    double price = p.optDouble("price");
+-
+-    int screenW = c.getResources().getDisplayMetrics().widthPixels;
+-    int cardW4 = (screenW - dp(c, 16) - dp(c, 18)) / 4;
+-
+-    LinearLayout card = Ui.card(c);
+-    card.setLayoutParams(new LinearLayout.LayoutParams(cardW4, -2));
+-    card.setPadding(dp(c, 6), dp(c, 6), dp(c, 6), dp(c, 6));
+-    card.setGravity(Gravity.CENTER_HORIZONTAL);
+-    attachPressScale(card);
++    int stock = p.optInt("stock"), qty = quantity(h, id);
++    LinearLayout card = baseCard(c);
++    card.setLayoutParams(new LinearLayout.LayoutParams(dp(c, 152), -2));
++    card.setPadding(dp(c, 8), dp(c, 8), dp(c, 8), dp(c, 8));
+ 
+     StoreImage img = StoreImage.product(c, p);
+-    img.setBackground(round(c, badgeTintFor(p), 10));
++    img.setBackground(round(c, isDark() ? SURFACE_ALT : WHITE, 10));
+     img.setClipToOutline(true);
+-    card.addView(img, new LinearLayout.LayoutParams(-1, dp(c, 60)));
+-
+-    gap(card, 4);
+-    TextView title = text(c, p.optString("name"), 10.5f, true, INK);
+-    title.setMinLines(2);
+-    title.setMaxLines(2);
+-    title.setEllipsize(TextUtils.TruncateAt.END);
+-    title.setGravity(Gravity.START);
+-    add(card, title);
+-    String packLabel = p.optString("unit", "");
+-    if (!packLabel.isEmpty() && !p.optString("name").endsWith(" (" + packLabel + ")"))
+-      add(card, text(c, packLabel, 9.5f, false, MUTED));
+-    if (p.optBoolean("reference_photo")) add(card, text(c, "Ref. photo", 9, false, MUTED));
+-    if (p.optBoolean("sample_price")) add(card, text(c, "Demo price", 9, false, MUTED));
+-
+-    gap(card, 4);
+-    LinearLayout bottom = row(c);
+-    bottom.addView(
+-        text(c, money(price), 11f, true, INK),
+-        new LinearLayout.LayoutParams(0, -2, 1));
+-
+-    TextView plus =
+-        text(c, qty > 0 ? String.valueOf(qty) : "+", 11.5f, true, qty > 0 ? WHITE : FOREST);
++    card.addView(img, new LinearLayout.LayoutParams(-1, dp(c, 90)));
++    gap(card, 8);
++    TextView name = text(c, productTitle(p), 12.5f, true, INK);
++    name.setMinLines(2);
++    name.setMaxLines(2);
++    name.setEllipsize(TextUtils.TruncateAt.END);
++    add(card, name);
++    gap(card, 3);
++    addPackAndDisclosure(c, card, p);
++    gap(card, 7);
++    add(card, text(c, money(p.optDouble("price")), 14, true, INK));
++    gap(card, 7);
++
++    boolean canAdd = stock > qty && qty < 99;
++    String label = qty > 0 ? qty + "  +" : Lang.tr(c, "+ Add", "+ যোগ");
++    if (!canAdd) label = qty > 0
++        ? qty + Lang.tr(c, " in cart", "টি কার্টে")
++        : Lang.tr(c, "Sold out", "স্টক নেই");
++    TextView plus = text(c, label, 12, true, canAdd ? (isDark() ? INK : FOREST) : MUTED);
+     plus.setGravity(Gravity.CENTER);
+-    plus.setBackground(qty > 0 ? round(c, FOREST, 11) : outlined(c, SURFACE_SOLID, LINE, 11));
+-    plus.setElevation(dp(c, 1));
+-    plus.setOnClickListener(
+-        v -> {
+-          if (stockCount > qty && qty < 99) {
+-            h.mutate("cart.set", Json.obj("product_id", id, "quantity", qty + 1));
+-          }
+-        });
+-    bottom.addView(plus, new LinearLayout.LayoutParams(dp(c, 22), dp(c, 22)));
+-
+-    add(card, bottom);
++    plus.setMinHeight(dp(c, 44));
++    plus.setPadding(dp(c, 4), dp(c, 7), dp(c, 4), dp(c, 7));
++    plus.setBackground(outlined(c, canAdd ? MINT : SURFACE_ALT, LINE, 10));
++    plus.setEnabled(canAdd);
++    plus.setFocusable(canAdd);
++    plus.setContentDescription(p.optString("name") + ", " + qty
++        + Lang.tr(c, " in cart", "টি কার্টে")
++        + (canAdd ? Lang.tr(c, ". Add one", ". একটি যোগ করুন") : ""));
++    plus.setOnClickListener(v -> {
++      if (stock > qty && qty < 99) h.mutate("cart.set", Json.obj("product_id", id, "quantity", qty + 1));
++    });
++    card.addView(plus, new LinearLayout.LayoutParams(-1, -2));
++    card.setOnClickListener(v -> h.showProduct(p));
+     img.setOnClickListener(v -> h.showProduct(p));
+-    title.setOnClickListener(v -> h.showProduct(p));
++    name.setOnClickListener(v -> h.showProduct(p));
+     return card;
+   }
+ 
+-  /** Compact 4-per-row grid card helper. */
++  /** Retained API name; full readable cards now replace the former four-column mini cards. */
+   public static View card4(ScreenHost h, JSONObject p) {
+-    Context c = h.activity();
+-    long id = p.optLong("id");
+-    int stockCount = p.optInt("stock");
+-    int qty = quantity(h, id);
+-    double price = p.optDouble("price"), old = p.optDouble("old_price", 0);
+-
+-    int screenW = c.getResources().getDisplayMetrics().widthPixels;
+-    int cardW4 = (screenW - dp(c, 16) - dp(c, 18)) / 4;
+-
+-    LinearLayout card = Ui.card(c);
+-    card.setLayoutParams(new LinearLayout.LayoutParams(cardW4, -2));
+-    card.setPadding(dp(c, 6), dp(c, 6), dp(c, 6), dp(c, 6));
+-    card.setGravity(Gravity.CENTER_HORIZONTAL);
+-    attachPressScale(card);
+-
+-    FrameLayout media = new FrameLayout(c);
+-    media.setBackground(round(c, isDark() ? SURFACE_ALT : 0xFFF7F9F7, 12));
+-    media.setClipToOutline(true);
+-    media.addView(
+-        StoreImage.product(c, p),
+-        new FrameLayout.LayoutParams(-1, -1));
+-
+-    if (old > price) {
+-      int pct = (int) Math.round((old - price) / old * 100);
+-      TextView badge = text(c, pct + "%", 8.5f, true, WHITE);
+-      badge.setBackground(round(c, DANGER, 8));
+-      badge.setPadding(dp(c, 4), dp(c, 2), dp(c, 4), dp(c, 2));
+-      FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.START);
+-      bp.setMargins(dp(c, 3), dp(c, 3), 0, 0);
+-      media.addView(badge, bp);
+-    }
+-
+-    card.addView(media, new LinearLayout.LayoutParams(-1, dp(c, 64)));
+-
+-    gap(card, 4);
+-    TextView title = text(c, p.optString("name"), 10.5f, true, INK);
+-    title.setMinLines(2);
+-    title.setMaxLines(2);
+-    title.setEllipsize(TextUtils.TruncateAt.END);
+-    title.setGravity(Gravity.START);
+-    add(card, title);
+-    String packLabel = p.optString("unit", "");
+-    if (!packLabel.isEmpty() && !p.optString("name").endsWith(" (" + packLabel + ")"))
+-      add(card, text(c, packLabel, 9.5f, false, MUTED));
+-    if (p.optBoolean("reference_photo")) add(card, text(c, "Ref. photo", 9, false, MUTED));
+-    if (p.optBoolean("sample_price")) add(card, text(c, "Demo price", 9, false, MUTED));
+-
+-    gap(card, 4);
+-    LinearLayout bottom = row(c);
+-    bottom.addView(
+-        text(c, money(price), 11f, true, INK),
+-        new LinearLayout.LayoutParams(0, -2, 1));
+-
+-    TextView plus =
+-        text(c, qty > 0 ? String.valueOf(qty) : "+", 11.5f, true, qty > 0 ? WHITE : FOREST);
+-    plus.setGravity(Gravity.CENTER);
+-    plus.setBackground(qty > 0 ? round(c, FOREST, 11) : outlined(c, SURFACE_SOLID, LINE, 11));
+-    plus.setElevation(dp(c, 1));
+-    plus.setOnClickListener(
+-        v -> {
+-          if (stockCount > qty && qty < 99) {
+-            h.mutate("cart.set", Json.obj("product_id", id, "quantity", qty + 1));
+-          }
+-        });
+-    bottom.addView(plus, new LinearLayout.LayoutParams(dp(c, 22), dp(c, 22)));
+-
+-    add(card, bottom);
+-    media.setOnClickListener(v -> h.showProduct(p));
+-    title.setOnClickListener(v -> h.showProduct(p));
+-    return card;
++    return buildCard(h, p, false);
++  }
++
++  /** Use window width, not fixed physical display width, and leave room for larger system text. */
++  public static int gridColumns(Context c) {
++    int widthDp = c.getResources().getConfiguration().screenWidthDp;
++    if (widthDp <= 0) {
++      widthDp = Math.round(c.getResources().getDisplayMetrics().widthPixels
++          / c.getResources().getDisplayMetrics().density);
++    }
++    return columnsForWidth(Math.max(1, widthDp - 32), c.getResources().getConfiguration().fontScale);
++  }
++
++  private static int columnsForWidth(int availableDp, float fontScale) {
++    int columns = availableDp >= 840 ? 4 : availableDp >= 600 ? 3 : 2;
++    if (fontScale >= 1.3f) columns = Math.max(1, columns - 1);
++    if (availableDp < 280) columns = 1;
++    return columns;
++  }
++
++  private static int columnsForTarget(Context c, LinearLayout target) {
++    int width = target.getWidth() - target.getPaddingLeft() - target.getPaddingRight();
++    if (width <= 0) return gridColumns(c);
++    int widthDp = Math.round(width / c.getResources().getDisplayMetrics().density);
++    return columnsForWidth(widthDp, c.getResources().getConfiguration().fontScale);
+   }
+ 
+   public static void grid(ScreenHost h, LinearLayout target, List<JSONObject> products) {
+-    Context c = h.activity();
+-    for (int i = 0; i < products.size(); i += 2) {
++    addGrid(h, target, products, Math.min(2, columnsForTarget(h.activity(), target)));
++  }
++
++  /** Kept for existing callers; adapts to two phone, three wide and four tablet columns. */
++  public static void grid4(ScreenHost h, LinearLayout target, List<JSONObject> products) {
++    addGrid(h, target, products, columnsForTarget(h.activity(), target));
++  }
++
++  private static void addGrid(ScreenHost h, LinearLayout target, List<JSONObject> products, int columns) {
++    Context c = h.activity();
++    for (int i = 0; i < products.size(); i += columns) {
+       LinearLayout row = row(c);
+       row.setGravity(Gravity.TOP);
+-      for (int j = i; j < Math.min(i + 2, products.size()); j++) {
+-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
+-        if (j == i) lp.rightMargin = dp(c, 5);
+-        else lp.leftMargin = dp(c, 5);
+-        row.addView(card(h, products.get(j)), lp);
+-      }
+-      if (i + 1 == products.size())
+-        row.addView(new View(c), new LinearLayout.LayoutParams(0, 1, 1));
+-      add(target, row);
+-      gap(target, 10);
+-    }
+-  }
+-
+-  public static void grid4(ScreenHost h, LinearLayout target, List<JSONObject> products) {
+-    Context c = h.activity();
+-    for (int i = 0; i < products.size(); i += 4) {
+-      LinearLayout row = row(c);
+-      row.setGravity(Gravity.TOP);
+-      for (int j = i; j < Math.min(i + 4, products.size()); j++) {
+-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
+-        if (j > i) lp.leftMargin = dp(c, 6);
+-        row.addView(card4(h, products.get(j)), lp);
+-      }
+-      for (int j = products.size() - i; j < 4; j++) {
+-        View empty = new View(c);
+-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, 0, 1);
+-        if (j > 0) lp.leftMargin = dp(c, 6);
+-        row.addView(empty, lp);
++      for (int j = 0; j < columns; j++) {
++        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -1, 1);
++        if (j > 0) lp.leftMargin = dp(c, 10);
++        int position = i + j;
++        if (position < products.size()) row.addView(card(h, products.get(position)), lp);
++        else {
++          lp.height = 0;
++          row.addView(new View(c), lp);
++        }
+       }
+       add(target, row);
+-      gap(target, 8);
++      gap(target, 12);
+     }
+   }
+ }
+--- a/android/app/src/main/java/member5core/ArtView.java
++++ b/android/app/src/main/java/member5core/ArtView.java
+@@ -80,11 +80,66 @@
+   private void drawIcon(Canvas c) {
+     p.setColor(ink);
+     p.setStyle(Paint.Style.STROKE);
+-    p.setStrokeWidth(7);
++    p.setStrokeWidth(6.5f);
+     p.setStrokeCap(Paint.Cap.ROUND);
+     p.setStrokeJoin(Paint.Join.ROUND);
+     Path path = new Path();
+     switch (kind) {
++      case "search":
++        c.drawCircle(43, 43, 25, p);
++        line(c, 62, 62, 84, 84);
++        break;
++      case "scan":
++        path.moveTo(18, 36);
++        path.lineTo(18, 18);
++        path.lineTo(36, 18);
++        path.moveTo(64, 18);
++        path.lineTo(82, 18);
++        path.lineTo(82, 36);
++        path.moveTo(82, 64);
++        path.lineTo(82, 82);
++        path.lineTo(64, 82);
++        path.moveTo(36, 82);
++        path.lineTo(18, 82);
++        path.lineTo(18, 64);
++        c.drawPath(path, p);
++        line(c, 24, 50, 76, 50);
++        break;
++      case "clock":
++        c.drawCircle(50, 50, 33, p);
++        line(c, 50, 28, 50, 50);
++        line(c, 50, 50, 66, 60);
++        break;
++      case "tag":
++        path.moveTo(17, 49);
++        path.lineTo(49, 17);
++        path.lineTo(81, 17);
++        path.lineTo(81, 49);
++        path.lineTo(49, 81);
++        path.close();
++        c.drawPath(path, p);
++        c.drawCircle(65, 33, 4, p);
++        break;
++      case "layers":
++        path.moveTo(15, 36);
++        path.lineTo(50, 18);
++        path.lineTo(85, 36);
++        path.lineTo(50, 54);
++        path.close();
++        c.drawPath(path, p);
++        line(c, 15, 53, 50, 71);
++        line(c, 50, 71, 85, 53);
++        line(c, 15, 70, 50, 88);
++        line(c, 50, 88, 85, 70);
++        break;
++      case "calendar":
++        c.drawRoundRect(new RectF(19, 25, 81, 85), 8, 8, p);
++        line(c, 19, 43, 81, 43);
++        line(c, 35, 16, 35, 33);
++        line(c, 65, 16, 65, 33);
++        line(c, 33, 58, 47, 58);
++        line(c, 33, 71, 64, 71);
++        break;
+       case "home":
+         path.moveTo(17, 44);
+         path.lineTo(50, 16);
+--- a/android/app/src/main/java/member5core/StoreActivity.java
++++ b/android/app/src/main/java/member5core/StoreActivity.java
+@@ -208,10 +208,10 @@
+   public void render() {
+     if (root == null) {
+       root = new FrameLayout(this);
+-      root.setBackground(screenBackground());
+       root.setFitsSystemWindows(true);
+       setContentView(root);
+     }
++    root.setBackground(screenBackground());
+     ThemeManager.applyWindowBars(this);
+     View overlay = root.findViewWithTag("onboarding_overlay");
+     
+@@ -225,7 +225,9 @@
+     body.setClipToPadding(false);
+     body.setClipChildren(false);
+     body.setPadding(dp(this, 16), dp(this, 14), dp(this, 16), dp(this, 96));
+-    if (page.equals("Home") || page.equals("Categories")) {
++    if (page.equals("Home")) {
++      body.setPadding(dp(this, 16), dp(this, 12), dp(this, 16), dp(this, 104));
++    } else if (page.equals("Categories")) {
+       body.setPadding(dp(this, 8), dp(this, 10), dp(this, 8), dp(this, 96));
+     } else if (page.equals("Planner")) {
+       body.setPadding(0, 0, 0, dp(this, 96));
+@@ -828,9 +830,9 @@
+ 
+   private void nav() {
+     LinearLayout nav = row(this);
+-    nav.setPadding(dp(this, 6), dp(this, 6), dp(this, 6), dp(this, 6));
+-    nav.setBackground(outlined(this, NAV_BG, NAV_BORDER, 32));
+-    nav.setElevation(dp(this, 10));
++    nav.setPadding(dp(this, 8), dp(this, 8), dp(this, 8), dp(this, 10));
++    nav.setBackground(outlined(this, NAV_BG, NAV_BORDER, 0));
++    nav.setElevation(dp(this, 2));
+     String active =
+         page.equals("Catalog")
+             ? "Categories"
+@@ -851,40 +853,40 @@
+       boolean chosen = target.equals(active);
+       LinearLayout tab = column(this);
+       tab.setGravity(Gravity.CENTER);
+-      if (chosen) {
+-        tab.setBackground(round(this, FOREST, 26));
+-        tab.setScaleX(0.94f);
+-        tab.setScaleY(0.94f);
+-        tab.animate()
+-            .scaleX(1f)
+-            .scaleY(1f)
+-            .setDuration(180)
+-            .setInterpolator(new OvershootInterpolator())
+-            .start();
+-      } else {
+-        tab.setBackground(null);
+-      }
++      tab.setMinimumHeight(dp(this, 58));
++      tab.setPadding(dp(this, 2), dp(this, 6), dp(this, 2), dp(this, 6));
++      tab.setBackground(chosen ? round(this, MINT, 12) : null);
++      tab.setSelected(chosen);
+       tab.setContentDescription(target);
+       tab.setTag("v2_nav_" + target.toLowerCase(Locale.ROOT));
+ 
+-      int inactiveColor = isDark() ? MUTED : 0xFF3E5249;
++      int inactiveColor = MUTED;
++      int activeColor = isDark() ? INK : FOREST;
+       tab.addView(
+-          new ArtView(this, icons[i], true, chosen ? WHITE : inactiveColor),
+-          new LinearLayout.LayoutParams(dp(this, 22), dp(this, 22)));
+-      gap(tab, 3);
+-      TextView label = text(this, displayNames[i], 10.5f, chosen, chosen ? WHITE : inactiveColor);
+-      label.setSingleLine(true);
++          new ArtView(this, icons[i], true, chosen ? activeColor : inactiveColor),
++          new LinearLayout.LayoutParams(dp(this, 24), dp(this, 24)));
++      gap(tab, 4);
++      TextView label = text(this, displayNames[i], 11, chosen, chosen ? activeColor : inactiveColor);
++      label.setMaxLines(2);
+       label.setGravity(Gravity.CENTER);
+       tab.addView(label, new LinearLayout.LayoutParams(-1, -2));
+-      LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, dp(this, 56), 1);
++      LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -2, 1);
+       p.setMargins(dp(this, 2), 0, dp(this, 2), 0);
+       nav.addView(tab, p);
+       attachPressScale(tab);
+       tab.setOnClickListener(v -> navigate(target));
+     }
+     FrameLayout.LayoutParams dock =
+-        new FrameLayout.LayoutParams(-1, dp(this, 68), Gravity.BOTTOM);
+-    dock.setMargins(dp(this, 14), 0, dp(this, 14), dp(this, 14));
++        new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM);
++    // Keep the final content reachable even when large text makes the dock taller.
++    final LinearLayout currentBody = body;
++    nav.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
++      int bottomSpace = bottom - top + dp(this, 16);
++      if (currentBody.getPaddingBottom() != bottomSpace) {
++        currentBody.setPadding(currentBody.getPaddingLeft(), currentBody.getPaddingTop(),
++            currentBody.getPaddingRight(), bottomSpace);
++      }
++    });
+     root.addView(nav, dock);
+   }
+ 
+--- a/android/app/src/main/java/member5core/Ui.java
++++ b/android/app/src/main/java/member5core/Ui.java
+@@ -13,29 +13,29 @@
+ import java.util.Locale;
+ 
+ /**
+- * Shared design tokens, crisp light palette, frosted glass surfaces,
+- * and tactile spring animations matching Reference Pages 1 & 2.
++ * Shared white-and-green design tokens and lightweight native components.
++ * Light and dark appearances keep separate, readable surface colors.
+  */
+ public final class Ui {
+   public static final int WHITE = Color.WHITE;
+ 
+-  public static int BG = 0xFFF6F8F7;
+-  public static int BG_END = 0xFFF6F8F7;
+-  public static int CREAM = 0xFFEBF7F1;
++  public static int BG = 0xFFFFFFFF;
++  public static int BG_END = 0xFFFFFFFF;
++  public static int CREAM = 0xFFFFFFFF;
+   public static int SURFACE = 0xFFFFFFFF;
+   public static int SURFACE_SOLID = 0xFFFFFFFF;
+-  public static int SURFACE_ALT = 0xFFF0F5F2;
+-  public static int INK = 0xFF132A20;
+-  public static int FOREST = 0xFF1E8A5E;
+-  public static int MINT = 0xFFD6F2E5;
+-  public static int MUTED = 0xFF5C7066;
+-  public static int LINE = 0xFFE3ECE8;
+-  public static int GOLD = 0xFFDDB359;
++  public static int SURFACE_ALT = 0xFFF6F8F7;
++  public static int INK = 0xFF17241D;
++  public static int FOREST = 0xFF246347;
++  public static int MINT = 0xFFEDF5F0;
++  public static int MUTED = 0xFF59675F;
++  public static int LINE = 0xFFE2E8E4;
++  public static int GOLD = 0xFF906B20;
+   public static int PEACH_BG = 0xFFFFEFEA;
+   public static int PEACH_TEXT = 0xFFD9383A;
+   public static int DANGER = 0xFFE5484D;
+   public static int NAV_BG = 0xFFFFFFFF;
+-  public static int NAV_BORDER = 0xFFD7EAE1;
++  public static int NAV_BORDER = 0xFFE2E8E4;
+   private static boolean DARK_ACTIVE = false;
+ 
+   private Ui() {}
+@@ -61,23 +61,23 @@
+       NAV_BG = 0xFF152720;
+       NAV_BORDER = 0xFF28453A;
+     } else {
+-      BG = 0xFFF6F8F7;
+-      BG_END = 0xFFF6F8F7;
+-      CREAM = 0xFFEBF7F1;
++      BG = 0xFFFFFFFF;
++      BG_END = 0xFFFFFFFF;
++      CREAM = 0xFFFFFFFF;
+       SURFACE = 0xFFFFFFFF;
+       SURFACE_SOLID = 0xFFFFFFFF;
+-      SURFACE_ALT = 0xFFF0F5F2;
+-      INK = 0xFF132A20;
+-      FOREST = 0xFF1E8A5E;
+-      MINT = 0xFFD6F2E5;
+-      MUTED = 0xFF5C7066;
+-      LINE = 0xFFE3ECE8;
+-      GOLD = 0xFFDDB359;
++      SURFACE_ALT = 0xFFF6F8F7;
++      INK = 0xFF17241D;
++      FOREST = 0xFF246347;
++      MINT = 0xFFEDF5F0;
++      MUTED = 0xFF59675F;
++      LINE = 0xFFE2E8E4;
++      GOLD = 0xFF906B20;
+       PEACH_BG = 0xFFFFEFEA;
+       PEACH_TEXT = 0xFFD9383A;
+       DANGER = 0xFFE5484D;
+       NAV_BG = 0xFFFFFFFF;
+-      NAV_BORDER = 0xFFD7EAE1;
++      NAV_BORDER = 0xFFE2E8E4;
+     }
+   }
+ 
+@@ -93,9 +93,7 @@
+       return new GradientDrawable(
+           GradientDrawable.Orientation.TL_BR, new int[] {0xFF0D1814, 0xFF12231C, 0xFF0B1410});
+     }
+-    return new GradientDrawable(
+-        GradientDrawable.Orientation.TOP_BOTTOM,
+-        new int[] {0xFFEBF7F1, 0xFFF6F8F7, 0xFFF6F8F7});
++    return new ColorDrawable(BG);
+   }
+ 
+   /** Tactile spring micro-interaction on press/release. */
+@@ -175,8 +173,8 @@
+ 
+   public static LinearLayout card(Context c) {
+     LinearLayout v = column(c);
+-    v.setBackground(outlined(c, SURFACE, LINE, 20));
+-    v.setElevation(dp(c, 3));
++    v.setBackground(outlined(c, SURFACE, LINE, 16));
++    v.setElevation(0);
+     v.setPadding(dp(c, 14), dp(c, 14), dp(c, 14), dp(c, 14));
+     return v;
+   }
+@@ -188,7 +186,7 @@
+     b.setTextSize(13);
+     b.setTextColor(WHITE);
+     b.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+-    b.setMinHeight(dp(c, 42));
++    b.setMinHeight(dp(c, 48));
+     b.setPadding(dp(c, 14), dp(c, 6), dp(c, 14), dp(c, 6));
+     b.setBackground(new RippleDrawable(ColorStateList.valueOf(MINT), round(c, FOREST, 14), null));
+     attachPressScale(b);
+@@ -199,7 +197,7 @@
+   public static TextView link(Context c, String label, Runnable action) {
+     TextView t = text(c, label, 13, true, FOREST);
+     t.setGravity(Gravity.CENTER);
+-    t.setMinHeight(dp(c, 38));
++    t.setMinHeight(dp(c, 44));
+     t.setOnClickListener(v -> action.run());
+     return t;
+   }
+@@ -214,9 +212,9 @@
+     e.setPadding(dp(c, 14), dp(c, 12), dp(c, 14), dp(c, 12));
+     
+     GradientDrawable bg = new GradientDrawable();
+-    bg.setColor(isDark() ? SURFACE_ALT : 0xFFF7FAF8);
++    bg.setColor(SURFACE_ALT);
+     bg.setCornerRadius(dp(c, 14));
+-    bg.setStroke(dp(c, 1.2f), 0xFFCBD8D2);
++    bg.setStroke(dp(c, 1), LINE);
+     e.setBackground(bg);
+     
+     e.setMinHeight(dp(c, 48));
+@@ -244,9 +242,9 @@
+     s.setMinimumHeight(dp(c, 48));
+     
+     GradientDrawable bg = new GradientDrawable();
+-    bg.setColor(isDark() ? SURFACE_ALT : 0xFFF7FAF8);
++    bg.setColor(SURFACE_ALT);
+     bg.setCornerRadius(dp(c, 14));
+-    bg.setStroke(dp(c, 1.2f), 0xFFCBD8D2);
++    bg.setStroke(dp(c, 1), LINE);
+     s.setBackground(bg);
+     
+     add(parent, s);
+--- a/android/app/src/main/res/values/colors.xml
++++ b/android/app/src/main/res/values/colors.xml
+@@ -1,5 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <color name="forest">#164C3C</color>
+-    <color name="cream">#F8F7F2</color>
++    <color name="forest">#246347</color>
++    <color name="cream">#FFFFFF</color>
+ </resources>
+--- a/android/app/src/main/res/values/styles.xml
++++ b/android/app/src/main/res/values/styles.xml
+@@ -7,6 +7,7 @@
+         <item name="android:statusBarColor">@color/cream</item>
+         <item name="android:navigationBarColor">@color/cream</item>
+         <item name="android:windowLightStatusBar">true</item>
++        <item name="android:windowLightNavigationBar">true</item>
+         <item name="android:windowActionModeOverlay">true</item>
+     </style>
+ </resources>
