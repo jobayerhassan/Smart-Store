@@ -16,15 +16,35 @@ import org.json.*;
 public final class DemoStore {
   private final Context context;
   private final JSONObject state;
-  private static final String[] SAVED_LISTS = {"cart", "wishlist", "addresses", "pantry", "orders"};
+  private static final String[] SAVED_LISTS = {"cart", "wishlist", "addresses", "pantry", "orders", "eco_demo"};
 
   public DemoStore(Context c) throws Exception {
     context = c;
     try (InputStream in = c.getAssets().open("catalog.json")) {
       state = Json.parse(new String(Http.read(in, 2 * 1024 * 1024), StandardCharsets.UTF_8));
     }
-    SuperShopCatalog.mergeInto(state);
+    prepareCatalog(state);
+    restoreAccount(c);
+  }
 
+  static void prepareCatalog(JSONObject state) {
+    SuperShopCatalog.mergeInto(state);
+    // Only this private, offline copy is for classroom simulation. No live flags are changed.
+    for(JSONObject product:Json.list(state,"products")){
+      if(product.optDouble("price",0)>0 && product.optInt("stock",0)>0){
+        product.remove("sample_price");
+        product.remove("sample_stock");
+      }
+      if(member5core.ProductArt.type(product)!=0){
+        Json.put(product,"showcase_art",true);
+        for(String field:new String[]{"image_url","image_source","image_credit","image_note","image_license","reference_photo"})
+          product.remove(field);
+      }
+    }
+
+  }
+
+  private void restoreAccount(Context c) {
     JSONObject saved =
         Json.parse(c.getSharedPreferences("store-preview-v2", 0).getString("state", "{}"));
     for (String k : SAVED_LISTS)
@@ -33,6 +53,7 @@ public final class DemoStore {
         state,
         "profile",
         Json.obj("id", "preview", "name", "Guest", "email", "", "phone", "", "role", "CUSTOMER"));
+    ShowcaseEco.restore(state,saved);
     Json.put(state, "notices", new JSONArray());
   }
 
@@ -54,7 +75,9 @@ public final class DemoStore {
     if (action.startsWith("admin.") || action.startsWith("profile."))
       throw new IllegalArgumentException(
           "Please connect and sign in to your store for this action.");
-    if (action.equals("cart.set") || action.equals("cart.add_many")) {
+    if (action.equals("demo.eco.request") || action.equals("demo.eco.accept")) {
+      ShowcaseEco.change(state,p.optString("id"),action.equals("demo.eco.accept"));
+    } else if (action.equals("cart.set") || action.equals("cart.add_many")) {
       boolean increment = action.equals("cart.add_many");
       JSONArray changes = increment ? Json.array(p, "items") : new JSONArray().put(p);
       if (changes.length() == 0) throw new IllegalArgumentException("Choose at least one item.");

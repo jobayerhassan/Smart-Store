@@ -18,13 +18,20 @@ import bd.edu.smartstore.R;
 import member1backend.Http;
 import member5core.StoreActivity;
 
-/** Customer welcome screen. Owner setup and preview stay in the unconfigured build menu. */
+/** Customer welcome screen. Unconfigured builds expose owner setup only. */
 public final class LoginScreen {
   private LoginScreen() {}
 
   public static View build(StoreActivity a) {
     ViewGroup container = a.findViewById(android.R.id.content);
     View p = a.getLayoutInflater().inflate(R.layout.screen_login, container, false);
+    p.findViewById(R.id.login_showcase).setOnClickListener(v -> {
+      a.hideKeyboard();
+      a.task("Opening showcase…", () -> {
+        a.repository().enterDemo();
+        return true;
+      }, ignored -> a.routeAfterSignIn());
+    });
     View options = p.findViewById(R.id.login_options);
     options.setVisibility(BuildConfig.STORE_URL.isEmpty() ? View.VISIBLE : View.GONE);
     options.setOnClickListener(v -> buildOptions(a));
@@ -65,8 +72,7 @@ public final class LoginScreen {
           if (!a.repository().configured()) {
             showError(
                 error,
-                "Online sign-in is not set up in this build yet. Use ⋮ → Store setup, or explore"
-                    + " the preview from that menu.");
+                "Online sign-in is not set up in this build yet. Use ⋮ → Store setup to connect your store.");
             return;
           }
           sign.setEnabled(false);
@@ -155,24 +161,6 @@ public final class LoginScreen {
               a.dismissDialogs();
               AccountScreens.connect(a);
             }));
-    gap(options, 12);
-    Button preview =
-        button(
-            a,
-            "Explore preview",
-            () ->
-                a.task(
-                    "Opening preview…",
-                    () -> {
-                      a.repository().enterDemo();
-                      return true;
-                    },
-                    result -> {
-                      a.dismissDialogs();
-                      a.navigate("Home");
-                    }));
-    preview.setTag("v2_preview");
-    add(options, preview);
     a.showDialog("Build options", options, "Done", () -> {});
   }
 }
