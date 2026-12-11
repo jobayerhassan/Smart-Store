@@ -1,0 +1,39 @@
+Smart Store AI (v2.3.0) — GitHub Push Instructions
+=====================================================
+Member  : Member 5 — Ishtiak Inan
+Package : member5core
+Branch  : ishtiakinan8-creator-patch-1
+Files   : 8 Java files
+
+Assigned Files:
+  - android/app/src/main/java/member5core/ArtView.java
+  - android/app/src/main/java/member5core/CategoryArt.java
+  - android/app/src/main/java/member5core/Lang.java
+  - android/app/src/main/java/member5core/ScreenHost.java
+  - android/app/src/main/java/member5core/StoreActivity.java
+  - android/app/src/main/java/member5core/StoreImage.java
+  - android/app/src/main/java/member5core/ThemeManager.java
+  - android/app/src/main/java/member5core/Ui.java
+
+Step 1: Sync your branch with updated main (run in Smart-Store Git Bash):
+-----------------------------------------------------------------------
+git fetch origin
+git checkout -B ishtiakinan8-creator-patch-1 origin/ishtiakinan8-creator-patch-1
+git merge -s ours --allow-unrelated-histories --no-commit origin/main || true
+git rm -rf --ignore-unmatch .
+git checkout origin/main -- .
+git commit -m "chore: sync ishtiakinan8-creator-patch-1 with updated main" || true
+git push origin ishtiakinan8-creator-patch-1
+
+Step 2: Copy your files into the repository:
+--------------------------------------------
+Extract this ZIP and copy the 'android' folder directly into the root of your
+'Smart-Store' repository folder (merge/replace folders when asked).
+
+Step 3: Commit and Push to GitHub:
+----------------------------------
+git add android/
+git commit -m "feat(member5core): add 8 assigned Java modules"
+git push origin ishtiakinan8-creator-patch-1
+
+Step 4: Open a Pull Request on GitHub from 'ishtiakinan8-creator-patch-1' -> 'main'.
