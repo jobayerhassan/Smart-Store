@@ -2,7 +2,7 @@
 
 This folder contains the server-side database and AI services. The Android application remains Java source under `android/app/src/main/java/` in the five existing physical packages (`member1backend` through `member5core`). Data-access classes such as `StoreRepository`, `Http` and `Json` are in `member1backend`; the other application classes remain in their current package folders. These Java files are part of the Android OOP application and communicate with this backend. SQL and database seed files are stored in `database/`, while Supabase Edge Functions are stored in `functions/`. Do not move Java files into this backend folder.
 
-The backend has **not been deployed to your Supabase account**. No privileged secret credentials are included. See `../docs/LIVE-SETUP-BN.md` for the step-by-step owner setup.
+The backend has **not been deployed to your Supabase account**. No privileged secret credentials are included. See `../docs/SETUP-BN.md` for the step-by-step owner setup.
 
 ## Database deployment
 

@@ -1,5 +1,6 @@
 /*
  * @author Member 1 (Project Head)
+ * Logical team ownership; existing physical package location is intentionally retained.
  */
 package member1backend;
 
@@ -254,5 +255,37 @@ public class AuthRepositoryTest {
     Http.Failure incorrect = Http.failure(400, "{\"code\":\"invalid_credentials\"}");
     assertEquals("invalid_credentials", incorrect.code);
     assertEquals("Incorrect email or password.", incorrect.getMessage());
+  }
+
+  @Test public void legacyPlannerAddsToExistingQuantityAndRefreshesOnce() throws Exception {
+    JSONObject store=snapshot();
+    store.getJSONArray("products").put(Json.obj("id",1,"price",90,"stock",8));
+    store.getJSONArray("cart").put(Json.obj("product_id",1,"quantity",2));
+    replies.add(token());
+    replies.add(store);
+    repository.login("customer@example.com","password");
+    replies.add(new Http.Failure(400,"P0001","Unknown action."));
+    replies.add(Json.obj("ok",true));
+    JSONObject updated=new JSONObject(store.toString());
+    updated.getJSONArray("cart").getJSONObject(0).put("quantity",5);
+    replies.add(updated);
+    org.json.JSONArray items=new org.json.JSONArray().put(Json.obj("product_id",1,"quantity",3));
+    assertTrue(repository.addPlannerCart(items,UUID.randomUUID().toString()).getBoolean("ok"));
+    assertEquals(5,requests.size());
+    assertEquals("cart.set",requests.get(3).body.getString("action"));
+    assertEquals(5,requests.get(3).body.getJSONObject("payload").getInt("quantity"));
+  }
+
+  @Test public void uncertainBatchNeverFallsBackToIndividualWrites() throws Exception {
+    JSONObject store=snapshot();
+    store.getJSONArray("products").put(Json.obj("id",1,"price",90,"stock",8));
+    replies.add(token());
+    replies.add(store);
+    repository.login("customer@example.com","password");
+    replies.add(new java.net.SocketTimeoutException());
+    org.json.JSONArray items=new org.json.JSONArray().put(Json.obj("product_id",1,"quantity",3));
+    assertThrows(java.net.SocketTimeoutException.class,
+        ()->repository.addPlannerCart(items,UUID.randomUUID().toString()));
+    assertEquals(3,requests.size());
   }
 }

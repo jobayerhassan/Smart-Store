@@ -384,6 +384,59 @@ public final class StoreRepository {
     return state;
   }
 
+  // Older stores reject the batch verb before writing anything. Never replay a
+  // timed-out batch as separate writes. A partial legacy submission requires review.
+  private String legacyCartUrl;
+  private final Set<String> legacyAttempts = new HashSet<>();
+
+  public synchronized JSONObject addPlannerCart(JSONArray items, String reference) throws Exception {
+    JSONObject payload = Json.obj("items",items,"request_id",reference);
+    if (legacyAttempts.contains(reference))
+      throw new IllegalStateException("Review your cart before creating another plan.");
+    if (demo() || !url.equals(legacyCartUrl)) {
+      try { return mutate("cart.add_many", payload); }
+      catch (Http.Failure error) {
+        if (!"P0001".equals(error.code) || !error.getMessage().trim().matches("(?i)Unknown action[.]?"))
+          throw error;
+        legacyCartUrl = url;
+        refreshRequired = false;
+      }
+    }
+    if (refreshRequired) throw new IllegalStateException("Refresh your cart first.");
+    validatePurchaseReadiness("cart.add_many",payload);
+    Map<Long,Integer> quantities = new LinkedHashMap<>();
+    for (JSONObject row : Json.list(state,"cart"))
+      quantities.put(row.optLong("product_id"), row.optInt("quantity"));
+    Map<Long,Integer> targets = new LinkedHashMap<>();
+    for (JSONObject item : Json.list(payload,"items")) {
+      long id = item.optLong("product_id");
+      int total = quantities.merge(id,item.optInt("quantity"),Integer::sum);
+      if (total > Math.min(99,Json.find(state,"products","id",id).optInt("stock")) || quantities.size()>100)
+        throw new IllegalArgumentException("Review stock and cart limits.");
+      targets.put(id,total);
+    }
+    legacyAttempts.add(reference);
+    int confirmed = 0;
+    try {
+      for (Map.Entry<Long,Integer> entry : targets.entrySet()) {
+        JSONObject receipt = request("/rest/v1/rpc/store_mutate","POST",
+            Json.obj("action","cart.set","payload",Json.obj("product_id",entry.getKey(),"quantity",entry.getValue())),true);
+        if (!receipt.optBoolean("ok")) throw new IllegalStateException("Missing receipt.");
+        confirmed++;
+      }
+    } catch (Exception error) {
+      refreshRequired = true;
+      try { refresh(); } catch (Exception ignored) {}
+      throw new IllegalStateException(confirmed+" of "+targets.size()+" confirmed. Check Cart before replanning.",error);
+    }
+    refreshRequired = true;
+    JSONObject latest = refresh();
+    for (Map.Entry<Long,Integer> entry : targets.entrySet())
+      if (Json.find(latest,"cart","product_id",entry.getKey()).optInt("quantity") != entry.getValue())
+        throw new IllegalStateException("Cart changed. Check Cart before replanning.");
+    return Json.obj("ok",true);
+  }
+
   public synchronized JSONObject mutate(String action, JSONObject payload) throws Exception {
     if (demo()) {
       JSONObject result = preview.mutate(action, payload);
@@ -396,6 +449,7 @@ public final class StoreRepository {
     }
     if (action.equals("cart.set") && !payload.optString("variant_label").isEmpty())
       throw new IllegalArgumentException("Choose the pack listed in the store.");
+    validatePurchaseReadiness(action, payload);
     boolean checkout = action.equals("order.place");
     if (checkout && (state.optInt("checkout_version") < 2 || !payload.has("expected_total")
         || payload.optJSONArray("expected_items") == null))
@@ -421,6 +475,82 @@ public final class StoreRepository {
     return receipt;
   }
 
+  /** All customer purchase entry points use the same cached readiness check.
+   * The database checks current catalog flags again when creating a new order. */
+  private void validatePurchaseReadiness(String action, JSONObject payload) {
+    if ("cart.set".equals(action)) {
+      // Removing a retired/unreviewed item must remain possible.
+      if (payload.optInt("quantity") > 0) requireReadyProduct(payload.optLong("product_id"));
+    } else if ("cart.add_many".equals(action)) {
+      JSONArray items = payload.optJSONArray("items");
+      if (items == null || items.length() == 0)
+        throw new IllegalArgumentException("Choose at least one available product.");
+      for (int i = 0; i < items.length(); i++) {
+        JSONObject item = items.optJSONObject(i);
+        if (item == null || item.optInt("quantity") <= 0)
+          throw new IllegalArgumentException("Choose a valid product quantity.");
+        requireReadyProduct(item.optLong("product_id"));
+      }
+    } else if ("order.place".equals(action)) {
+      for (JSONObject item : Json.list(state, "cart"))
+        if (item.optInt("quantity") > 0) requireReadyProduct(item.optLong("product_id"));
+    } else if ("order.reorder".equals(action)) {
+      JSONObject order = Json.find(state, "orders", "id", payload.optLong("id"));
+      if (order.length() == 0)
+        throw new IllegalStateException("This order is not in your current history. Refresh and try again.");
+      for (JSONObject item : Json.list(order, "items"))
+        requireReadyProduct(item.optLong("product_id"));
+    }
+  }
+
+  private void requireReadyProduct(long id) {
+    JSONObject product = null;
+    for (JSONObject candidate : Json.list(state, "products"))
+      if (candidate.optLong("id") == id && id > 0) { product = candidate; break; }
+    if (product == null || !product.optBoolean("active", true))
+      throw new IllegalStateException("This product is no longer available. Refresh your cart.");
+    double price = product.optDouble("price", Double.NaN);
+    if (Double.isNaN(price) || Double.isInfinite(price) || price <= 0
+        || needsVerification(product, "sample_price") || needsVerification(product, "sample_stock"))
+      throw new IllegalStateException(product.optString("name", "This product")
+          + " is awaiting store price or stock verification. Please contact the store or remove it from your cart.");
+  }
+
+  private static boolean needsVerification(JSONObject product, String flag) {
+    return product.has(flag) && !product.isNull(flag)
+        && !"false".equalsIgnoreCase(product.optString(flag).trim());
+  }
+
+  /** Eco data is server-owned and separate from the ordinary shopping snapshot. */
+  public synchronized JSONObject ecoQuery(JSONObject filters) throws Exception {
+    requireLiveAccount();
+    JSONObject result = request("/rest/v1/rpc/store_eco_query", "POST",
+        Json.obj("filters", filters == null ? new JSONObject() : filters), true);
+    double balance = result.optDouble("balance", Double.NaN);
+    if (result.optInt("schema_version") != 1 || !"BDT".equals(result.optString("currency"))
+        || Double.isNaN(balance) || Double.isInfinite(balance) || balance < 0
+        || result.optJSONArray("containers") == null || result.optJSONArray("entries") == null)
+      throw new IllegalStateException("The store returned incomplete Eco Wallet data. No balance was loaded. Please retry or contact the store.");
+    return result;
+  }
+
+  public synchronized JSONObject ecoMutate(String action, JSONObject payload) throws Exception {
+    requireLiveAccount();
+    if (payload == null || action == null || action.trim().isEmpty())
+      throw new IllegalArgumentException("Choose a valid container-return action.");
+    UUID.fromString(payload.optString("request_id"));
+    JSONObject receipt = request("/rest/v1/rpc/store_eco_mutate", "POST",
+        Json.obj("action", action, "payload", payload), true);
+    if (!receipt.optBoolean("ok"))
+      throw new IllegalStateException("No confirmation received. Check wallet history, then retry this unchanged form.");
+    return receipt;
+  }
+
+  private void requireLiveAccount() {
+    if (demo() || !signedIn())
+      throw new IllegalStateException("Sign in to your connected store to use Eco Wallet.");
+  }
+
   public synchronized String askAi(String message) throws Exception {
     if (demo())
       throw new IllegalStateException(
@@ -429,6 +559,180 @@ public final class StoreRepository {
       throw new IllegalArgumentException("Write a question of 1–1500 characters.");
     return request("/functions/v1/smart-assistant", "POST", Json.obj("message", message), true)
         .optString("reply", "The assistant is unavailable. Please try again.");
+  }
+
+  /** Admin records stay separate from the customer snapshot; RPC checks the current server role. */
+  public synchronized JSONObject adminQuery(String section, JSONObject filters) throws Exception {
+    requireAdmin();
+    JSONObject result;
+    try {
+      result = request("/rest/v1/rpc/store_admin_query", "POST",
+          Json.obj("section", section, "filters", filters == null ? new JSONObject() : filters), true);
+    } catch (Http.Failure error) {
+      AdminApiFailure classified = adminFailure("store_admin_query", error);
+      if (classified != null) throw classified;
+      throw error;
+    } catch (java.io.IOException error) {
+      throw new AdminApiFailure(AdminApiFailure.Kind.NETWORK, "store_admin_query", 0, "",
+          "Could not reach the store. Check your internet connection and try again.", error);
+    }
+    if (result.optInt("schema_version") != 1)
+      throw new AdminApiFailure(AdminApiFailure.Kind.SCHEMA_MISMATCH, "store_admin_query", 0,
+          "SCHEMA_VERSION", "The admin service returned a different data version. Check that the app and admin database update belong to the same project version.", null);
+    return result;
+  }
+
+  public synchronized JSONObject adminMutate(String action, JSONObject payload) throws Exception {
+    requireAdmin();
+    UUID.fromString(payload.optString("request_id"));
+    JSONObject receipt;
+    try {
+      receipt = request("/rest/v1/rpc/store_admin_mutate", "POST",
+          Json.obj("action", action, "payload", payload), true);
+    } catch (Http.Failure error) {
+      AdminApiFailure classified = adminFailure("store_admin_mutate", error);
+      if (classified != null) throw classified;
+      throw error;
+    } catch (java.io.IOException error) {
+      throw new IllegalStateException("Confirmation was interrupted. Check the history before creating another entry. Retry this unchanged form to reuse its safe request reference.", error);
+    }
+    if (!receipt.optBoolean("ok"))
+      throw new IllegalStateException("No confirmation received. Check history before creating another entry.");
+    try { refresh(); }
+    catch (Exception error) { refreshRequired = true; Json.put(receipt, "refresh_pending", true); }
+    return receipt;
+  }
+
+  private void requireAdmin() {
+    if (demo() || !signedIn())
+      throw new AdminApiFailure(AdminApiFailure.Kind.AUTH_REQUIRED, "", 0, "",
+          "Sign in with the approved store account to open administration.", null);
+    if (!"ADMIN".equals(Json.object(state, "profile").optString("role")))
+      throw new AdminApiFailure(AdminApiFailure.Kind.ACCESS_DENIED, "", 0, "",
+          "This account does not have administrator access. Refresh access or use the approved store account.", null);
+  }
+
+  /** Safe presentation details only: no response body, access token, key or request payload. */
+  public static final class AdminApiFailure extends IllegalStateException {
+    public enum Kind { SETUP_REQUIRED, SCHEMA_MISMATCH, AUTH_REQUIRED, ACCESS_DENIED, API_ROUTE, NETWORK, SERVICE }
+    public final Kind kind;
+    public final String endpoint;
+    public final int status;
+    public final String code;
+
+    AdminApiFailure(Kind kind, String endpoint, int status, String code, String message, Throwable cause) {
+      super(message, cause);
+      this.kind = kind;
+      this.endpoint = endpoint;
+      this.status = status;
+      this.code = code == null ? "" : code;
+    }
+  }
+
+  private static AdminApiFailure adminFailure(String endpoint, Http.Failure error) {
+    AdminApiFailure.Kind kind;
+    String message;
+    if ("PGRST202".equals(error.code)) {
+      // These call sites know the requested RPC. A generic 404 does not prove a missing migration.
+      kind = AdminApiFailure.Kind.SETUP_REQUIRED;
+      message = "The connected project has not exposed the new admin service yet. Its database update may be missing, or the API schema cache may need to refresh.";
+    } else if ("42883".equals(error.code) || "42P01".equals(error.code)
+        || "42703".equals(error.code) || "PGRST203".equals(error.code)) {
+      kind = AdminApiFailure.Kind.SCHEMA_MISMATCH;
+      message = "The admin database is incomplete or incompatible with this app. Check the database update and its error result before trying again.";
+    } else if (error.status == 401 || "PGRST301".equals(error.code)
+        || "PGRST302".equals(error.code) || "PGRST303".equals(error.code)) {
+      kind = AdminApiFailure.Kind.AUTH_REQUIRED;
+      message = "Your sign-in could not be verified. Sign out, then sign in with the approved store account.";
+    } else if (error.status == 403 || "42501".equals(error.code)) {
+      kind = AdminApiFailure.Kind.ACCESS_DENIED;
+      message = "Administrator access was not approved by the store. Refresh account access or use the approved store account.";
+    } else if (error.status == 404 || "PGRST125".equals(error.code)) {
+      kind = AdminApiFailure.Kind.API_ROUTE;
+      message = "The admin API address was not found. Check that this app is connected to the intended Supabase project.";
+    } else if (error.status == 429 || error.status >= 500) {
+      kind = AdminApiFailure.Kind.SERVICE;
+      message = error.status == 429 ? "The store is receiving too many requests. Wait a moment, then retry."
+          : "store_admin_mutate".equals(endpoint)
+              ? "The store could not confirm this change. Check history before creating another entry. Retry this unchanged form to reuse its safe request reference."
+              : "The admin service could not complete this request. Try again shortly; if it continues, check the service logs.";
+    } else {
+      return null; // Preserve specific server validation messages such as duplicate invoice / stale stock.
+    }
+    return new AdminApiFailure(kind, endpoint, error.status, error.code, message, error);
+  }
+
+  /** Structured, ingredient-only AI request. The existing edge function holds the secret. */
+  public synchronized JSONObject recipeIngredients(String dish) throws Exception {
+    if (demo()) throw new IllegalStateException("Connect and sign in for custom AI recipes, or use the manual list.");
+    String name = dish.trim();
+    if (name.isEmpty() || name.length() > 120) throw new IllegalArgumentException("Enter a dish name (1-120 characters).");
+    JSONObject result = request("/functions/v1/smart-assistant", "POST",
+        Json.obj("mode", "recipe", "dish", name, "message", "Estimate ingredients for one serving of " + name
+            + ". Return JSON object only: {ingredients:[{name,amount,unit}]} with g, ml or pc units."), true);
+    if (result.optJSONArray("ingredients") != null) return result;
+    // Older edge versions may return JSON inside the ordinary reply field.
+    String reply = result.optString("reply", "").trim();
+    if (reply.startsWith("```")) reply = reply.replaceFirst("(?s)^```(?:json)?\\s*", "").replaceFirst("(?s)\\s*```$", "").trim();
+    if (reply.startsWith("{")) {
+      JSONObject parsed = Json.parse(reply);
+      if (parsed.optJSONArray("ingredients") != null) return parsed;
+    }
+    throw new IllegalStateException("Recipe AI unavailable or returned an invalid recipe. Use a preset/manual list, or update smart-assistant.");
+  }
+
+  // Independent planner RPCs: no changes to auth, store_snapshot, checkout, or existing tables.
+  private SharedPreferences previewPlans() {
+    if (demo()) return context.getSharedPreferences("store-preview-planner-v1",0);
+    String id = Json.object(state,"profile").optString("id");
+    if (id.isEmpty()) id=Json.object(tokens,"user").optString("id");
+    if (!signedIn() || id.isEmpty()) throw new IllegalStateException("Sign in to open saved lists.");
+    return context.getSharedPreferences("plans-"+UUID.nameUUIDFromBytes((url+"|"+id).getBytes(StandardCharsets.UTF_8)),0);
+  }
+  private String localPlansUrl;
+  private JSONObject planRequest(String rpc, JSONObject payload) throws Exception {
+    if (demo() || url.equals(localPlansUrl)) return null;
+    try { return request("/rest/v1/rpc/"+rpc,"POST",payload,true); }
+    catch (Http.Failure e) {
+      if (e.status!=404 || !"PGRST202".equals(e.code)) throw e;
+      localPlansUrl=url;
+      return null;
+    }
+  }
+  private JSONObject previewPlanData() { return Json.parse(previewPlans().getString("lists", "{}")); }
+  private void writePreviewPlans(JSONObject data) {
+    if (!previewPlans().edit().putString("lists", data.toString()).commit())
+      throw new IllegalStateException("Could not save list on this device.");
+  }
+  public synchronized JSONObject plannerLists() throws Exception {
+    JSONObject remote = planRequest("planner_list",new JSONObject());
+    if (remote != null) return remote;
+    JSONObject data = previewPlanData(); JSONArray list = new JSONArray();
+    for (Iterator<String> i = data.keys(); i.hasNext();) { String id = i.next(); JSONObject plan = data.optJSONObject(id);
+      if (plan != null) list.put(Json.obj("id", id, "title", plan.optString("title"), "anchor", plan.optString("anchor"))); }
+    return Json.obj("lists", list,"local",true);
+  }
+  public synchronized JSONObject plannerGet(String id) throws Exception {
+    UUID.fromString(id);
+    JSONObject remote = planRequest("planner_get",Json.obj("p_id",id));
+    if (remote != null) return remote;
+    JSONObject plan = previewPlanData().optJSONObject(id);
+    if (plan == null) throw new IllegalArgumentException("List not found.");
+    return Json.obj("plan", plan);
+  }
+  public synchronized JSONObject plannerSave(String id, JSONObject plan) throws Exception {
+    UUID.fromString(id);
+    JSONObject remote = planRequest("planner_save",Json.obj("p_id",id,"p_plan",plan));
+    if (remote != null) return remote;
+    JSONObject data = previewPlanData();
+    if (!data.has(id) && data.length() >= 50) throw new IllegalArgumentException("Save up to 50 local lists.");
+    Json.put(data,id,plan); writePreviewPlans(data); return Json.obj("ok",true,"id",id);
+  }
+  public synchronized JSONObject plannerDelete(String id) throws Exception {
+    UUID.fromString(id);
+    JSONObject remote = planRequest("planner_delete",Json.obj("p_id",id));
+    if (remote != null) return remote;
+    JSONObject data = previewPlanData(); data.remove(id); writePreviewPlans(data); return Json.obj("ok",true);
   }
 
   /** Optional Gemini OCR fallback for Bangla/handwritten shopping lists. The API key stays server-side. */
