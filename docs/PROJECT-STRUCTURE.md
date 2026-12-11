@@ -5,7 +5,7 @@ This document describes the repository layout for the Smart Store Android OOP pr
 ## Repository layout
 
 ```text
-Smart-Store/
+Smart-Store-App/
 ├── README.md                         # Project overview and main setup guide
 ├── MEMBER_TASKS.md                   # Final five-member workload and Git workflow
 ├── FINAL-STATUS-BN.md                # Project status summary in Bangla
@@ -34,6 +34,7 @@ Smart-Store/
 │   ├── settings.gradle                 # Gradle project and repositories
 │   ├── gradle.properties               # Gradle build settings
 │   ├── gradlew / gradlew.bat           # Wrapper launchers
+│   ├── store-config.properties         # Supplied public Supabase client configuration
 │   └── store-config.example.properties # Configuration template
 │
 ├── backend/                           # Supabase backend (not Android Java source)
@@ -47,6 +48,7 @@ Smart-Store/
 │   ├── CODE-MAP.md
 │   ├── OOP-CLASS-MAP-BN.md
 │   ├── PROJECT-STRUCTURE.md
+│   ├── SETUP-BN.md
 │   ├── LIVE-SETUP-BN.md
 │   └── ...
 │
@@ -90,7 +92,6 @@ This rule protects package-private access, package-level dependencies and test a
 The following items are machine-specific, generated or reproducible and are not needed in a source handoff:
 
 - `android/local.properties`: contains a developer-specific Android SDK path. Android Studio/Gradle recreates it for each machine.
-- `android/store-config.properties`: local public-client build configuration; copy it from the included example template.
 - `.gradle/` and `build/`: Gradle caches and generated build outputs. Gradle recreates them during the next build.
 - `.idea/` and `*.iml`: local IDE workspace metadata. Android Studio can recreate these.
 - `.class`, `.dex`, `.apk` and `.aab` outputs: compiled artifacts. Build a fresh APK from the included source.
@@ -100,7 +101,7 @@ The Gradle wrapper itself (`gradle/wrapper/gradle-wrapper.jar`, `gradlew`, `grad
 
 ## Supabase configuration and secrets
 
-`android/store-config.properties` is intentionally excluded from this source ZIP and ignored by Git because it is a local build configuration file. Copy `android/store-config.example.properties` to that name on your own computer and enter the public Supabase URL and publishable key. The example template is included.
+`android/store-config.properties` is retained in this handoff because it contains the project's supplied **public client URL and publishable key** used by the Android build. It is not a service-role key. The example template is also retained.
 
 Never put a Supabase service-role key, database password, Gemini API key, private signing key or other privileged secret in Android source, client configuration or a public repository. Configure privileged values through the relevant Supabase server-side secret settings.
 
@@ -110,6 +111,6 @@ Never put a Supabase service-role key, database password, Gemini API key, privat
 2. Open the `android/` folder in Android Studio, or use the included Gradle wrapper from that folder.
 3. Allow Gradle to download dependencies and regenerate local build/cache directories.
 4. Run the Android app or execute the project's documented build script.
-5. Follow `docs/LIVE-SETUP-BN.md` for Supabase database, Auth and Edge Function setup.
+5. Follow `docs/SETUP-BN.md` and `docs/LIVE-SETUP-BN.md` for Supabase database, Auth and Edge Function setup.
 
 A clean source ZIP intentionally excludes prebuilt APKs and local SDK paths. The first build on a new computer therefore performs a fresh Gradle configuration and compilation.

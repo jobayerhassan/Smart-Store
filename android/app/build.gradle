@@ -13,8 +13,8 @@ android {
         applicationId 'bd.edu.smartstore'
         minSdk 26
         targetSdk 35
-        versionCode 24
-        versionName '2.3.0'
+        versionCode 27
+        versionName '2.3.3'
         buildConfigField 'String', 'STORE_URL', quoted(storeConfig.getProperty('STORE_URL', ''))
         buildConfigField 'String', 'STORE_PUBLISHABLE_KEY', quoted(storeConfig.getProperty('STORE_PUBLISHABLE_KEY', ''))
         buildConfigField 'String', 'UPDATE_REPOSITORY', quoted(storeConfig.getProperty('UPDATE_REPOSITORY', 'jobayerhassan/Smart-Store'))
