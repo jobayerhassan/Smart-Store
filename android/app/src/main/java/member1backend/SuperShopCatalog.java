@@ -39,7 +39,7 @@ public final class SuperShopCatalog {
     for (int i = 0; i < existing.length(); i++) {
       JSONObject p = existing.optJSONObject(i);
       if (p == null) continue;
-      enrichExisting(p, i);
+      if (!"family-v1".equals(p.optString("catalog_seed"))) enrichExisting(p, i);
       seenNames.add(norm(p.optString("name")));
     }
 

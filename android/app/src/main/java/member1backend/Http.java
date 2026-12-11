@@ -35,8 +35,9 @@ public final class Http {
     if (!"https".equals(u.getProtocol()))
       throw new IOException("A secure HTTPS address is required.");
     HttpURLConnection c = (HttpURLConnection) u.openConnection();
-    c.setConnectTimeout(15000);
-    c.setReadTimeout(30000);
+    boolean assistant = url.endsWith("/functions/v1/smart-assistant");
+    c.setConnectTimeout(assistant ? 5000 : 15000);
+    c.setReadTimeout(assistant ? 12000 : 30000);
     c.setInstanceFollowRedirects(false);
     c.setRequestMethod(method);
     for (Map.Entry<String, String> h : headers.entrySet())
