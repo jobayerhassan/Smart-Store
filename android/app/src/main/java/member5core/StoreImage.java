@@ -7,9 +7,6 @@ import android.content.Context;
 import android.graphics.*;
 import android.util.LruCache;
 import android.widget.*;
-import android.view.Gravity;
-import android.view.View;
-import org.json.JSONObject;
 import bd.edu.smartstore.R;
 import member1backend.Http;
 import java.io.*;
@@ -32,7 +29,6 @@ public final class StoreImage extends FrameLayout {
       };
   private final ImageView photo;
   private Future<?> pending;
-  private TextView unavailable, referenceLabel;
 
   private static final Map<String, Integer> DRAWABLES = new HashMap<>();
 
@@ -71,30 +67,12 @@ public final class StoreImage extends FrameLayout {
     return new StoreImage(c, "basket", url, true);
   }
 
-  /** Product photography is distinct from category artwork. */
-  public static StoreImage product(Context c, JSONObject item) {
-    return new StoreImage(c, "", item.optString("image_url"), false, true,
-        item.optBoolean("reference_photo"));
-  }
-
   private StoreImage(Context c, String icon, String url, boolean bannerMode) {
-    this(c, icon, url, bannerMode, false, false);
-  }
-
-  private StoreImage(Context c, String icon, String url, boolean bannerMode, boolean productMode, boolean referencePhoto) {
     super(c);
-    setBackground(Ui.round(c, productMode ? Ui.SURFACE_SOLID : (bannerMode ? Ui.SURFACE_ALT : Ui.MINT), bannerMode ? 18 : 14));
+    setBackground(Ui.round(c, bannerMode ? Ui.SURFACE_ALT : Ui.MINT, bannerMode ? 18 : 14));
     setClipToOutline(true);
 
-    if (productMode) {
-      unavailable = new TextView(c);
-      unavailable.setText("Photo unavailable");
-      unavailable.setTextSize(10);
-      unavailable.setTextColor(Ui.MUTED);
-      unavailable.setGravity(Gravity.CENTER);
-      unavailable.setPadding(Ui.dp(c, 3), 0, Ui.dp(c, 3), 0);
-      addView(unavailable, new LayoutParams(-1, -1));
-    } else if (!bannerMode) {
+    if (!bannerMode) {
       String emoji = symbol(icon);
       if (emoji != null) {
         addView(new CategoryArt(c, icon), new LayoutParams(-1, -1));
@@ -104,33 +82,20 @@ public final class StoreImage extends FrameLayout {
     }
 
     photo = new ImageView(c);
-    photo.setBackgroundColor(Color.TRANSPARENT);
     if (bannerMode) {
-      photo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+      photo.setScaleType(ImageView.ScaleType.CENTER_CROP);
       addView(photo, new LayoutParams(-1, -1));
     } else {
-      photo.setScaleType(productMode ? ImageView.ScaleType.FIT_CENTER : ImageView.ScaleType.CENTER_CROP);
+      photo.setScaleType(ImageView.ScaleType.CENTER_CROP);
       addView(photo, new LayoutParams(-1, -1));
     }
 
-    if (productMode && referencePhoto) {
-      referenceLabel = new TextView(c);
-      referenceLabel.setText("Reference photo");
-      referenceLabel.setTextSize(9);
-      referenceLabel.setTextColor(Color.WHITE);
-      referenceLabel.setBackgroundColor(0xCC27332D);
-      referenceLabel.setGravity(Gravity.CENTER);
-      referenceLabel.setPadding(Ui.dp(c, 2), Ui.dp(c, 2), Ui.dp(c, 2), Ui.dp(c, 2));
-      referenceLabel.setVisibility(View.GONE);
-      LayoutParams labelParams = new LayoutParams(-1, -2, Gravity.BOTTOM);
-      addView(referenceLabel, labelParams);
-    }
     setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
     if (url != null && url.startsWith("https://")) {
       Bitmap cached = CACHE.get(url);
-      if (cached != null) showBitmap(cached);
+      if (cached != null) photo.setImageBitmap(cached);
       else pending = POOL.submit(() -> load(c.getApplicationContext(), url));
-    } else if (!productMode && !bannerMode && icon != null) {
+    } else if (!bannerMode && icon != null) {
       Integer resId = DRAWABLES.get(icon);
       if (resId == null) {
         resId = DRAWABLES.get("cat_" + icon.split("_")[0]);
@@ -139,12 +104,6 @@ public final class StoreImage extends FrameLayout {
         photo.setImageResource(resId);
       }
     }
-  }
-
-  private void showBitmap(Bitmap bitmap) {
-    photo.setImageBitmap(bitmap);
-    if (unavailable != null) unavailable.setVisibility(View.GONE);
-    if (referenceLabel != null) referenceLabel.setVisibility(View.VISIBLE);
   }
 
   public static String symbol(String k) {
@@ -202,7 +161,6 @@ public final class StoreImage extends FrameLayout {
         }
       } else {
         HttpURLConnection con = (HttpURLConnection) new URL(url).openConnection();
-        con.setRequestProperty("User-Agent", "SmartStoreAndroid/2.3 (educational product catalog)");
         con.setConnectTimeout(10000);
         con.setReadTimeout(15000);
         con.setInstanceFollowRedirects(false);
@@ -233,10 +191,10 @@ public final class StoreImage extends FrameLayout {
       Bitmap bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.length, options);
       if (bitmap != null) {
         CACHE.put(url, bitmap);
-        post(() -> showBitmap(bitmap));
+        post(() -> photo.setImageBitmap(bitmap));
       }
     } catch (Exception ignored) {
-      /* Keep the honest unavailable state for products, category artwork otherwise. */
+      /* Keep a recognizable local illustration if an image is unavailable. */
     }
   }
 

@@ -1,60 +1,61 @@
-# Smart Store 2.0.1 verification
+# Smart Store 2.3.0 — Verification Record
 
-Updated **30 September 2026 (Asia/Dhaka)**. Local toolchain: Windows, JDK 17, Gradle 8.11.1, Android Gradle Plugin 8.9.2, Android SDK 35 and Node 24.
+## Project identity
+
+- Android namespace/application ID: `bd.edu.smartstore`
+- Java compatibility: Java 17
+- Android version: `versionCode 24`, `versionName 2.3.0`
+- Minimum SDK: 26
+- Target/compile SDK: 35
+- Gradle wrapper: 8.11.1
+- Android Gradle Plugin: 8.9.2
+
+## Checks performed on this cleaned source package
 
 | Check | Result |
-| --- | --- |
-| Release APK assembly | Passed; non-debuggable |
-| Latest login/auth/navigation checks | 25 distinct tests passed across the combined run and focused rerun |
-| Unchanged legacy Android tests | 32 passed in the preceding full run |
-| PostgreSQL backend checks | 16 previously passed using PGlite with Auth/Storage fixtures; backend unchanged |
-| AI Edge Function checks | 6 previously passed with mocked authentication/provider responses; function unchanged |
-| Release lint | 0 errors, 39 advisory warnings |
-| APK signature | Verified; same certificate as the previous local APK |
-| APK metadata | bd.edu.smartstore; versionCode 21; versionName 2.0.1; min SDK 26; target SDK 35 |
-| Launcher | bd.edu.smartstore.ui.StoreActivity |
-| Preservation audit | Existing ArtView logo, StoreRepository, Http and AccountScreens unchanged during the reference redesign |
+|---|---|
+| ZIP integrity | Passed |
+| Maintained Android main Java files | 34 found |
+| Maintained Java test files | 4 found |
+| `@author` headers | Present in all 38 Java source/test files |
+| Java package declarations vs. physical folders | 0 mismatches |
+| Android XML resources | 25 parsed; 0 XML errors |
+| Smart Assistant Edge Function tests | 7 passed |
+| Catalog generation | Passed; generated outputs match the checked-in catalog/SQL files |
+| Generated/cache/IDE files in source ZIP | None |
 
-## Current login evidence
+The five physical Java package folders and every Java file path are preserved. Logical member ownership is documented separately in `MEMBER_TASKS.md`; do not move Java files to make folder numbers match member numbers.
 
-The current 25 tests comprise LoginFlowTest (11), AuthRepositoryTest (9) and StoreV2Test (5). The combined run passed auth/navigation and 10 login tests. The animation test was then made deterministic by advancing the actual animator play time; the final run passed all 11 login tests. The production animation was not disabled or replaced to satisfy that test. No real network or account credentials were used.
+## Backend test details
 
-Coverage includes missing/invalid credentials, wrong-password handling, clearing incomplete sessions after initial store-loading failure, retained input on request failure, retry without duplicate submissions, recovery/signup routing, password visibility, exclusion of passwords from saved activity state, configuration changes, registration-dialog failure/retry, email confirmation resend and preserved customer navigation. The Google UI explicitly reports unavailability and cannot manufacture an authenticated or preview session.
+`backend/tests/ai.test.mjs` was run with Node.js 22.16.0 using `--experimental-strip-types`. All seven checks passed:
 
-Native-view renders cover a 411 x 891 phone and a 360 x 640 phone. The small screen scrolls to all controls without horizontal overflow. The main form contains no demo-login controls. `docs/v2/01-login.png`, `11-login-small.png` and `12-login-small-scrolled.png` are real Robolectric native-graphics renders, not an image-generation mockup or phone screenshots. The newly generated basket is only one image asset inside the real XML layout.
+1. Missing bearer token rejected before network access.
+2. Invalid authenticated user rejected before AI use.
+3. Authenticated health check does not call Gemini.
+4. Oversized question rejected.
+5. Quota exhaustion prevents provider calls.
+6. AI prompt uses catalog data and excludes private profile/address data and secrets.
+7. Provider quota errors return a friendly fallback.
 
-The motion test checks that the welcome artwork uses repeating animation, changes its visible translation at an intermediate play time, and cancels when the view detaches. Real device frame pacing still requires physical-phone verification.
+The catalog generator `scripts/generate-catalog.cjs` was run in a temporary copy. It generated 54 sample products, 47 categories, both catalog JSON outputs, the catalog SQL seed and the combined deployment SQL. Generated outputs matched the supplied files.
 
-## Previous coverage retained
+## Checks not performed in this cleanup environment
 
-The 32 unchanged legacy Android tests cover the earlier local store, planner, account access, navigation and checkout. Together with the current 25 there are 57 distinct passing Android tests across these runs; they are not all claimed as one latest invocation.
+- Full Android Gradle build, Android unit tests and release lint were not run. A configured Android SDK/Gradle environment is required.
+- `backend/tests/backend.test.cjs` was not run because its optional local PGlite dependency is not included in this source package.
+- Live Supabase SQL deployment, Auth/SMTP, Google OAuth, Gemini secrets/functions and physical-device testing require the project owner's accounts/devices.
 
-Backend tests cover permissions, account isolation, server prices, checkout retry idempotency, stock rollback/restoration, order transitions and AI quotas. Edge Function tests validate bearer handling, prompt limits, quota enforcement, private-data exclusion and provider-limit responses.
-
-## Reproduce
-
-From the repository root with JDK 17 and Android SDK 35 configured:
-
-```powershell
-.\scripts\build-android.ps1 -Test
-```
-
-From `android`, run:
+Run the Android checks locally from the `android/` folder after installing JDK 17 and the required Android SDK:
 
 ```powershell
-.\gradlew.bat assembleRelease testDebugUnitTest lintRelease
+.\gradlew.bat :app:testDebugUnitTest :app:lintRelease :app:assembleRelease
 ```
 
-For the focused set, use `testDebugUnitTest --tests member2account.LoginFlowTest --tests member1backend.AuthRepositoryTest --tests member5core.StoreV2Test`. Tests write renders to `app/build/visual-login/` and `app/build/visual-v2/`.
+For the backend SQL integration tests, install the documented PGlite dependency in `.tools/backend-test` and follow `backend/README.md`.
 
-## Remaining checks and limits
+## Configuration and security
 
-- No physical phone or emulator installation was tested. Package and certificate match the previous local APK, but actual installation, keyboard, vendor behavior and accessibility services require device checks.
-- The owner's live Supabase, SMTP and Gemini configuration remains external and untested. See `../docs/SETUP-BN.md`.
-- Google OAuth was not implemented before this visual change. The requested Google button reports that it is not available. Provider configuration and an Android OAuth implementation are still required; see `../docs/LOGIN-REDESIGN.md`.
-- Existing customer/admin roles and post-login routes are preserved. No backend or navigation replacement was introduced for the reference design.
-- No GitHub push, release publication, live payment gateway, courier integration or silent installation was performed.
-- The non-debuggable release retains the previous privately held debug signing identity for compatible local updates. Keys are not included in the deliverables.
-- Lint advisories concern localization, layout direction, custom views and other polish. No baseline suppresses errors. Screens outside login retain existing limitations, including forms/filter state that may reset and small-store catalog snapshots.
+`android/store-config.properties` is intentionally excluded because it is a local build configuration file. Copy `android/store-config.example.properties` to `android/store-config.properties` on your own computer and set the public Supabase URL and publishable key. The real local file is ignored by Git.
 
-The deliverable ZIP excludes private configuration, signing keys, databases, SDKs and build caches. SHA-256 checksums accompany the APK and ZIP.
+Never add a Supabase secret/service-role key, database password, Gemini API key, Google Client Secret, signing keystore or private SSH key to this repository.

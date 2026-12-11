@@ -20,7 +20,7 @@ No new dependencies, Kotlin, Compose or alternative navigation system were added
 
 ## Manual configuration
 
-Email/password login continues to require the owner's Supabase connection, schema and email delivery setup described in `SETUP-BN.md`. This visual task does not configure those services.
+Email/password login continues to require the owner's Supabase connection, schema and email delivery setup described in `LIVE-SETUP-BN.md`. This visual task does not configure those services.
 
 **Google authentication did not exist in the project.** Its requested button is a UI element that explicitly reports that Google sign-in is not yet available; it never creates a session or redirects to a fake login. Making it functional is a separate authentication change, requiring:
 

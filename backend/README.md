@@ -2,17 +2,21 @@
 
 This folder contains the server-side database and AI services. The Android application remains Java source under `android/app/src/main/java/` in the five existing physical packages (`member1backend` through `member5core`). Data-access classes such as `StoreRepository`, `Http` and `Json` are in `member1backend`; the other application classes remain in their current package folders. These Java files are part of the Android OOP application and communicate with this backend. SQL and database seed files are stored in `database/`, while Supabase Edge Functions are stored in `functions/`. Do not move Java files into this backend folder.
 
-## Setup
+The backend has **not been deployed to your Supabase account**. No privileged secret credentials are included. See `../docs/LIVE-SETUP-BN.md` for the step-by-step owner setup.
 
-1. Follow the [database setup guide](database/README.md) for the base schema and module upgrades.
-2. Configure Supabase Auth email delivery and, optionally, Google OAuth. Register the Android redirect `bd.edu.smartstore://login-callback` in Supabase Auth.
-3. Deploy [smart-assistant](functions/smart-assistant/index.ts) for chat and recipe suggestions and [scan-shopping-list](functions/scan-shopping-list/index.ts) for optional OCR fallback. Set `GEMINI_API_KEY` as an Edge Function secret. The functions verify Supabase bearer credentials and enforce quotas.
-4. Follow the [Bangla setup guide](../docs/LIVE-SETUP-BN.md) for connection checks.
+## Database deployment
+
+1. Run `database/001-schema.sql` in Supabase SQL Editor.
+2. Run `database/002-catalog.sql` for optional sample inventory. Review sample prices and stock before taking actual orders.
+3. Run `database/004-admin-allowlist.sql` to pre-approve the configured admin email. It is safe to run before that Auth account exists; the first successful sign-in links the immutable Supabase user UUID. `database/003-set-owner.sql` remains only as a legacy fallback.
+4. Configure Auth email templates/SMTP and Google OAuth. Google Cloud's authorised redirect URI is the Supabase provider callback; Supabase Auth's additional redirect URL for the Android app is `bd.edu.smartstore://login-callback`.
+5. Create/verify accounts normally. New accounts are `CUSTOMER` unless their authenticated email is present in the private staff allowlist. The Android client cannot submit or change its own role.
+6. Deploy `functions/smart-assistant/index.ts` and `functions/scan-shopping-list/index.ts`, configure the existing `GEMINI_API_KEY` secret, and turn off the gateway's legacy JWT verification for both functions. Each function explicitly validates the bearer token with Supabase Auth. The assistant's authenticated `GET` health check does not call Gemini or consume AI quota.
 
 ## Security and data contract
 
 - Private tables live in `store_private`, with RLS enabled and no grants to `anon` or `authenticated`. Do not add this schema to exposed API schemas.
-- The core API exposes snapshot, mutation, quota and role helpers. Optional saved-plan, admin and Eco Wallet modules add their documented RPCs. Security-definer functions use an empty search path and qualify table names.
+- Only `store_snapshot`, `store_mutate`, `store_ai_quota` and the limited boolean `is_store_admin` helper are exposed. Security-definer functions use an empty search path and qualify table names.
 - Reads/mutations derive the account from `auth.uid()`. Clients cannot choose another account ID or assign an administrator role. `staff_allowlist` is private; a pre-approved email is linked to its Supabase UUID server-side on first sign-in.
 - Product price and availability are checked server-side. Checkout locks stock in a consistent order and records an account-scoped idempotency key. Failed checkout rolls back all stock changes. Cancellation restores stock once.
 - Orders use cash on delivery: NEW → CONFIRMED → PACKING → OUT_FOR_DELIVERY → DELIVERED. Customers can cancel NEW/CONFIRMED orders. Delivered revenue is not a payment-provider settlement report.

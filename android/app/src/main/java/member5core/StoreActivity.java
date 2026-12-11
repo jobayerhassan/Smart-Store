@@ -40,13 +40,10 @@ import member2account.EcoWalletScreen;
 import member3catalog.NotificationsScreen;
 import member2account.OnboardingScreen;
 import member1backend.AdminScreens;
-import member1backend.AdminDesign;
-import member1backend.AdminUi;
 import member4shopping.CartScreen;
 import member3catalog.CategoriesScreen;
 import member3catalog.CatalogScreen;
 import member3catalog.ProductCards;
-import member3catalog.ProductSearch;
 import member4shopping.ShoppingListScreen;
 import member3catalog.HomeScreen;
 import member4shopping.OrderScreens;
@@ -199,7 +196,6 @@ public final class StoreActivity extends Activity implements ScreenHost {
   @Override
   public void navigate(String p) {
     dismissDialogs();
-    p = permittedPage(p);
     if (!page.equals(p)) {
       history.remove(p);
       history.add(page);
@@ -208,24 +204,13 @@ public final class StoreActivity extends Activity implements ScreenHost {
     render();
   }
 
-  private String permittedPage(String requested) {
-    if (AdminUi.authorized(this)) {
-      if (requested.startsWith("Admin")) return requested;
-      if (requested.equals("Orders")) return "AdminOrders";
-      if (requested.equals("Catalog") || requested.equals("Categories")) return "AdminProducts";
-      if (requested.equals("Profile")) return "AdminAccount";
-      return "Admin";
-    }
-    return requested.startsWith("Admin") ? "Home" : requested;
-  }
-
   public void render() {
     if (root == null) {
       root = new FrameLayout(this);
+      root.setBackground(screenBackground());
       root.setFitsSystemWindows(true);
       setContentView(root);
     }
-    root.setBackground(screenBackground());
     ThemeManager.applyWindowBars(this);
     View overlay = root.findViewWithTag("onboarding_overlay");
     
@@ -239,9 +224,7 @@ public final class StoreActivity extends Activity implements ScreenHost {
     body.setClipToPadding(false);
     body.setClipChildren(false);
     body.setPadding(dp(this, 16), dp(this, 14), dp(this, 16), dp(this, 96));
-    if (page.equals("Home")) {
-      body.setPadding(dp(this, 16), dp(this, 12), dp(this, 16), dp(this, 104));
-    } else if (page.equals("Categories")) {
+    if (page.equals("Home") || page.equals("Categories")) {
       body.setPadding(dp(this, 8), dp(this, 10), dp(this, 8), dp(this, 96));
     } else if (page.equals("Planner")) {
       body.setPadding(0, 0, 0, dp(this, 96));
@@ -266,18 +249,9 @@ public final class StoreActivity extends Activity implements ScreenHost {
       add(body, AccountScreens.login(this));
       return;
     }
-    if (Json.object(data(), "profile").length() == 0) {
-      title(body, "Loading your store…", "Checking your account access.");
-      add(body, button(this, "Retry loading store", this::refresh));
-      add(body, link(this, "Sign out", this::signOut));
-      return;
-    }
-    page = permittedPage(page);
     View content;
     try {
-      if (AdminUi.authorized(this)) {
-        content = AdminScreens.build(this, page);
-      } else switch (page) {
+      switch (page) {
         case "Categories":
           content = CategoriesScreen.build(this);
           break;
@@ -422,8 +396,6 @@ public final class StoreActivity extends Activity implements ScreenHost {
         });
   }
 
-  public boolean taskRunning() { return busy; }
-
   private void setBusy(boolean value) {
     busy = value;
     if (progress != null) progress.setVisibility(value ? View.VISIBLE : View.GONE);
@@ -499,7 +471,7 @@ public final class StoreActivity extends Activity implements ScreenHost {
     history.clear();
     page = "ADMIN".equals(Json.object(data(), "profile").optString("role")) ? "Admin" : "Home";
     render();
-    if (!AdminUi.authorized(this) && OnboardingScreen.shouldShow(this)) showOnboarding();
+    if (OnboardingScreen.shouldShow(this)) showOnboarding();
   }
 
   public void checkUpdate(boolean force) {
@@ -726,17 +698,7 @@ public final class StoreActivity extends Activity implements ScreenHost {
 
     gap(sheet, 16);
 
-    NestedScrollView sc = new NestedScrollView(this) {
-      @Override protected void onMeasure(int widthSpec, int heightSpec) {
-        Rect visible = new Rect();
-        getWindow().getDecorView().getWindowVisibleDisplayFrame(visible);
-        int height = visible.height() > 0 ? visible.height() : getResources().getDisplayMetrics().heightPixels;
-        int maximum = Math.max(dp(getContext(), 96), height - dp(getContext(), 230));
-        int requested = View.MeasureSpec.getSize(heightSpec);
-        if (requested > 0) maximum = Math.min(maximum, requested);
-        super.onMeasure(widthSpec, View.MeasureSpec.makeMeasureSpec(maximum, View.MeasureSpec.AT_MOST));
-      }
-    };
+    NestedScrollView sc = new NestedScrollView(this);
     sc.setFillViewport(true);
     sc.setVerticalScrollBarEnabled(false);
     sc.setNestedScrollingEnabled(true);
@@ -768,8 +730,6 @@ public final class StoreActivity extends Activity implements ScreenHost {
     d.setContentView(sheet);
     activeDialogs.add(d);
     d.show();
-    d.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
-    d.getWindow().setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT);
   }
 
   @Override
@@ -867,30 +827,18 @@ public final class StoreActivity extends Activity implements ScreenHost {
 
   private void nav() {
     LinearLayout nav = row(this);
-    nav.setPadding(dp(this, 8), dp(this, 8), dp(this, 8), dp(this, 10));
-    nav.setBackground(outlined(this, NAV_BG, NAV_BORDER, 0));
-    nav.setElevation(dp(this, 2));
-    boolean administrator = AdminUi.authorized(this);
+    nav.setPadding(dp(this, 6), dp(this, 6), dp(this, 6), dp(this, 6));
+    nav.setBackground(outlined(this, NAV_BG, NAV_BORDER, 32));
+    nav.setElevation(dp(this, 10));
     String active =
         page.equals("Catalog")
             ? "Categories"
             : Arrays.asList("Addresses", "Orders", "Contact", "Admin", "EcoWallet").contains(page)
                 ? "Profile"
                 : page.equals("Notifications") ? "Home" : page;
-    if (administrator) active = Arrays.asList("Admin", "AdminProducts", "AdminOrders", "AdminReports").contains(page) ? page : "AdminMore";
-    String[] names = administrator
-        ? new String[] {"Admin", "AdminProducts", "AdminOrders", "AdminReports", "AdminMore"}
-        : new String[] {"Home", "Categories", "Planner", "Cart", "Profile"};
-    String[] icons = administrator
-        ? new String[] {"dashboard", "products", "orders", "reports", "manage"}
-        : new String[] {"home", "shop", "planner", "cart", "profile"};
-    String[] displayNames = administrator ? new String[] {
-        Lang.tr(this, "Dashboard", "ড্যাশবোর্ড"),
-        Lang.tr(this, "Products", "পণ্য"),
-        Lang.tr(this, "Orders", "অর্ডার"),
-        Lang.tr(this, "Reports", "রিপোর্ট"),
-        Lang.tr(this, "Manage", "ম্যানেজ")
-    } : new String[] {
+    String[] names = {"Home", "Categories", "Planner", "Cart", "Profile"},
+        icons = {"home", "shop", "planner", "cart", "profile"};
+    String[] displayNames = {
         Lang.tr(this, "Home", "হোম"),
         Lang.tr(this, "Categories", "ক্যাটাগরি"),
         Lang.tr(this, "Planner", "প্ল্যানার"),
@@ -902,44 +850,40 @@ public final class StoreActivity extends Activity implements ScreenHost {
       boolean chosen = target.equals(active);
       LinearLayout tab = column(this);
       tab.setGravity(Gravity.CENTER);
-      tab.setMinimumHeight(dp(this, 58));
-      tab.setPadding(dp(this, 2), dp(this, 6), dp(this, 2), dp(this, 6));
-      tab.setBackground(chosen ? round(this, MINT, 12) : null);
-      tab.setSelected(chosen);
-      tab.setContentDescription(displayNames[i] + (chosen ? ", selected" : ""));
-      tab.setFocusable(true);
+      if (chosen) {
+        tab.setBackground(round(this, FOREST, 26));
+        tab.setScaleX(0.94f);
+        tab.setScaleY(0.94f);
+        tab.animate()
+            .scaleX(1f)
+            .scaleY(1f)
+            .setDuration(180)
+            .setInterpolator(new OvershootInterpolator())
+            .start();
+      } else {
+        tab.setBackground(null);
+      }
+      tab.setContentDescription(target);
       tab.setTag("v2_nav_" + target.toLowerCase(Locale.ROOT));
 
-      int inactiveColor = MUTED;
-      int activeColor = isDark() ? INK : FOREST;
-      View navigationIcon = administrator
-          ? AdminDesign.icon(this, icons[i], chosen ? activeColor : inactiveColor)
-          : new ArtView(this, icons[i], true, chosen ? activeColor : inactiveColor);
+      int inactiveColor = isDark() ? MUTED : 0xFF3E5249;
       tab.addView(
-          navigationIcon,
-          new LinearLayout.LayoutParams(dp(this, 24), dp(this, 24)));
-      gap(tab, 4);
-      TextView label = text(this, displayNames[i], 11, chosen, chosen ? activeColor : inactiveColor);
-      label.setMaxLines(2);
+          new ArtView(this, icons[i], true, chosen ? WHITE : inactiveColor),
+          new LinearLayout.LayoutParams(dp(this, 22), dp(this, 22)));
+      gap(tab, 3);
+      TextView label = text(this, displayNames[i], 10.5f, chosen, chosen ? WHITE : inactiveColor);
+      label.setSingleLine(true);
       label.setGravity(Gravity.CENTER);
       tab.addView(label, new LinearLayout.LayoutParams(-1, -2));
-      LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -2, 1);
+      LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, dp(this, 56), 1);
       p.setMargins(dp(this, 2), 0, dp(this, 2), 0);
       nav.addView(tab, p);
       attachPressScale(tab);
       tab.setOnClickListener(v -> navigate(target));
     }
     FrameLayout.LayoutParams dock =
-        new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM);
-    // Keep the final content reachable even when large text makes the dock taller.
-    final LinearLayout currentBody = body;
-    nav.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
-      int bottomSpace = bottom - top + dp(this, 16);
-      if (currentBody.getPaddingBottom() != bottomSpace) {
-        currentBody.setPadding(currentBody.getPaddingLeft(), currentBody.getPaddingTop(),
-            currentBody.getPaddingRight(), bottomSpace);
-      }
-    });
+        new FrameLayout.LayoutParams(-1, dp(this, 68), Gravity.BOTTOM);
+    dock.setMargins(dp(this, 14), 0, dp(this, 14), dp(this, 14));
     root.addView(nav, dock);
   }
 
@@ -984,9 +928,7 @@ public final class StoreActivity extends Activity implements ScreenHost {
     closeBtn.setBackground(round(this, isDark() ? 0xFF1B3028 : 0xFFE0ECE7, 16));
     attachPressScale(closeBtn);
     closeBtn.setOnClickListener(v -> d.dismiss());
-    closeBtn.setContentDescription(Lang.tr(c, "Close product details", "পণ্যের বিস্তারিত বন্ধ করুন"));
-    closeBtn.setFocusable(true);
-    titleRow.addView(closeBtn, new LinearLayout.LayoutParams(dp(this, 48), dp(this, 48)));
+    titleRow.addView(closeBtn, new LinearLayout.LayoutParams(dp(this, 32), dp(this, 32)));
     sheet.addView(titleRow);
 
     gap(sheet, 16);
@@ -1006,17 +948,12 @@ public final class StoreActivity extends Activity implements ScreenHost {
     FrameLayout mediaBox = new FrameLayout(c);
     mediaBox.setBackground(round(c, 0xFFF2F8F5, 20));
     mediaBox.setClipToOutline(true);
-    StoreImage img = StoreImage.product(c, p);
+    StoreImage img = new StoreImage(c, p.optString("drawableKey", p.optString("icon", "basket")), p.optString("image_url"));
     mediaBox.addView(img, new FrameLayout.LayoutParams(-1, dp(c, 190)));
 
-    double mrp = p.optDouble("old_price", 0);
-    double price = p.optDouble("price", Double.NaN);
-    boolean pricePending = p.optBoolean("sample_price");
-    boolean stockPending = p.optBoolean("sample_stock");
-    boolean reviewPending = pricePending || stockPending;
-    boolean validPrice = Double.isFinite(price) && price > 0;
-    boolean showDiscount = validPrice && !pricePending && Double.isFinite(mrp) && mrp > price;
-    if (showDiscount) {
+    double mrp = p.optDouble("mrp", p.optDouble("old_price", 0));
+    double price = p.optDouble("price", 0);
+    if (mrp > price) {
         int pct = (int) Math.round((mrp - price) / mrp * 100);
         TextView offBadge = text(c, pct + "% OFF", 11, true, WHITE);
         offBadge.setBackground(round(c, DANGER, 12));
@@ -1026,7 +963,7 @@ public final class StoreActivity extends Activity implements ScreenHost {
         mediaBox.addView(offBadge, obp);
     }
 
-    TextView topEco = text(c, p.optBoolean("isEcoEligible", false) ? "Eco eligible" : "Product", 11, true, FOREST);
+    TextView topEco = text(c, p.optBoolean("isEcoEligible", false) ? "🌿 Eco" : "⭐ Most Picked", 11, true, FOREST);
     topEco.setBackground(round(c, 0xFFE2F6EC, 12));
     topEco.setPadding(dp(c, 10), dp(c, 6), dp(c, 10), dp(c, 6));
     FrameLayout.LayoutParams tebp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END);
@@ -1041,45 +978,48 @@ public final class StoreActivity extends Activity implements ScreenHost {
     gap(form, 4);
 
     LinearLayout brandStockRow = row(c);
-    brandStockRow.addView(text(c, p.optString("brand", "Brand not specified") + " · " + p.optString("unit", "Pack not specified"), 12, true, MUTED), new LinearLayout.LayoutParams(0, -2, 1));
-    int stock = p.optInt("stock", 0);
-    boolean activeProduct = p.optBoolean("active", true) && p.optLong("id") > 0;
-    String stockLabel = stockPending ? "Stock awaiting review"
-        : !activeProduct ? "Unavailable" : stock <= 0 ? "Out of stock" : "In stock";
-    brandStockRow.addView(text(c, stockLabel, 11, true,
-        !stockPending && activeProduct && stock > 0 ? FOREST : MUTED));
+    brandStockRow.addView(text(c, p.optString("brand", "Fresh Market") + " · " + p.optString("unit", "1 pc"), 12, true, MUTED), new LinearLayout.LayoutParams(0, -2, 1));
+    int stock = p.optInt("stockQty", p.optInt("stock", 0));
+    brandStockRow.addView(text(c, stock > 10 ? "● In Stock" : "● Only " + stock + " left!", 11, true, stock > 10 ? FOREST : 0xFFE65100));
     add(form, brandStockRow);
     gap(form, 10);
 
-    // Display the stored selling price for this SKU, not an invented MRP or offer timer.
-    add(form, text(c, validPrice ? money(price) + " / " + p.optString("unit", "pack")
-        : "Price unavailable", 21, true, FOREST));
-    if (reviewPending) {
-      gap(form, 5);
-      add(form, text(c, "Store confirming price/stock. Ordering is paused until this product has been reviewed.", 12, false, MUTED));
-    } else if (!validPrice) {
-      gap(form, 5);
-      add(form, text(c, "A selling price has not been confirmed. Ordering is currently unavailable.", 12, false, MUTED));
+    // Urgency Countdown (if discounted or daysToExpiry <= 7)
+    int days = p.optInt("daysToExpiry", 99);
+    Handler[] countdownRef = new Handler[1];
+    Runnable[] countdownTaskRef = new Runnable[1];
+    if (mrp > price || days <= 7) {
+        LinearLayout countdownRow = row(c);
+        countdownRow.setBackground(round(c, isDark() ? 0xFF33201E : PEACH_BG, 12));
+        countdownRow.setPadding(dp(c, 10), dp(c, 8), dp(c, 10), dp(c, 8));
+        countdownRow.addView(text(c, Lang.tr(c, "⚡ Hurry Up! Offer Ends In", "⚡ দ্রুত করুন! অফার শেষ"), 11.5f, true, PEACH_TEXT), new LinearLayout.LayoutParams(0, -2, 1));
+
+        Handler countdownHandler = new Handler(Looper.getMainLooper());
+        final long[] endTime = {System.currentTimeMillis() + 3600000 * 5};
+        TextView cdBadge = text(c, "04 : 59 : 59 LEFT", 10.5f, true, WHITE);
+        cdBadge.setBackground(round(c, DANGER, 10));
+        cdBadge.setPadding(dp(c, 8), dp(c, 4), dp(c, 8), dp(c, 4));
+        Runnable cdRunnable = new Runnable() {
+            @Override public void run() {
+                long diff = Math.max(0, endTime[0] - System.currentTimeMillis());
+                long hMs = diff / (1000 * 60 * 60);
+                long mMs = (diff / (1000 * 60)) % 60;
+                long sMs = (diff / 1000) % 60;
+                cdBadge.setText(String.format(Locale.ROOT, "%02d : %02d : %02d LEFT", hMs, mMs, sMs));
+                countdownHandler.postDelayed(this, 1000);
+            }
+        };
+        countdownHandler.post(cdRunnable);
+        countdownRef[0] = countdownHandler;
+        countdownTaskRef[0] = cdRunnable;
+        countdownRow.addView(cdBadge);
+        add(form, countdownRow);
+        gap(form, 12);
     }
-    if (p.optBoolean("reference_photo") || !p.optString("image_credit").isEmpty()
-        || !p.optString("image_source").isEmpty()) {
-      if (p.optBoolean("reference_photo"))
-        add(form, text(c, "Reference photo; actual pack and supplier may differ.", 11, false, MUTED));
-      String photoNote = p.optString("image_note");
-      if (!photoNote.isEmpty()) add(form, text(c, photoNote, 10, false, MUTED));
-      String credit = p.optString("image_credit");
-      if (!credit.isEmpty()) add(form, text(c, credit, 10, false, MUTED));
-      String photoSource = p.optString("image_source");
-      if (photoSource.startsWith("https://")) add(form, link(c, "Photo source and license", () -> {
-        try { startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(photoSource))); }
-        catch (Exception e) { toast("Photo source unavailable."); }
-      }));
-    }
-    gap(form, 12);
 
     // SKU, Weight & Tag Block
     LinearLayout skuTagRow = row(c);
-    skuTagRow.addView(text(c, "SKU: " + p.optString("sku", "ID-" + p.optLong("id")), 11, false, MUTED), new LinearLayout.LayoutParams(0, -2, 1));
+    skuTagRow.addView(text(c, "SKU: " + p.optString("sku", "SS-1001"), 11, false, MUTED), new LinearLayout.LayoutParams(0, -2, 1));
     String subcat = p.optString("subcategory", "");
     if (!subcat.isEmpty()) {
         TextView tagPill = text(c, subcat.replace('_', ' '), 10.5f, true, FOREST);
@@ -1091,9 +1031,9 @@ public final class StoreActivity extends Activity implements ScreenHost {
     gap(form, 10);
 
     // Weight / Pack Size Selector & Live Price Binding
-    String sizeOpts = demo() ? p.optString("sizeOptions") : ""; // live pack sizes have their own SKU and stock
-    final double[] currentUnitPrice = { price };
-    final double[] currentUnitMrp = { showDiscount ? mrp : currentUnitPrice[0] };
+    String sizeOpts = p.optString("sizeOptions");
+    final double[] currentUnitPrice = { price > 0 ? price : mrp };
+    final double[] currentUnitMrp = { mrp > 0 ? mrp : currentUnitPrice[0] * 1.08 };
     final String[] selectedVariantLabel = { p.optString("unit", "") };
 
     // References for sticky price update
@@ -1127,13 +1067,10 @@ public final class StoreActivity extends Activity implements ScreenHost {
             if (active) {
                 selectedVariantLabel[0] = sLabel;
                 currentUnitPrice[0] = sPrice;
-                currentUnitMrp[0] = (showDiscount ? Math.round(sPrice * (mrp / price)) : sPrice);
+                currentUnitMrp[0] = Math.round(sPrice * (mrp > price && price > 0 ? (mrp / price) : 1.08));
             }
             pills[i] = text(c, sLabel, 12, true, active ? WHITE : INK);
             pills[i].setPadding(dp(c, 14), dp(c, 7), dp(c, 14), dp(c, 7));
-            pills[i].setMinHeight(dp(c, 48));
-            pills[i].setGravity(Gravity.CENTER);
-            pills[i].setFocusable(true);
             pills[i].setBackground(round(c, active ? FOREST : (isDark() ? SURFACE_SOLID : 0xFFE6EFEA), 16));
             attachPressScale(pills[i]);
 
@@ -1146,7 +1083,7 @@ public final class StoreActivity extends Activity implements ScreenHost {
                 }
                 selectedVariantLabel[0] = sLabel;
                 currentUnitPrice[0] = sPrice;
-                currentUnitMrp[0] = (showDiscount ? Math.round(sPrice * (mrp / price)) : sPrice);
+                currentUnitMrp[0] = Math.round(sPrice * (mrp > price && price > 0 ? (mrp / price) : 1.08));
                 if (stickyPriceRef[0] != null) {
                     stickyPriceRef[0].setText(money(currentUnitPrice[0] * currentQty[0]));
                 }
@@ -1164,40 +1101,11 @@ public final class StoreActivity extends Activity implements ScreenHost {
         gap(form, 14);
     }
 
-    // Live pack options are distinct product IDs with their own prices and stock.
-    if (!demo()) {
-      String family = ProductSearch.familyKey(p.optString("name"), p.optString("product_name"),
-          p.optString("brand"), p.optString("category"), p.optString("subcategory"), p.optString("unit"));
-      List<JSONObject> variants = new ArrayList<>();
-      for (JSONObject other : Json.list(data(), "products")) {
-        if (!other.optBoolean("active", true) || other.optLong("id") == p.optLong("id")) continue;
-        String otherFamily = ProductSearch.familyKey(other.optString("name"), other.optString("product_name"),
-            other.optString("brand"), other.optString("category"), other.optString("subcategory"), other.optString("unit"));
-        if (family.equals(otherFamily) && !p.optString("unit").equals(other.optString("unit"))) variants.add(other);
-      }
-      if (!variants.isEmpty()) {
-        add(form, text(c, "Other pack sizes", 12, true, INK));
-        for (JSONObject variant : variants) {
-          boolean pending = variant.optBoolean("sample_price") || variant.optBoolean("sample_stock");
-          double variantPrice = variant.optDouble("price", Double.NaN);
-          String priceLabel = pending ? "Awaiting review"
-              : Double.isFinite(variantPrice) && variantPrice > 0 ? money(variantPrice) : "Price unavailable";
-          String label = variant.optString("unit") + " · " + priceLabel
-              + (!pending && variant.optInt("stock") <= 0 ? " · Sold out" : "");
-          TextView option = link(c, label, () -> { d.dismiss(); showProduct(variant); });
-          option.setMinHeight(dp(c, 48));
-          add(form, option);
-        }
-        gap(form, 10);
-      }
-    }
-
     // 3. Wishlist & Share Row
     LinearLayout actionRow = row(c);
     long pid = p.optLong("id");
     TextView wishlistBtn = text(c, ProductCards.favorite(this, pid) ? "♥ Wishlisted" : "♡ Add to wishlist", 12, true, INK);
     wishlistBtn.setPadding(dp(c, 12), dp(c, 10), dp(c, 12), dp(c, 10));
-    wishlistBtn.setMinHeight(dp(c, 48));
     wishlistBtn.setBackground(outlined(c, SURFACE_SOLID, LINE, 12));
     wishlistBtn.setGravity(Gravity.CENTER);
     attachPressScale(wishlistBtn);
@@ -1210,13 +1118,12 @@ public final class StoreActivity extends Activity implements ScreenHost {
           toast(nowFav ? "Added to wishlist" : "Removed from wishlist");
           render();
         }));
-    LinearLayout.LayoutParams wLp = new LinearLayout.LayoutParams(0, -2, 1);
+    LinearLayout.LayoutParams wLp = new LinearLayout.LayoutParams(0, dp(c, 40), 1);
     wLp.rightMargin = dp(c, 6);
     actionRow.addView(wishlistBtn, wLp);
 
     TextView shareBtn = text(c, "↗ Share", 12, true, INK);
     shareBtn.setPadding(dp(c, 12), dp(c, 10), dp(c, 12), dp(c, 10));
-    shareBtn.setMinHeight(dp(c, 48));
     shareBtn.setBackground(outlined(c, SURFACE_SOLID, LINE, 12));
     shareBtn.setGravity(Gravity.CENTER);
     attachPressScale(shareBtn);
@@ -1224,16 +1131,10 @@ public final class StoreActivity extends Activity implements ScreenHost {
         Intent shareIntent = new Intent(Intent.ACTION_SEND);
         shareIntent.setType("text/plain");
         shareIntent.putExtra(Intent.EXTRA_SUBJECT, p.optString("name"));
-        String storeName = Json.object(data(), "settings").optString("shop_name", "Smart Store");
-        String sharedText = p.optString("name") + " · " + p.optString("unit") + " · " + storeName;
-        if (reviewPending || !validPrice) sharedText += "\nPrice/stock awaiting store confirmation.";
-        else sharedText += "\nListed price: " + money(price)
-            + (activeProduct && stock > 0 ? ". Check current availability in the app." : ". Currently unavailable.");
-        shareIntent.putExtra(Intent.EXTRA_TEXT, sharedText);
-        try { startActivity(Intent.createChooser(shareIntent, "Share product")); }
-        catch (ActivityNotFoundException unavailable) { toast("No sharing app is available."); }
+        shareIntent.putExtra(Intent.EXTRA_TEXT, "Check out " + p.optString("name") + " (" + p.optString("brand") + ") for " + money(p.optDouble("price")) + " on Smart Store!");
+        startActivity(Intent.createChooser(shareIntent, "Share Product"));
     });
-    LinearLayout.LayoutParams sLp = new LinearLayout.LayoutParams(0, -2, 1);
+    LinearLayout.LayoutParams sLp = new LinearLayout.LayoutParams(0, dp(c, 40), 1);
     sLp.leftMargin = dp(c, 6);
     actionRow.addView(shareBtn, sLp);
 
@@ -1244,13 +1145,13 @@ public final class StoreActivity extends Activity implements ScreenHost {
     LinearLayout badgeCard = column(c);
     badgeCard.setBackground(round(c, isDark() ? SURFACE_SOLID : SURFACE_ALT, 16));
     badgeCard.setPadding(dp(c, 12), dp(c, 12), dp(c, 12), dp(c, 12));
-    badgeCard.addView(text(c, "Delivery options are confirmed at checkout", 12, true, INK));
+    badgeCard.addView(text(c, "🚚 Delivery: 45m – 1-2 hours", 12, true, INK));
     gap(badgeCard, 6);
-    badgeCard.addView(text(c, "Delivery location: " + deliveryLabel(data()), 11.5f, false, MUTED));
+    badgeCard.addView(text(c, "📍 Location: " + deliveryLabel(data()) + " (Ashulia, Dhaka)", 11.5f, false, MUTED));
     gap(badgeCard, 8);
 
     LinearLayout payRow = row(c);
-    String[] pays = {"Payment options at checkout"};
+    String[] pays = {"Cash on Delivery", "bKash", "Online Banking", "Eco Wallet"};
     for (String pay : pays) {
         TextView pp = text(c, pay, 10, true, FOREST);
         pp.setBackground(round(c, MINT, 10));
@@ -1268,32 +1169,13 @@ public final class StoreActivity extends Activity implements ScreenHost {
     infoCard.setBackground(round(c, isDark() ? SURFACE_SOLID : 0xFFF2F8F5, 16));
     infoCard.setPadding(dp(c, 14), dp(c, 14), dp(c, 14), dp(c, 14));
     LinearLayout rateRow = row(c);
-    long reviewCount = 0;
-    for (String key : new String[] {"review_count", "rating_count"}) {
-      try {
-        long count = new java.math.BigDecimal(p.optString(key, "0")).longValueExact();
-        if (count > 0) { reviewCount = count; break; }
-      } catch (RuntimeException invalidCount) { /* No trustworthy count: do not display a rating. */ }
-    }
-    double rating = p.optDouble("rating", Double.NaN);
-    boolean hasRatings = reviewCount > 0 && Double.isFinite(rating) && rating > 0 && rating <= 5;
-    rateRow.addView(text(c, hasRatings ? Lang.tr(c, "Details & ratings", "বিবরণ ও রেটিং")
-        : Lang.tr(c, "Details", "বিবরণ"), 13, true, INK), new LinearLayout.LayoutParams(0, -2, 1));
-    if (hasRatings) {
-      TextView ratingLabel = text(c, String.format(Locale.US, "★ %.1f (%d)", rating, reviewCount), 12, true, 0xFF936021);
-      ratingLabel.setContentDescription(rating + " out of 5 from " + reviewCount + " ratings");
-      rateRow.addView(ratingLabel);
-    }
+    rateRow.addView(text(c, Lang.tr(c, "Details & Reviews", "বিবরণ ও রিভিউ"), 13, true, INK), new LinearLayout.LayoutParams(0, -2, 1));
+    rateRow.addView(text(c, "★ " + p.optString("rating", "4.8"), 12, true, 0xFFE65100));
     add(infoCard, rateRow);
     gap(infoCard, 8);
-    String description = p.optString("description", "").trim();
-    if (description.isEmpty()) description = p.optString("name") + ". Pack: " + p.optString("unit", "not specified") + ". Further product details have not been provided.";
-    infoCard.addView(text(c, description, 12.5f, false, INK));
-    String storage = p.optString("storageTip", "").trim();
-    if (!storage.isEmpty()) {
-      gap(infoCard, 8);
-      infoCard.addView(text(c, "Storage: " + storage, 11.5f, false, MUTED));
-    }
+    infoCard.addView(text(c, p.optString("description", "Premium quality grocery product."), 12.5f, false, INK));
+    gap(infoCard, 8);
+    infoCard.addView(text(c, "💡 Tip: " + p.optString("storageTip", "Keep refrigerated."), 11.5f, false, MUTED));
     add(form, infoCard);
     gap(form, 20);
 
@@ -1305,11 +1187,9 @@ public final class StoreActivity extends Activity implements ScreenHost {
     simScroll.setHorizontalScrollBarEnabled(false);
     LinearLayout simRow = row(c);
     String targetSub = p.optString("subcategory", "");
-    int simCount = 0;
     for (JSONObject other : Json.list(data(), "products")) {
-        if (other.optLong("id") == pid || !other.optBoolean("active", true)) continue;
+        if (other.optLong("id") == pid) continue;
         if (!targetSub.isEmpty() && !other.optString("subcategory").equals(targetSub)) continue;
-        if (simCount++ >= 8) break;
         View mini = ProductCards.buyAgainMiniCard(this, other);
         LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(dp(c, 118), -2);
         mlp.rightMargin = dp(c, 8);
@@ -1328,7 +1208,7 @@ public final class StoreActivity extends Activity implements ScreenHost {
     String targetCat = p.optString("category", "");
     int relCount = 0;
     for (JSONObject other : Json.list(data(), "products")) {
-        if (other.optLong("id") == pid || !other.optBoolean("active", true)) continue;
+        if (other.optLong("id") == pid) continue;
         if (!targetCat.isEmpty() && !other.optString("category").equals(targetCat)) continue;
         if (relCount++ >= 6) break;
         View mini = ProductCards.buyAgainMiniCard(this, other);
@@ -1340,122 +1220,105 @@ public final class StoreActivity extends Activity implements ScreenHost {
     add(form, relScroll);
     gap(form, 16);
 
+    // Frequently Bought Together
+    add(form, text(c, Lang.tr(c, "Frequently Bought Together", "সাথে যা বেশি কেনা হয়"), 14, true, INK));
+    gap(form, 8);
+    HorizontalScrollView togScroll = new HorizontalScrollView(c);
+    togScroll.setHorizontalScrollBarEnabled(false);
+    LinearLayout togRow = row(c);
+    int togCount = 0;
+    for (JSONObject other : Json.list(data(), "products")) {
+        if (other.optLong("id") == pid) continue;
+        if (togCount++ >= 6) break;
+        View mini = ProductCards.buyAgainMiniCard(this, other);
+        LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(dp(c, 118), -2);
+        mlp.rightMargin = dp(c, 8);
+        togRow.addView(mini, mlp);
+    }
+    togScroll.addView(togRow);
+    add(form, togScroll);
+
     sc.addView(form);
     LinearLayout.LayoutParams scLp = new LinearLayout.LayoutParams(-1, 0, 1f);
     sheet.addView(sc, scLp);
 
-    // A summary row and a full-width action keep the controls usable on small phones.
-    LinearLayout stickyBar = column(c);
+    // Sticky Bottom Bar
+    LinearLayout stickyBar = row(c);
     stickyBar.setBackground(outlined(c, isDark() ? SURFACE_SOLID : WHITE, LINE, 0));
     stickyBar.setPadding(dp(c, 12), dp(c, 12), dp(c, 12), dp(c, 12));
-    stickyBar.setElevation(dp(c, 4));
-    LinearLayout purchaseSummary = row(c);
+    stickyBar.setElevation(dp(c, 8));
+
     LinearLayout priceCol = column(c);
-    TextView stickyPrice = text(c, validPrice ? money(currentUnitPrice[0] * currentQty[0]) : "Price unavailable",
-        20f, true, FOREST);
-    stickyPrice.setMaxLines(1);
-    stickyPrice.setAutoSizeTextTypeUniformWithConfiguration(12, 20, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
-    TextView stickyStrike = text(c, "", 11f, false, MUTED);
+    TextView stickyPrice = text(c, money(currentUnitPrice[0] * currentQty[0]), 20f, true, FOREST);
+    TextView stickyStrike = text(c, currentUnitMrp[0] > currentUnitPrice[0] ? money(currentUnitMrp[0] * currentQty[0]) : "", 11f, false, MUTED);
     stickyStrike.setPaintFlags(stickyStrike.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
+    stickyStrike.setVisibility(currentUnitMrp[0] > currentUnitPrice[0] ? View.VISIBLE : View.GONE);
     stickyPriceRef[0] = stickyPrice;
     stickyStrikeRef[0] = stickyStrike;
-    add(priceCol, stickyPrice);
-    add(priceCol, stickyStrike);
-    if (reviewPending) add(priceCol, text(c, "Awaiting review", 11, false, MUTED));
-    purchaseSummary.addView(priceCol, new LinearLayout.LayoutParams(0, -2, 1));
+
+    priceCol.addView(stickyPrice);
+    priceCol.addView(stickyStrike);
+    stickyBar.addView(priceCol, new LinearLayout.LayoutParams(0, -2, 1));
 
     LinearLayout stepper = row(c);
-    stepper.setBackground(round(c, SURFACE_ALT, 14));
-    stepper.setPadding(dp(c, 4), 0, dp(c, 4), 0);
-    TextView minusBtn = text(c, "−", 21, true, isDark() ? INK : FOREST);
-    minusBtn.setGravity(Gravity.CENTER);
-    minusBtn.setFocusable(true);
-    minusBtn.setContentDescription(Lang.tr(c, "Decrease quantity", "পরিমাণ কমান"));
-    TextView countTxt = text(c, String.valueOf(currentQty[0]), 15, true, INK);
-    countTxt.setGravity(Gravity.CENTER);
-    countTxt.setMinWidth(dp(c, 32));
-    countTxt.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
-    TextView plusBtn = text(c, "+", 21, true, isDark() ? INK : FOREST);
-    plusBtn.setGravity(Gravity.CENTER);
-    plusBtn.setFocusable(true);
-    plusBtn.setContentDescription(Lang.tr(c, "Increase quantity", "পরিমাণ বাড়ান"));
+    stepper.setBackground(round(c, isDark() ? SURFACE_ALT : 0xFFF2F8F5, 18));
+    stepper.setPadding(dp(c, 4), dp(c, 2), dp(c, 4), dp(c, 2));
 
-    int maxQty = Math.min(99, Math.max(0, stock));
-    boolean purchaseReady = activeProduct && !reviewPending && validPrice && stock > 0;
-    Runnable updateSummary = () -> {
-      countTxt.setText(String.valueOf(currentQty[0]));
-      countTxt.setContentDescription(currentQty[0] + " packs selected");
-      boolean validUnitPrice = Double.isFinite(currentUnitPrice[0]) && currentUnitPrice[0] > 0;
-      stickyPrice.setText(validUnitPrice ? money(currentUnitPrice[0] * currentQty[0]) : "Price unavailable");
-      boolean hasDiscount = !pricePending && validUnitPrice && Double.isFinite(currentUnitMrp[0])
-          && currentUnitMrp[0] > currentUnitPrice[0];
-      stickyStrike.setText(hasDiscount ? money(currentUnitMrp[0] * currentQty[0]) : "");
-      stickyStrike.setVisibility(hasDiscount ? View.VISIBLE : View.GONE);
-      minusBtn.setEnabled(purchaseReady && currentQty[0] > 1);
-      plusBtn.setEnabled(purchaseReady && currentQty[0] < maxQty);
-      minusBtn.setAlpha(minusBtn.isEnabled() ? 1f : .35f);
-      plusBtn.setAlpha(plusBtn.isEnabled() ? 1f : .35f);
-    };
+    TextView minusBtn = text(c, "−", 14, true, FOREST);
+    minusBtn.setPadding(dp(c, 8), dp(c, 4), dp(c, 8), dp(c, 4));
+    TextView countTxt = text(c, String.valueOf(currentQty[0]), 14, true, INK);
+    countTxt.setGravity(Gravity.CENTER);
+    TextView plusBtn = text(c, "+", 14, true, FOREST);
+    plusBtn.setPadding(dp(c, 8), dp(c, 4), dp(c, 8), dp(c, 4));
+
+    int maxQty = Math.min(99, Math.max(1, stock));
     minusBtn.setOnClickListener(v -> {
-      if (taskRunning()) return;
-      if (currentQty[0] > 1) currentQty[0]--;
-      updateSummary.run();
+        if (currentQty[0] > 1) {
+            currentQty[0]--;
+            countTxt.setText(String.valueOf(currentQty[0]));
+            stickyPrice.setText(money(currentUnitPrice[0] * currentQty[0]));
+            boolean hasDiscount = currentUnitMrp[0] > currentUnitPrice[0];
+            stickyStrike.setText(hasDiscount ? money(currentUnitMrp[0] * currentQty[0]) : "");
+            stickyStrike.setVisibility(hasDiscount ? View.VISIBLE : View.GONE);
+        }
     });
     plusBtn.setOnClickListener(v -> {
-      if (taskRunning()) return;
-      if (currentQty[0] < maxQty) currentQty[0]++;
-      updateSummary.run();
+        if (currentQty[0] < maxQty) {
+            currentQty[0]++;
+            countTxt.setText(String.valueOf(currentQty[0]));
+            stickyPrice.setText(money(currentUnitPrice[0] * currentQty[0]));
+            boolean hasDiscount = currentUnitMrp[0] > currentUnitPrice[0];
+            stickyStrike.setText(hasDiscount ? money(currentUnitMrp[0] * currentQty[0]) : "");
+            stickyStrike.setVisibility(hasDiscount ? View.VISIBLE : View.GONE);
+        }
     });
-    updateSummary.run();
-    stepper.addView(minusBtn, new LinearLayout.LayoutParams(dp(c, 48), dp(c, 48)));
-    stepper.addView(countTxt, new LinearLayout.LayoutParams(dp(c, 32), -2));
-    stepper.addView(plusBtn, new LinearLayout.LayoutParams(dp(c, 48), dp(c, 48)));
-    LinearLayout.LayoutParams stepperParams = new LinearLayout.LayoutParams(-2, -2);
-    stepperParams.leftMargin = dp(c, 8);
-    purchaseSummary.addView(stepper, stepperParams);
-    add(stickyBar, purchaseSummary);
-    gap(stickyBar, 10);
 
-    String actionLabel = reviewPending ? Lang.tr(c, "Awaiting review", "যাচাই বাকি")
-        : !validPrice || !activeProduct ? Lang.tr(c, "Unavailable", "পাওয়া যাচ্ছে না")
-        : stock <= 0 ? Lang.tr(c, "Sold out", "স্টক নেই")
-        : ProductCards.quantity(this, pid) > 0 ? Lang.tr(c, "Update cart", "কার্ট আপডেট করুন")
-        : Lang.tr(c, "Add to cart", "কার্টে যোগ করুন");
-    Button addBagBtn = button(c, actionLabel, () -> {
-      if (taskRunning()) return;
-      JSONObject latest = Json.find(data(), "products", "id", pid);
-      if (latest.length() == 0) { toast("This product is no longer available. Refresh the catalog."); return; }
-      if (latest.optBoolean("sample_price") || latest.optBoolean("sample_stock")) {
-        toast("The store is confirming this product's price or stock. Ordering is paused.");
-        return;
-      }
-      double latestPrice = latest.optDouble("price", Double.NaN);
-      if (!latest.optBoolean("active", true) || !Double.isFinite(latestPrice) || latestPrice <= 0
-          || currentQty[0] < 1 || currentQty[0] > Math.min(99, Math.max(0, latest.optInt("stock")))) {
-        toast("This quantity is not available. Review the current price and stock.");
-        return;
-      }
-      if (!demo() && (Double.compare(latestPrice, currentUnitPrice[0]) != 0
-          || !latest.optString("unit").equals(selectedVariantLabel[0]))) {
-        toast("The price or pack changed. Open the product again to review it.");
-        return;
-      }
-      JSONObject payload = Json.obj("product_id", pid, "quantity", currentQty[0]);
-      if (demo() && !sizeOpts.isEmpty() && !selectedVariantLabel[0].isEmpty()) {
-        Json.put(payload, "variant_label", selectedVariantLabel[0]);
-        Json.put(payload, "variant_price", currentUnitPrice[0]);
-      }
-      task("Updating cart…", () -> repo.mutate("cart.set", payload), ignored -> {
-        d.dismiss(); render();
-        toast(Lang.tr(c, "Cart updated", "কার্ট আপডেট হয়েছে"));
-      });
+    stepper.addView(minusBtn);
+    stepper.addView(countTxt);
+    stepper.addView(plusBtn);
+    stickyBar.addView(stepper);
+
+    gap(stickyBar, 12);
+
+    Button addBagBtn = button(c, Lang.tr(c, "Add to Bag", "ব্যাগে যোগ করুন"), () -> {
+        if (stock <= 0) {
+            toast("This item is currently out of stock.");
+            return;
+        }
+        JSONObject payload = Json.obj("product_id", pid, "quantity", currentQty[0]);
+        if (demo() && !selectedVariantLabel[0].isEmpty()) {
+            Json.put(payload, "variant_label", selectedVariantLabel[0]);
+            Json.put(payload, "variant_price", currentUnitPrice[0]);
+        }
+        task("Adding to bag…", () -> repo.mutate("cart.set", payload), ignored -> {
+            d.dismiss();
+            render();
+            toast(Lang.tr(c, "Added to bag!", "ব্যাগে যোগ করা হয়েছে!"));
+        });
     });
-    addBagBtn.setEnabled(purchaseReady);
-    addBagBtn.setTextColor(purchaseReady ? WHITE : MUTED);
-    addBagBtn.setBackground(purchaseReady ? round(c, FOREST, 13) : outlined(c, SURFACE_ALT, LINE, 13));
-    addBagBtn.setMinHeight(dp(c, 48));
-    addBagBtn.setContentDescription(actionLabel + ": " + p.optString("name"));
-    add(stickyBar, addBagBtn);
+    addBagBtn.setBackground(round(c, FOREST, 22));
+    stickyBar.addView(addBagBtn, new LinearLayout.LayoutParams(-2, dp(c, 44)));
+
     sheet.addView(stickyBar, new LinearLayout.LayoutParams(-1, -2));
 
     // Drag down to dismiss gesture on sheet
@@ -1486,6 +1349,9 @@ public final class StoreActivity extends Activity implements ScreenHost {
 
     d.setOnDismissListener(dialog -> {
       unregisterDialog(d);
+      if (countdownRef[0] != null && countdownTaskRef[0] != null) {
+        countdownRef[0].removeCallbacks(countdownTaskRef[0]);
+      }
     });
     d.setContentView(sheet);
     registerDialog(d);

@@ -1,25 +1,26 @@
-SMART STORE 2.0 — START HERE
+SMART STORE 2.3.0 — INSTALLATION
 
-1. Send Smart-Store-Android.apk to your Android phone using USB, Drive or document transfer.
-2. Open it in Files. Allow installation from Files if Android asks.
-3. Tap Install / Update. Do not uninstall the old app first.
-4. Open Smart Store → top-right menu > Explore preview to see the new screens immediately.
+1. Transfer Smart-Store-Android.apk to your Android phone.
+2. Open the APK from Files and allow installation from that source if Android asks.
+3. Tap Install / Update. If this is an update, keep the existing app installed.
+4. Open Smart Store and sign in with your own account.
 
-Online use needs your own Supabase configuration and server setup first.
-Read SmartStore/docs/SETUP-BN.md in the source ZIP (Bengali, step by step).
-The ZIP contains Android source, SQL, AI function, guides and equal team tasks.
+ONLINE FEATURES
 
-No public admin password is supplied. Create and verify your account,
-then provision its email using backend/database/003-set-owner.sql in Supabase.
-There is no admin demo or automatic admin sign-in.
+Online accounts, catalog, cart sync, orders and admin features require the project
+owner to deploy the Supabase SQL and configure Auth/email delivery. Google sign-in
+requires Google OAuth setup. Smart Assistant and the optional cloud Scan List
+fallback require the Supabase Edge Functions and server-side Gemini secrets.
 
-Never put Gemini, database or Supabase secret keys in the APK.
-Only public Project URL and Publishable key belong in client configuration.
+For project-owner setup, read docs/LIVE-SETUP-BN.md in the source repository.
+For building the APK, read android/README.md and android/VERIFICATION.md.
 
-Android 8.0+. No iPhone support. No NetBeans needed on the phone.
-Previous local accounts/orders do not automatically transfer online.
-Checkout is cash on delivery; no online payment gateway is connected.
+There is no public admin password or demo administrator account. Never ask
+customers to share passwords, OTPs or personal/payment credentials.
 
-Future updates require the same signing certificate, increased versionCode
-and versionName, and a GitHub Release tagged vMAJOR.MINOR.PATCH with
-Smart-Store-Android.apk attached. Users confirm download and installation.
+Checkout is cash on delivery. No online payment gateway or courier API is included.
+Android 8.0+ is required. iPhone/iOS is not supported by this APK.
+
+Future APK updates must use the same application ID and signing certificate,
+increase versionCode, and be attached to a published GitHub Release with the
+expected APK asset. Android always asks the user to confirm installation.

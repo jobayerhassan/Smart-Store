@@ -23,3 +23,16 @@ android/.gradle/
 .externalNativeBuild/
 .cxx/
 Thumbs.db
+
+# Local Node dependencies
+node_modules/
+
+# Ignore accidentally copied Git Bash files
+/bin/
+/cmd/
+/dev/
+/etc/
+/mingw64/
+/proc/
+/git-bash.exe
+/git-cmd.exe

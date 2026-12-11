@@ -1,6 +1,5 @@
 /*
  * @author Member 4
- * Logical team ownership; existing physical package location is intentionally retained.
  */
 package member4shopping;
 
@@ -338,7 +337,7 @@ public final class ShoppingListScreen {
         subCard.addView(text(a, Lang.tr(a, "✨ Smart Substitution for \"" + rawLine + "\"", "✨ স্মার্ট সাবস্টিটিউশন: \"" + rawLine + "\""), 12f, true, 0xFFE65100));
         gap(subCard, 6);
         LinearLayout subRow = row(a);
-        StoreImage subImg = StoreImage.product(a, sub);
+        StoreImage subImg = new StoreImage(a, sub.optString("drawableKey", sub.optString("icon", "basket")), sub.optString("image_url"));
         subRow.addView(subImg, new LinearLayout.LayoutParams(dp(a, 40), dp(a, 40)));
         LinearLayout subCopy = column(a);
         subCopy.setPadding(dp(a, 8), 0, dp(a, 8), 0);
@@ -428,7 +427,7 @@ public final class ShoppingListScreen {
     card.setPadding(dp(a, 10), dp(a, 10), dp(a, 10), dp(a, 10));
     LinearLayout row = row(a);
     StoreImage image =
-        StoreImage.product(a, product);
+        new StoreImage(a, product.optString("drawableKey", product.optString("icon", "basket")), product.optString("image_url"));
     row.addView(image, new LinearLayout.LayoutParams(dp(a, 52), dp(a, 52)));
 
     LinearLayout copy = column(a);

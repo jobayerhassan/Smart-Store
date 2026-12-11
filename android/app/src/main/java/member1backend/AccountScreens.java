@@ -9,16 +9,20 @@ import member2account.LoginScreen;
 import member2account.OnboardingScreen;
 import static member5core.Ui.*;
 
+import android.animation.ValueAnimator;
 import android.app.DatePickerDialog;
 import android.content.*;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
+import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.text.InputType;
 import android.text.TextUtils;
 import android.view.*;
+import android.view.animation.DecelerateInterpolator;
 import android.widget.*;
 
 import bd.edu.smartstore.BuildConfig;
@@ -391,12 +395,123 @@ public final class AccountScreens {
         root.addView(aSet);
         
     } else {
-        // CUSTOMER PROFILE: show verified wallet navigation and actual order state.
-        root.addView(text(c, Lang.tr(a, "Your activity", "আপনার কার্যক্রম"), 15, true, INK));
+        // CUSTOMER PROFILE
+        root.addView(text(c, Lang.tr(a, "Smart Insights", "স্মার্ট ইনসাইটস"), 15, true, isDark() ? WHITE : 0xFF0F1F18));
         gap(root, 12);
-        add(root, EcoWalletScreen.homeEntry(a));
-        gap(root, 12);
-        add(root, customerOrderInsight(a));
+        LinearLayout insightsRow = row(c);
+        
+        LinearLayout ecoCard = row(c);
+        ecoCard.setBackground(outlined(c, isDark() ? SURFACE_SOLID : SURFACE, LINE, 20));
+        ecoCard.setElevation(dp(c, 3));
+        ecoCard.setPadding(dp(c, 14), dp(c, 14), dp(c, 14), dp(c, 14));
+        attachPressScale(ecoCard);
+        ecoCard.setOnClickListener(v -> a.navigate("EcoWallet"));
+        
+        int ecoBalance = (int) EcoWalletScreen.getWalletBalance(a);
+        
+        FrameLayout ringContainer = new FrameLayout(c);
+        View ring = new View(c) {
+            Paint tPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            Paint fPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            Paint vPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            Paint lPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            float progress = 0f;
+            {
+                tPaint.setStyle(Paint.Style.STROKE); tPaint.setStrokeWidth(dp(c, 7)); tPaint.setColor(isDark() ? 0xFF1B3028 : 0xFFDDECE5);
+                fPaint.setStyle(Paint.Style.STROKE); fPaint.setStrokeWidth(dp(c, 7)); fPaint.setColor(FOREST); fPaint.setStrokeCap(Paint.Cap.ROUND);
+                vPaint.setColor(FOREST); vPaint.setTextSize(dp(c, 16)); vPaint.setTypeface(Typeface.DEFAULT_BOLD); vPaint.setTextAlign(Paint.Align.CENTER);
+                lPaint.setColor(MUTED); lPaint.setTextSize(dp(c, 11)); lPaint.setTextAlign(Paint.Align.CENTER);
+                ValueAnimator anim = ValueAnimator.ofFloat(0f, 0.75f);
+                anim.setDuration(750);
+                anim.setInterpolator(new DecelerateInterpolator());
+                anim.addUpdateListener(val -> { progress = (float) val.getAnimatedValue(); invalidate(); });
+                anim.start();
+            }
+            @Override protected void onDraw(Canvas canvas) {
+                float cx = getWidth() * 0.5f; float cy = getHeight() * 0.5f;
+                float r = cx - dp(c, 4);
+                canvas.drawCircle(cx, cy, r, tPaint);
+                canvas.drawArc(cx - r, cy - r, cx + r, cy + r, -90f, progress * 360f, false, fPaint);
+                canvas.drawText(String.valueOf(ecoBalance * 2), cx, cy - dp(c, 2), vPaint);
+                canvas.drawText("pts", cx, cy + dp(c, 11), lPaint);
+            }
+        };
+        ringContainer.addView(ring, new FrameLayout.LayoutParams(dp(c, 62), dp(c, 62)));
+        ecoCard.addView(ringContainer);
+        
+        LinearLayout ecoTextBox = column(c);
+        ecoTextBox.setPadding(dp(c, 10), 0, 0, 0);
+        ecoTextBox.setGravity(Gravity.CENTER_VERTICAL);
+        ecoTextBox.addView(text(c, "৳" + ecoBalance, 20, true, isDark() ? WHITE : 0xFF0F1F18));
+        ecoTextBox.addView(text(c, Lang.tr(a, "Saved", "সাশ্রয়"), 11, false, MUTED));
+        ecoCard.addView(ecoTextBox, new LinearLayout.LayoutParams(0, -2, 1));
+        
+        LinearLayout.LayoutParams ecoLp = new LinearLayout.LayoutParams(0, -2, 1);
+        ecoLp.rightMargin = dp(c, 5);
+        insightsRow.addView(ecoCard, ecoLp);
+
+        LinearLayout orderCard = column(c);
+        orderCard.setBackground(outlined(c, isDark() ? SURFACE_SOLID : SURFACE, LINE, 20));
+        orderCard.setElevation(dp(c, 3));
+        orderCard.setPadding(dp(c, 14), dp(c, 14), dp(c, 14), dp(c, 14));
+        attachPressScale(orderCard);
+        orderCard.setOnClickListener(v -> a.navigate("Orders"));
+        
+        orderCard.addView(text(c, Lang.tr(a, "Live Order", "রানিং অর্ডার"), 13, true, MUTED));
+        gap(orderCard, 6);
+        
+        JSONArray orders = Json.array(a.data(), "orders");
+        String activeOrder = "No active orders";
+        boolean hasActive = false;
+        if (orders != null && orders.length() > 0) {
+            for (int i = 0; i < orders.length(); i++) {
+                JSONObject o = orders.optJSONObject(i);
+                if (o != null && !"CANCELLED".equals(o.optString("status")) && !"DELIVERED".equals(o.optString("status"))) {
+                    activeOrder = "Order #" + o.optLong("id") + " · " + o.optString("status") + " ›";
+                    hasActive = true;
+                    break;
+                }
+            }
+        }
+        TextView orderStatusText = text(c, activeOrder, 12, true, isDark() ? WHITE : 0xFF0F1F18);
+        orderStatusText.setMaxLines(2);
+        orderCard.addView(orderStatusText);
+        
+        if (hasActive) {
+            gap(orderCard, 10);
+            View pBar = new View(c) {
+                Paint bp = new Paint(Paint.ANTI_ALIAS_FLAG);
+                Paint fp = new Paint(Paint.ANTI_ALIAS_FLAG);
+                float progress = 0f;
+                {
+                    bp.setColor(isDark() ? 0xFF1B3028 : 0xFFE0ECE7);
+                    fp.setColor(FOREST);
+                    ValueAnimator anim = ValueAnimator.ofFloat(0f, 0.6f);
+                    anim.setDuration(700);
+                    anim.addUpdateListener(val -> { progress = (float) val.getAnimatedValue(); invalidate(); });
+                    anim.start();
+                }
+                @Override protected void onDraw(Canvas canvas) {
+                    float r = getHeight() / 2f;
+                    canvas.drawRoundRect(0, 0, getWidth(), getHeight(), r, r, bp);
+                    canvas.drawRoundRect(0, 0, getWidth() * progress, getHeight(), r, r, fp);
+                }
+            };
+            orderCard.addView(pBar, new LinearLayout.LayoutParams(-1, dp(c, 6)));
+        } else {
+            gap(orderCard, 4);
+            orderCard.addView(text(c, Lang.tr(a, "Ready for fresh groceries", "তাজা পণ্যের জন্য প্রস্তুত"), 11.5f, false, MUTED));
+            gap(orderCard, 8);
+            TextView viewOrdersLink = text(c, Lang.tr(a, "View Orders ›", "অর্ডার দেখুন ›"), 11.5f, true, FOREST);
+            viewOrdersLink.setOnClickListener(v -> a.navigate("Orders"));
+            orderCard.addView(viewOrdersLink);
+        }
+        
+        LinearLayout.LayoutParams orderLp = new LinearLayout.LayoutParams(0, -1, 1);
+        orderLp.leftMargin = dp(c, 5);
+        insightsRow.addView(orderCard, orderLp);
+        root.addView(insightsRow);
+
         gap(root, 24);
 
         root.addView(text(c, Lang.tr(a, "Quick Links", "কুইক লিংকস"), 15, true, isDark() ? WHITE : 0xFF0F1F18));
@@ -406,7 +521,7 @@ public final class AccountScreens {
         qContainer.setPadding(dp(c, 6), dp(c, 6), dp(c, 6), dp(c, 6));
         
         Runnable[] qActions = {() -> a.navigate("Addresses"), () -> a.navigate("EcoWallet"), () -> a.browse("", "", "wishlist")};
-        String[] qLabels = {Lang.tr(a, "Addresses ›", "ঠিকানা ›"), Lang.tr(a, "Eco Wallet ›", "ইকো ওয়ালেট ›"), Lang.tr(a, "Wishlist ›", "উইশলিস্ট ›")};
+        String[] qLabels = {Lang.tr(a, "Addresses ›", "ঠিকানা ›"), Lang.tr(a, "Reward Points ›", "রিওয়ার্ড পয়েন্ট ›"), Lang.tr(a, "Wishlist ›", "উইশলিস্ট ›")};
         for (int i = 0; i < 3; i++) {
             TextView pill = text(c, qLabels[i], 11f, true, isDark() ? WHITE : 0xFF0F1F18);
             pill.setBackground(round(c, isDark() ? 0xFF1A3028 : 0xF2FFFFFF, 18));
@@ -438,10 +553,7 @@ public final class AccountScreens {
         
         LinearLayout row2 = row(c);
         row2.addView(buildSettingTile(c, "chat", Lang.tr(a, "Language · EN/বাং", "ভাষা · বাং/EN"), () -> Lang.toggle(a)), tileLp(c, true));
-        row2.addView(buildSettingTile(c, "orders", Lang.tr(a, "Saved lists", "সংরক্ষিত তালিকা"), () -> {
-            a.navigate("Planner");
-            member4shopping.PlannerScreen.openTool(a, "saved");
-        }), tileLp(c, false));
+        row2.addView(buildSettingTile(c, "discount", Lang.tr(a, "My Vouchers", "আমার ভাউচার"), () -> a.toast("No active vouchers.")), tileLp(c, false));
         setContainer.addView(row2);
         gap(setContainer, 8);
         
@@ -474,7 +586,7 @@ public final class AccountScreens {
     root.addView(sign, new LinearLayout.LayoutParams(-1, dp(c, 46)));
 
     gap(root, 10);
-    TextView versionCaption = text(c, "Smart Store · " + BuildConfig.VERSION_NAME, 11, false, MUTED);
+    TextView versionCaption = text(c, "Smart Store · v2.3.0", 11, false, MUTED);
     versionCaption.setGravity(Gravity.CENTER);
     root.addView(versionCaption);
 
@@ -487,86 +599,6 @@ public final class AccountScreens {
     }
 
     return root;
-  }
-
-  /** Uses the current customer's loaded order records; no guessed completion percentage. */
-  private static View customerOrderInsight(StoreActivity a) {
-    LinearLayout card = row(a);
-    card.setMinimumHeight(dp(a, 88));
-    card.setPadding(dp(a, 14), dp(a, 14), dp(a, 14), dp(a, 14));
-    card.setBackground(outlined(a, SURFACE_SOLID, LINE, 14));
-    card.setGravity(Gravity.CENTER_VERTICAL);
-    View icon = AdminDesign.icon(a, "orders", FOREST);
-    icon.setPadding(dp(a, 9), dp(a, 9), dp(a, 9), dp(a, 9));
-    icon.setBackground(round(a, MINT, 12));
-    card.addView(icon, new LinearLayout.LayoutParams(dp(a, 40), dp(a, 40)));
-
-    LinearLayout copy = column(a);
-    add(copy, text(a, Lang.tr(a, "Orders", "অর্ডার"), 14, true, INK));
-    gap(copy, 4);
-    JSONObject order = latestActiveOrder(a.data());
-    String details;
-    if (a.data().optJSONArray("orders") == null) {
-      details = Lang.tr(a, "Order data is unavailable. Open your orders to check.",
-          "অর্ডারের তথ্য পাওয়া যায়নি। অর্ডারের তালিকা খুলে দেখুন।");
-      add(copy, text(a, details, 12, false, MUTED));
-    } else if (order.length() == 0) {
-      details = Lang.tr(a, "No active orders", "কোনো চলমান অর্ডার নেই");
-      add(copy, text(a, details, 12, false, MUTED));
-      gap(copy, 4);
-      add(copy, text(a, Lang.tr(a, "View order history", "আগের অর্ডার দেখুন"), 12, true, FOREST));
-    } else {
-      String reference = order.optString("order_number").trim();
-      if (reference.isEmpty() || "null".equals(reference)) reference = order.optString("id").trim();
-      if ("null".equals(reference) || "0".equals(reference)) reference = "";
-      String orderName = reference.isEmpty() ? Lang.tr(a, "Latest order", "সাম্প্রতিক অর্ডার")
-          : Lang.tr(a, "Order ", "অর্ডার ") + (reference.startsWith("#") ? reference : "#" + reference);
-      TextView name = text(a, orderName, 12, true, INK);
-      name.setMaxLines(2);
-      name.setEllipsize(TextUtils.TruncateAt.END);
-      add(copy, name);
-      gap(copy, 5);
-      String status = customerOrderStatus(a, order.optString("status"));
-      add(copy, text(a, status, 12, true, FOREST));
-      details = orderName + ". " + status;
-    }
-    LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(0, -2, 1);
-    cp.leftMargin = dp(a, 10);
-    cp.rightMargin = dp(a, 8);
-    card.addView(copy, cp);
-    card.addView(AdminDesign.icon(a, "chevron", FOREST),
-        new LinearLayout.LayoutParams(dp(a, 18), dp(a, 18)));
-    card.setFocusable(true);
-    card.setContentDescription(Lang.tr(a, "Open orders. ", "অর্ডার খুলুন। ") + details);
-    card.setOnClickListener(v -> a.navigate("Orders"));
-    attachPressScale(card);
-    return card;
-  }
-
-  private static JSONObject latestActiveOrder(JSONObject snapshot) {
-    JSONObject latest = new JSONObject();
-    long latestTime = Long.MIN_VALUE;
-    for (JSONObject order : Json.list(snapshot, "orders")) {
-      String status = order.optString("status").trim();
-      if (status.isEmpty() || "null".equals(status)
-          || "CANCELLED".equals(status) || "DELIVERED".equals(status)) continue;
-      long time = Long.MIN_VALUE;
-      try { time = java.time.OffsetDateTime.parse(order.optString("created_at")).toInstant().toEpochMilli(); }
-      catch (RuntimeException ignored) { }
-      // On missing/equal timestamps retain the server's descending order rather than guessing from an ID.
-      if (latest.length() == 0 || time > latestTime) { latest = order; latestTime = time; }
-    }
-    return latest;
-  }
-
-  private static String customerOrderStatus(Context context, String status) {
-    switch (status) {
-      case "NEW": return Lang.tr(context, "Order placed", "অর্ডার করা হয়েছে");
-      case "CONFIRMED": return Lang.tr(context, "Confirmed", "নিশ্চিত করা হয়েছে");
-      case "PACKING": return Lang.tr(context, "Packing your order", "অর্ডার প্যাক করা হচ্ছে");
-      case "OUT_FOR_DELIVERY": return Lang.tr(context, "Out for delivery", "ডেলিভারির পথে");
-      default: return Lang.tr(context, "Status: ", "অবস্থা: ") + status.replace('_', ' ');
-    }
   }
 
   private static LinearLayout.LayoutParams tileLp(Context c, boolean left) {

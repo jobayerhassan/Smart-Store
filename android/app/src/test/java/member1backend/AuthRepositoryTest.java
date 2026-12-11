@@ -1,6 +1,5 @@
 /*
  * @author Member 1 (Project Head)
- * Logical team ownership; existing physical package location is intentionally retained.
  */
 package member1backend;
 
@@ -85,13 +84,13 @@ public class AuthRepositoryTest {
     repository = open();
     replies.add(Json.obj("external", Json.obj("google", true)));
     repository.configureVerified(
-        "https://verified.supabase.co", "sb_publishable_test0123");
+        "https://verified.supabase.co", "sb_publishable_verifiedfixture123456");
     assertTrue(repository.configured());
     assertEquals("https://verified.supabase.co", repository.projectUrl());
     assertEquals(1, requests.size());
     assertTrue(requests.get(0).url.endsWith("/auth/v1/settings"));
     assertEquals(
-        "sb_publishable_test0123", requests.get(0).headers.get("apikey"));
+        "sb_publishable_verifiedfixture123456", requests.get(0).headers.get("apikey"));
   }
 
   @Test
