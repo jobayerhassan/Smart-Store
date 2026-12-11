@@ -1,0 +1,19 @@
+PASS compatible units and multipacks
+PASS incompatible or unknown units are rejected
+PASS avoid misleading ingredient matches
+PASS pantry deduction and pack cost with existing cart limit
+PASS partial stock explicitly reported; pet food excluded
+PASS pantry quantity cannot be reused across batches
+PASS expiry-aware future batches and smaller fresh pack
+PASS past-date pantry excluded; avoid large fresh pack
+PASS duplicate same-day requirements combined before rounding and stock allocation
+PASS household and hygiene essentials included
+PASS fresh purchases split; rice purchased once
+PASS storage preference changes batch frequency
+PASS maximum household input fits saved-list limit
+PASS five-person Kacchi serving scaling
+PASS unlisted dishes use AI or manual rather than invented preset
+PASS money rounded to paisa
+PASS invalid amount rejected
+PASS non-food products match compatible household catalog items
+TOTAL 18 checks passed

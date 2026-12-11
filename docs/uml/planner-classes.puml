@@ -1,0 +1,52 @@
+@startuml
+skinparam BackgroundColor white
+skinparam defaultFontName "DejaVu Sans"
+skinparam shadowing false
+skinparam classBackgroundColor #F2F8F4
+skinparam classBorderColor #21644A
+skinparam ArrowColor #365749
+hide empty members
+top to bottom direction
+abstract class GroceryPlanner {
+  #people : int
+  +generate() : List<Need>
+  #populate(result : List<Need>)
+}
+class RecipePlanner {
+  -perServing : List<Need>
+  #populate(result : List<Need>)
+}
+class HouseholdPlanner {
+  #populate(result : List<Need>)
+}
+class PlannerScreen
+class PlannerDraft {
+  ~title : String
+  ~budget : long
+}
+class PlannerEngine {
+  +{static} normalize(amount, unit) : Measure
+  +{static} plan(needs, products, pantry, today) : Result
+}
+class "PlannerEngine.Need" as Need <<record>> {
+  +key : String
+  +amount : double
+  +unit : String
+  +day : int
+  +span : int
+}
+class "PlannerEngine.Result" as Result <<record>> {
+  +rows : List<Coverage>
+  +nowCents : long
+  +laterCents : long
+}
+GroceryPlanner <|-- RecipePlanner
+GroceryPlanner <|-- HouseholdPlanner
+PlannerScreen ..> RecipePlanner : dish
+PlannerScreen ..> HouseholdPlanner : household
+PlannerScreen ..> PlannerDraft : edits and saves
+PlannerScreen ..> PlannerEngine : evaluates
+GroceryPlanner ..> Need : generates
+PlannerDraft --> "1..*" Need : requirements
+PlannerEngine ..> Result : returns
+@enduml

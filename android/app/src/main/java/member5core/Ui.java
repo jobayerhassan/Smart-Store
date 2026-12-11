@@ -13,29 +13,29 @@ import android.widget.*;
 import java.util.Locale;
 
 /**
- * Shared design tokens, crisp light palette, frosted glass surfaces,
- * and tactile spring animations matching Reference Pages 1 & 2.
+ * Shared white-and-green design tokens and lightweight native components.
+ * Light and dark appearances keep separate, readable surface colors.
  */
 public final class Ui {
   public static final int WHITE = Color.WHITE;
 
-  public static int BG = 0xFFF6F8F7;
-  public static int BG_END = 0xFFF6F8F7;
-  public static int CREAM = 0xFFEBF7F1;
+  public static int BG = 0xFFFFFFFF;
+  public static int BG_END = 0xFFFFFFFF;
+  public static int CREAM = 0xFFFFFFFF;
   public static int SURFACE = 0xFFFFFFFF;
   public static int SURFACE_SOLID = 0xFFFFFFFF;
-  public static int SURFACE_ALT = 0xFFF0F5F2;
-  public static int INK = 0xFF132A20;
-  public static int FOREST = 0xFF1E8A5E;
-  public static int MINT = 0xFFD6F2E5;
-  public static int MUTED = 0xFF5C7066;
-  public static int LINE = 0xFFE3ECE8;
-  public static int GOLD = 0xFFDDB359;
+  public static int SURFACE_ALT = 0xFFF6F8F7;
+  public static int INK = 0xFF17241D;
+  public static int FOREST = 0xFF246347;
+  public static int MINT = 0xFFEDF5F0;
+  public static int MUTED = 0xFF59675F;
+  public static int LINE = 0xFFE2E8E4;
+  public static int GOLD = 0xFF906B20;
   public static int PEACH_BG = 0xFFFFEFEA;
   public static int PEACH_TEXT = 0xFFD9383A;
   public static int DANGER = 0xFFE5484D;
   public static int NAV_BG = 0xFFFFFFFF;
-  public static int NAV_BORDER = 0xFFD7EAE1;
+  public static int NAV_BORDER = 0xFFE2E8E4;
   private static boolean DARK_ACTIVE = false;
 
   private Ui() {}
@@ -61,23 +61,23 @@ public final class Ui {
       NAV_BG = 0xFF152720;
       NAV_BORDER = 0xFF28453A;
     } else {
-      BG = 0xFFF6F8F7;
-      BG_END = 0xFFF6F8F7;
-      CREAM = 0xFFEBF7F1;
+      BG = 0xFFFFFFFF;
+      BG_END = 0xFFFFFFFF;
+      CREAM = 0xFFFFFFFF;
       SURFACE = 0xFFFFFFFF;
       SURFACE_SOLID = 0xFFFFFFFF;
-      SURFACE_ALT = 0xFFF0F5F2;
-      INK = 0xFF132A20;
-      FOREST = 0xFF1E8A5E;
-      MINT = 0xFFD6F2E5;
-      MUTED = 0xFF5C7066;
-      LINE = 0xFFE3ECE8;
-      GOLD = 0xFFDDB359;
+      SURFACE_ALT = 0xFFF6F8F7;
+      INK = 0xFF17241D;
+      FOREST = 0xFF246347;
+      MINT = 0xFFEDF5F0;
+      MUTED = 0xFF59675F;
+      LINE = 0xFFE2E8E4;
+      GOLD = 0xFF906B20;
       PEACH_BG = 0xFFFFEFEA;
       PEACH_TEXT = 0xFFD9383A;
       DANGER = 0xFFE5484D;
       NAV_BG = 0xFFFFFFFF;
-      NAV_BORDER = 0xFFD7EAE1;
+      NAV_BORDER = 0xFFE2E8E4;
     }
   }
 
@@ -93,9 +93,7 @@ public final class Ui {
       return new GradientDrawable(
           GradientDrawable.Orientation.TL_BR, new int[] {0xFF0D1814, 0xFF12231C, 0xFF0B1410});
     }
-    return new GradientDrawable(
-        GradientDrawable.Orientation.TOP_BOTTOM,
-        new int[] {0xFFEBF7F1, 0xFFF6F8F7, 0xFFF6F8F7});
+    return new ColorDrawable(BG);
   }
 
   /** Tactile spring micro-interaction on press/release. */
@@ -175,8 +173,8 @@ public final class Ui {
 
   public static LinearLayout card(Context c) {
     LinearLayout v = column(c);
-    v.setBackground(outlined(c, SURFACE, LINE, 20));
-    v.setElevation(dp(c, 3));
+    v.setBackground(outlined(c, SURFACE, LINE, 16));
+    v.setElevation(0);
     v.setPadding(dp(c, 14), dp(c, 14), dp(c, 14), dp(c, 14));
     return v;
   }
@@ -188,7 +186,7 @@ public final class Ui {
     b.setTextSize(13);
     b.setTextColor(WHITE);
     b.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-    b.setMinHeight(dp(c, 42));
+    b.setMinHeight(dp(c, 48));
     b.setPadding(dp(c, 14), dp(c, 6), dp(c, 14), dp(c, 6));
     b.setBackground(new RippleDrawable(ColorStateList.valueOf(MINT), round(c, FOREST, 14), null));
     attachPressScale(b);
@@ -199,7 +197,7 @@ public final class Ui {
   public static TextView link(Context c, String label, Runnable action) {
     TextView t = text(c, label, 13, true, FOREST);
     t.setGravity(Gravity.CENTER);
-    t.setMinHeight(dp(c, 38));
+    t.setMinHeight(dp(c, 44));
     t.setOnClickListener(v -> action.run());
     return t;
   }
@@ -214,9 +212,9 @@ public final class Ui {
     e.setPadding(dp(c, 14), dp(c, 12), dp(c, 14), dp(c, 12));
     
     GradientDrawable bg = new GradientDrawable();
-    bg.setColor(isDark() ? SURFACE_ALT : 0xFFF7FAF8);
+    bg.setColor(SURFACE_ALT);
     bg.setCornerRadius(dp(c, 14));
-    bg.setStroke(dp(c, 1.2f), 0xFFCBD8D2);
+    bg.setStroke(dp(c, 1), LINE);
     e.setBackground(bg);
     
     e.setMinHeight(dp(c, 48));
@@ -244,9 +242,9 @@ public final class Ui {
     s.setMinimumHeight(dp(c, 48));
     
     GradientDrawable bg = new GradientDrawable();
-    bg.setColor(isDark() ? SURFACE_ALT : 0xFFF7FAF8);
+    bg.setColor(SURFACE_ALT);
     bg.setCornerRadius(dp(c, 14));
-    bg.setStroke(dp(c, 1.2f), 0xFFCBD8D2);
+    bg.setStroke(dp(c, 1), LINE);
     s.setBackground(bg);
     
     add(parent, s);
@@ -280,6 +278,6 @@ public final class Ui {
   }
 
   public static String money(double n) {
-    return "৳" + String.format(Locale.US, "%,.0f", n);
+    return "৳" + String.format(Locale.US, n == Math.rint(n) ? "%,.0f" : "%,.2f", n);
   }
 }

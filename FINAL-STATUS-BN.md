@@ -1,16 +1,16 @@
-# Smart Store 2.3.0 — Final Integration Status
+# Smart Store 2.1.0 — Final Integration Status
 
 ## Source-side কাজ সম্পন্ন
 
-- `android/store-config.example.properties` template included; the local `store-config.properties` is excluded from the ZIP and Git.
-- Set the Supabase Project URL and Publishable Key locally before building the connected APK.
+- Supabase Project URL configured: `https://YOUR_PROJECT.supabase.co`
+- Supabase Publishable Key configured in `android/store-config.properties`
 - Email/password authentication preserved
 - Google OAuth button + Android callback implemented
 - OAuth callback: `bd.edu.smartstore://login-callback`
 - Access/refresh token persistence uses Android Keystore-backed `SecureSession`
 - Expired access token automatically refreshes with the refresh token
 - One login page is used for customer/admin
-- Backend staff allowlist pre-approves `jobayerhassan788@gmail.com` as `ADMIN`
+- Backend staff allowlist pre-approves `admin@example.test` as `ADMIN`
 - Admin authorization is based on authenticated Supabase UUID + backend role, not an Android hard-coded email check
 - New normal users remain `CUSTOMER`
 - Server-side admin mutations remain protected
@@ -32,7 +32,7 @@ Equivalent separate order:
 ### 2. Google Login
 Google Cloud OAuth Web Client redirect URI:
 
-`https://cjjkdyfxuhnsqqcbbycb.supabase.co/auth/v1/callback`
+`https://YOUR_PROJECT.supabase.co/auth/v1/callback`
 
 Supabase → Authentication → Providers → Google:
 - Enable Google
@@ -54,11 +54,11 @@ Configure Edge Function secrets:
 Do not put the Gemini key in Android source.
 
 ## Build
-Open the repository's `android/` folder in Android Studio and use JDK 17.
+Open `SmartStore/android` in Android Studio and use JDK 17.
 
 Windows commands:
 
-`.\gradlew.bat :app:testDebugUnitTest :app:lintRelease :app:assembleRelease`
+`gradlew.bat :app:testDebugUnitTest :app:lintRelease :app:assembleRelease`
 
 APK output:
 
@@ -69,7 +69,7 @@ APK output:
 1. Customer email/password login → Customer Home
 2. Admin email/password login → Admin Dashboard
 3. Customer Google login → Customer Home
-4. `jobayerhassan788@gmail.com` Google login → Admin Dashboard
+4. `admin@example.test` Google login → Admin Dashboard
 5. Close/reopen app → session restored
 6. Logout → session cleared
 7. Customer admin mutation → denied

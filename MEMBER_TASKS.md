@@ -1,124 +1,79 @@
-# সদস্যভিত্তিক কাজ, Java Class ও GitHub Workflow
+# Smart Store team ownership
 
-এই নথিতে Smart Store Android OOP project-এর **চূড়ান্ত logical ownership** নির্ধারণ করা হয়েছে। Project Java 17 ব্যবহার করে; Android `namespace` ও `applicationId` হলো `bd.edu.smartstore`।
+এই দায়িত্বগুলো active Android source এবং পূর্বের Git contribution অনুযায়ী সাজানো। সদস্যের নাম ও ক্রম দল যে তালিকা দিয়েছে তা অনুসরণ করে। Shared SQL, RPC এবং app-shell change দুই সংশ্লিষ্ট owner মিলে review করবেন।
 
-**গুরুত্বপূর্ণ: logical member ownership এবং physical Java package folder এক জিনিস নয়।** Package-private method, test dependency ও বর্তমান build structure অক্ষত রাখতে কোনো `.java` file এক physical folder থেকে অন্য folder-এ সরানো যাবে না। নিচের প্রতিটি link বর্তমান archive-এর প্রকৃত file location দেখায়; file-এর owner হলো এই নথিতে উল্লেখ করা Member।
+| Member | Name | Responsibility | Active package |
+| --- | --- | --- | --- |
+| 1 | Jobayer Hossen | Project lead, backend, accounts and admin | [`member1backend`](android/app/src/main/java/member1backend) |
+| 2 | Isthiak Inan | Sign-in, onboarding, and Eco Wallet | [`member2account`](android/app/src/main/java/member2account) |
+| 3 | Nafisa | Storefront and product discovery | [`member3catalog`](android/app/src/main/java/member3catalog) |
+| 4 | Tafhim Hossain | Planning, OCR, cart and customer orders | [`member4shopping`](android/app/src/main/java/member4shopping) |
+| 5 | Nowshad Islam | App host, navigation and shared UI | [`member5core`](android/app/src/main/java/member5core) |
 
-মোট **৩৪টি main Java file + ৪টি Java test file = ৩৮টি project Java file**। Generated `BuildConfig.java` build output; এটি দলের ৩৮টি maintained source/test file-এর অংশ নয়।
+The packages contain 52 main Java source files. Test ownership follows the behavior covered.
 
-## চূড়ান্ত পাঁচ সদস্যের দায়িত্ব
+[Branch, review and merge workflow](CONTRIBUTING.md)
 
-| সদস্য | দায়িত্ব | ফাইল সংখ্যা | প্রস্তাবিত Git branch |
-|---|---|---:|---|
-| Member 1 — Project Head | Core Backend Engine, Role-Based Store Admin Dashboard & Account Management | ৮ | `feature/member-01-project-head` |
-| Member 2 | Authentication, Onboarding, Offline Preview & Eco-Wallet | ৭ | `feature/member-02-auth-onboarding` |
-| Member 3 | Storefront UI, Dynamic Expiry Pricing, Filtering & Alerts | ৭ | `feature/member-03-storefront-alerts` |
-| Member 4 | Smart Planner AI, Family Budget, Cart Concurrency & Orders | ৮ | `feature/member-04-planner-orders` |
-| Member 5 | Core App Host, Interface Abstraction, Theme & Custom Graphics Engine | ৮ | `feature/member-05-core-ui` |
-| **Total** | **৩৪ main + ৪ test** | **৩৮** | |
+## Module responsibilities
 
-## Member 1 — Project Head (৮টি ফাইল)
+### Member 1 · Jobayer Hossen
 
-**দায়িত্ব:** Core Backend Engine, Role-Based Store Admin Dashboard & Account Management.
+**Deliverable** Own Supabase Auth integration, session/transport, customer-profile API and the administrator workspace. Coordinate database migrations and the release.
 
-| Java file | বর্তমান physical location |
-|---|---|
-| `AccountScreens.java` | [member2account/AccountScreens.java](android/app/src/main/java/member2account/AccountScreens.java) |
-| `AdminScreens.java` | [member2account/AdminScreens.java](android/app/src/main/java/member2account/AdminScreens.java) |
-| `StoreRepository.java` | [member1backend/StoreRepository.java](android/app/src/main/java/member1backend/StoreRepository.java) |
-| `SuperShopCatalog.java` | [member1backend/SuperShopCatalog.java](android/app/src/main/java/member1backend/SuperShopCatalog.java) |
-| `SecureSession.java` | [member1backend/SecureSession.java](android/app/src/main/java/member1backend/SecureSession.java) |
-| `Http.java` | [member1backend/Http.java](android/app/src/main/java/member1backend/Http.java) |
-| `Json.java` | [member1backend/Json.java](android/app/src/main/java/member1backend/Json.java) |
-| `AuthRepositoryTest.java` | [test/member1backend/AuthRepositoryTest.java](android/app/src/test/java/member1backend/AuthRepositoryTest.java) |
+**Acceptance** Customer cannot call admin RPCs. Admin can edit a product, record purchases, and check stock or audit records. Verify duplicate receipt and stock consistency.
 
-**OOP concepts:** Repository Pattern, Role-Based Access Control (RBAC), Encapsulation, Interface Abstraction (`Transport`, `KeyProvider`), Exception Inheritance (`Http.Failure`).
+**Review with** Tafhim for order RPCs, Isthiak for Auth and wallet
 
-## Member 2 — Authentication, Onboarding, Offline Preview & Eco-Wallet (৭টি ফাইল)
+**Current classes** [`AccountScreens`](android/app/src/main/java/member1backend/AccountScreens.java), [`AdminCharts`](android/app/src/main/java/member1backend/AdminCharts.java), [`AdminDesign`](android/app/src/main/java/member1backend/AdminDesign.java), [`AdminInventoryScreens`](android/app/src/main/java/member1backend/AdminInventoryScreens.java), [`AdminManageScreen`](android/app/src/main/java/member1backend/AdminManageScreen.java), [`AdminOperationsScreens`](android/app/src/main/java/member1backend/AdminOperationsScreens.java), [`AdminOrderScreens`](android/app/src/main/java/member1backend/AdminOrderScreens.java), [`AdminReceipt`](android/app/src/main/java/member1backend/AdminReceipt.java), [`AdminScreens`](android/app/src/main/java/member1backend/AdminScreens.java), [`AdminUi`](android/app/src/main/java/member1backend/AdminUi.java), [`Http`](android/app/src/main/java/member1backend/Http.java), [`Json`](android/app/src/main/java/member1backend/Json.java), [`SecureSession`](android/app/src/main/java/member1backend/SecureSession.java), [`StoreRepository`](android/app/src/main/java/member1backend/StoreRepository.java), [`SuperShopCatalog`](android/app/src/main/java/member1backend/SuperShopCatalog.java)
 
-| Java file | বর্তমান physical location |
-|---|---|
-| `LoginScreen.java` | [member2account/LoginScreen.java](android/app/src/main/java/member2account/LoginScreen.java) |
-| `LoginHero.java` | [member2account/LoginHero.java](android/app/src/main/java/member2account/LoginHero.java) |
-| `LoginLogoView.java` | [member2account/LoginLogoView.java](android/app/src/main/java/member2account/LoginLogoView.java) |
-| `OnboardingScreen.java` | [member2account/OnboardingScreen.java](android/app/src/main/java/member2account/OnboardingScreen.java) |
-| `EcoWalletScreen.java` | [member2account/EcoWalletScreen.java](android/app/src/main/java/member2account/EcoWalletScreen.java) |
-| `DemoStore.java` | [member1backend/DemoStore.java](android/app/src/main/java/member1backend/DemoStore.java) |
-| `LoginFlowTest.java` | [test/member2account/LoginFlowTest.java](android/app/src/test/java/member2account/LoginFlowTest.java) |
+### Member 2 · Isthiak Inan
 
-**OOP concepts:** State Design Pattern (`ContainerState`: `IssuedState`, `ReturnedState`, `RefundedState`), Custom View Inheritance, Inner Classes (`OrbitalClusterView`).
+**Deliverable** Own login UI, confirmation/recovery entry points, onboarding, internal preview and the Eco Wallet customer/admin companion views. Pair with the backend owner on wallet authorization.
 
-## Member 3 — Storefront UI, Dynamic Expiry Pricing, Filtering & Alerts (৭টি ফাইল)
+**Acceptance** Verify successful and failed sign-in, session restore, own-account wallet visibility and the issue → return request → verified credit flow.
 
-| Java file | বর্তমান physical location |
-|---|---|
-| `HomeScreen.java` | [member3catalog/HomeScreen.java](android/app/src/main/java/member3catalog/HomeScreen.java) |
-| `HomeBannerCarousel.java` | [member3catalog/HomeBannerCarousel.java](android/app/src/main/java/member3catalog/HomeBannerCarousel.java) |
-| `CategoriesScreen.java` | [member3catalog/CategoriesScreen.java](android/app/src/main/java/member3catalog/CategoriesScreen.java) |
-| `CatalogScreen.java` | [member3catalog/CatalogScreen.java](android/app/src/main/java/member3catalog/CatalogScreen.java) |
-| `ProductCards.java` | [member3catalog/ProductCards.java](android/app/src/main/java/member3catalog/ProductCards.java) |
-| `NotificationsScreen.java` | [member2account/NotificationsScreen.java](android/app/src/main/java/member2account/NotificationsScreen.java) |
-| `UpdateChecker.java` | [member1backend/UpdateChecker.java](android/app/src/main/java/member1backend/UpdateChecker.java) |
+**Review with** Jobayer for Auth and the Eco ledger, Nowshad for navigation
 
-**OOP concepts:** Polymorphism, Comparator/Strategy Sorting, Observer-style Alerts, Async Threading.
+**Current classes** [`DemoStore`](android/app/src/main/java/member2account/DemoStore.java), [`EcoWalletRepository`](android/app/src/main/java/member2account/EcoWalletRepository.java), [`EcoWalletScreen`](android/app/src/main/java/member2account/EcoWalletScreen.java), [`LoginHero`](android/app/src/main/java/member2account/LoginHero.java), [`LoginLogoView`](android/app/src/main/java/member2account/LoginLogoView.java), [`LoginScreen`](android/app/src/main/java/member2account/LoginScreen.java), [`OnboardingScreen`](android/app/src/main/java/member2account/OnboardingScreen.java)
 
-## Member 4 — Smart Planner AI, Family Budget, Cart Concurrency & Orders (৮টি ফাইল)
+### Member 3 · Nafisa
 
-| Java file | বর্তমান physical location |
-|---|---|
-| `PlannerScreen.java` | [member4shopping/PlannerScreen.java](android/app/src/main/java/member4shopping/PlannerScreen.java) |
-| `RecipeToBasket.java` | [member4shopping/RecipeToBasket.java](android/app/src/main/java/member4shopping/RecipeToBasket.java) |
-| `FamilyPlan.java` | [member4shopping/FamilyPlan.java](android/app/src/main/java/member4shopping/FamilyPlan.java) |
-| `ShoppingListScreen.java` | [member4shopping/ShoppingListScreen.java](android/app/src/main/java/member4shopping/ShoppingListScreen.java) |
-| `CartScreen.java` | [member4shopping/CartScreen.java](android/app/src/main/java/member4shopping/CartScreen.java) |
-| `OrderScreens.java` | [member4shopping/OrderScreens.java](android/app/src/main/java/member4shopping/OrderScreens.java) |
-| `ShoppingListMatcherTest.java` | [test/member4shopping/ShoppingListMatcherTest.java](android/app/src/test/java/member4shopping/ShoppingListMatcherTest.java) |
-| `StoreV2Test.java` | [test/member5core/StoreV2Test.java](android/app/src/test/java/member5core/StoreV2Test.java) |
+**Deliverable** Own Home shelves, category collections, cards, favorites presentation, product search, notifications, and GitHub update checks.
 
-**OOP concepts:** Object Composition (`Order`, `PlanItem`, `Need`, `RecipeDef`), Strategy Pattern (`SubstitutionPolicy`), Concurrency/Threading.
+**Acceptance** Verify unique product families on Home, real pack choices in See all, collection scope after clearing filters, accurate prices, and a small-screen layout.
 
-## Member 5 — Core App Host, Interface Abstraction, Theme & Custom Graphics Engine (৮টি ফাইল)
+**Review with** Nowshad for rendering, Tafhim for Add to cart
 
-| Java file | বর্তমান physical location |
-|---|---|
-| `StoreActivity.java` | [member5core/StoreActivity.java](android/app/src/main/java/member5core/StoreActivity.java) |
-| `ScreenHost.java` | [member5core/ScreenHost.java](android/app/src/main/java/member5core/ScreenHost.java) |
-| `ThemeManager.java` | [member5core/ThemeManager.java](android/app/src/main/java/member5core/ThemeManager.java) |
-| `Lang.java` | [member5core/Lang.java](android/app/src/main/java/member5core/Lang.java) |
-| `Ui.java` | [member5core/Ui.java](android/app/src/main/java/member5core/Ui.java) |
-| `ArtView.java` | [member5core/ArtView.java](android/app/src/main/java/member5core/ArtView.java) |
-| `CategoryArt.java` | [member5core/CategoryArt.java](android/app/src/main/java/member5core/CategoryArt.java) |
-| `StoreImage.java` | [member5core/StoreImage.java](android/app/src/main/java/member5core/StoreImage.java) |
+**Current classes** [`CatalogScreen`](android/app/src/main/java/member3catalog/CatalogScreen.java), [`CategoriesScreen`](android/app/src/main/java/member3catalog/CategoriesScreen.java), [`CompactProductGrid`](android/app/src/main/java/member3catalog/CompactProductGrid.java), [`HomeBannerCarousel`](android/app/src/main/java/member3catalog/HomeBannerCarousel.java), [`HomeContent`](android/app/src/main/java/member3catalog/HomeContent.java), [`HomeMerchandising`](android/app/src/main/java/member3catalog/HomeMerchandising.java), [`HomeScreen`](android/app/src/main/java/member3catalog/HomeScreen.java), [`NotificationsScreen`](android/app/src/main/java/member3catalog/NotificationsScreen.java), [`ProductCards`](android/app/src/main/java/member3catalog/ProductCards.java), [`ProductSearch`](android/app/src/main/java/member3catalog/ProductSearch.java), [`UpdateChecker`](android/app/src/main/java/member3catalog/UpdateChecker.java)
 
-**OOP concepts:** Pure Interface Abstraction (`ScreenHost`), UI Component Factory (`Ui`), Singleton/Strategy (`ThemeManager`), Custom Canvas View Inheritance (`ArtView`, `CategoryArt`).
+### Member 4 · Tafhim Hossain
 
-## Physical package structure — অপরিবর্তনীয়
+**Deliverable** Own Recipe to Basket, Family Essentials, Pantry, Budget Rescue, saved lists, Scan List, cart mutations and checkout/order UI. Pair with Jobayer on cart and checkout SQL.
 
-বর্তমান source file-গুলো এই পাঁচটি physical folder-এ থাকবে:
+**Acceptance** Review pantry deductions and shortages, OCR mismatches, stock/price conflicts, checkout retry and customer order visibility.
 
-- `android/app/src/main/java/member1backend/`
-- `android/app/src/main/java/member2account/`
-- `android/app/src/main/java/member3catalog/`
-- `android/app/src/main/java/member4shopping/`
-- `android/app/src/main/java/member5core/`
+**Review with** Jobayer for database transactions, Nafisa for product selection
 
-কিছু file-এর logical owner তার physical folder-এর নামের member number থেকে আলাদা। উদাহরণ: `AccountScreens.java` ও `AdminScreens.java` Member 1-এর দায়িত্ব, কিন্তু বর্তমান physical folder `member2account`; `DemoStore.java` Member 2-এর দায়িত্ব, কিন্তু physical folder `member1backend`। এটি ইচ্ছাকৃত compatibility arrangement। **কোনো Java file সরাবেন না বা package declaration পরিবর্তন করবেন না।**
+**Current classes** [`CartScreen`](android/app/src/main/java/member4shopping/CartScreen.java), [`FamilyPlan`](android/app/src/main/java/member4shopping/FamilyPlan.java), [`GroceryPlanner`](android/app/src/main/java/member4shopping/GroceryPlanner.java), [`HouseholdPlanner`](android/app/src/main/java/member4shopping/HouseholdPlanner.java), [`OrderScreens`](android/app/src/main/java/member4shopping/OrderScreens.java), [`PlannerDraft`](android/app/src/main/java/member4shopping/PlannerDraft.java), [`PlannerEngine`](android/app/src/main/java/member4shopping/PlannerEngine.java), [`PlannerScreen`](android/app/src/main/java/member4shopping/PlannerScreen.java), [`RecipePlanner`](android/app/src/main/java/member4shopping/RecipePlanner.java), [`RecipeToBasket`](android/app/src/main/java/member4shopping/RecipeToBasket.java), [`ShoppingListScreen`](android/app/src/main/java/member4shopping/ShoppingListScreen.java)
 
-Supabase SQL ও Edge Functions Java package-এর অংশ নয়। এগুলো `backend/database/` এবং `backend/functions/`-এ থাকবে।
+### Member 5 · Nowshad Islam
 
-## GitHub workflow
+**Deliverable** Own activity lifecycle, ScreenHost, page routing, theme/language, art and image rendering, worker-to-UI integration and end-to-end UI test fixtures.
 
-একটি shared repository ব্যবহার করুন। প্রত্যেক সদস্য নিজের logical ownership অনুযায়ী branch তৈরি করবেন; branch name physical package folder-এর নামের সঙ্গে এক হতে হবে না।
+**Acceptance** Verify customer and admin navigation, lifecycle recovery, small screens and consistent image fallbacks.
 
-```sh
-git switch main
-git pull --ff-only origin main
-git switch -c feature/member-01-project-head
-git status --short
-git add <your-changed-files>
-git diff --cached
-git commit -m "Describe the change"
-git push -u origin HEAD
-```
+**Review with** Isthiak for auth and wallet screens, Nafisa for Home
 
-Pull request-এ সংশ্লিষ্ট Java file, test result এবং documentation update উল্লেখ করুন। অন্য সদস্যের physical package-এ থাকা নিজের logical-owner file edit করার সময়ও বর্তমান path-ই ব্যবহার করুন।
+**Current classes** [`ArtView`](android/app/src/main/java/member5core/ArtView.java), [`CategoryArt`](android/app/src/main/java/member5core/CategoryArt.java), [`Lang`](android/app/src/main/java/member5core/Lang.java), [`ScreenHost`](android/app/src/main/java/member5core/ScreenHost.java), [`StoreActivity`](android/app/src/main/java/member5core/StoreActivity.java), [`StoreImage`](android/app/src/main/java/member5core/StoreImage.java), [`ThemeManager`](android/app/src/main/java/member5core/ThemeManager.java), [`Ui`](android/app/src/main/java/member5core/Ui.java)
+
+## Cross-module changes
+
+| Shared area | Primary review |
+| --- | --- |
+| `backend/database/001-schema.sql` and admin migrations | Jobayer with the owner of the affected workflow |
+| Planner migration and Gemini recipe handling | Tafhim and Jobayer |
+| Eco Wallet migration | Isthiak and Jobayer |
+| `StoreActivity.java` routing and screen integration | Nowshad and the owner of the affected screen |
+| Catalog metadata, search aliases and photo approvals | Nafisa and Jobayer |
+
+Check Git history for historical authorship. This guide assigns maintenance responsibilities and test coverage.

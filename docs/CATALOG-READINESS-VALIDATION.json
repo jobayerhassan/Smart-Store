@@ -1,0 +1,108 @@
+{
+  "engine": "PGlite 0.3.14 isolated PostgreSQL",
+  "sql_sha256": "449c87c3ea4d2ba9f772033b2f2c30367d72ac69ec34d81e4219894f02e601e1",
+  "checks": [
+    {
+      "name": "Migration applies twice without altering products, flags, existing orders or checkout RPC",
+      "passed": true
+    },
+    {
+      "name": "Existing order retry keeps checkout idempotency even when catalog needs verification",
+      "passed": true
+    },
+    {
+      "name": "Reviewed product checkout can reserve its last unit before the INSERT guard",
+      "passed": true
+    },
+    {
+      "name": "Unverified price rejects new checkout",
+      "passed": true
+    },
+    {
+      "name": "Unverified price rejects new checkout and rolls back reserved stock, order, cart and sales",
+      "passed": true
+    },
+    {
+      "name": "Unverified stock rejects new checkout",
+      "passed": true
+    },
+    {
+      "name": "Unverified stock rejects new checkout and rolls back reserved stock, order, cart and sales",
+      "passed": true
+    },
+    {
+      "name": "NaN catalog price rejects new checkout",
+      "passed": true
+    },
+    {
+      "name": "NaN catalog price rejects new checkout and rolls back reserved stock, order, cart and sales",
+      "passed": true
+    },
+    {
+      "name": "Unknown verification flag fails closed",
+      "passed": true
+    },
+    {
+      "name": "Unknown verification flag fails closed and rolls back reserved stock, order, cart and sales",
+      "passed": true
+    },
+    {
+      "name": "Explicit legacy false and absent legacy flags remain compatible with real checkout",
+      "passed": true
+    },
+    {
+      "name": "Missing live catalog row cannot enter a new order",
+      "passed": true
+    },
+    {
+      "name": "Inactive live catalog row cannot enter a new order",
+      "passed": true
+    },
+    {
+      "name": "Malformed product ID is rejected before bigint conversion",
+      "passed": true
+    },
+    {
+      "name": "Empty new order cannot bypass readiness validation",
+      "passed": true
+    },
+    {
+      "name": "Legacy zero-price checkout is rejected with store-facing explanation",
+      "passed": true
+    },
+    {
+      "name": "Zero-price rejection preserves all stock and existing data",
+      "passed": true
+    },
+    {
+      "name": "Existing unverified-product order can still cancel and restore its reserved stock",
+      "passed": true
+    },
+    {
+      "name": "Fulfilment updates on existing orders are unaffected by changed catalog verification",
+      "passed": true
+    },
+    {
+      "name": "Private helper uses invoker security, empty search_path, no client EXECUTE and BEFORE INSERT ROW only",
+      "passed": true
+    },
+    {
+      "name": "Authenticated customer cannot call the private trigger helper",
+      "passed": true
+    },
+    {
+      "name": "Downloadable SQL and numbered backend migration match exactly",
+      "passed": true
+    }
+  ],
+  "not_performed": [
+    "Live database writes",
+    "APK/Gradle builds",
+    "Full test suite"
+  ],
+  "limitations": [
+    "Normal checkout uses existing catalog row locks; this trigger adds no new lock order.",
+    "Zero-price fixture temporarily drops only its local price CHECK; production migration does not alter any price or constraint.",
+    "Actual merchant prices and stock must be verified through the existing admin controls before flagged items can be ordered."
+  ]
+}

@@ -1,0 +1,157 @@
+{
+  "phase": "Dedicated admin workspace",
+  "date": "2026-12-11",
+  "baseline": "SmartStore-White.zip",
+  "source_validation": {
+    "static_source_checks": [
+      {
+        "path": "android/app/src/main/java/member1backend/AdminInventoryScreens.java",
+        "status": "Java syntax parsed"
+      },
+      {
+        "path": "android/app/src/main/java/member1backend/AdminOperationsScreens.java",
+        "status": "Java syntax parsed"
+      },
+      {
+        "path": "android/app/src/main/java/member1backend/AdminOrderScreens.java",
+        "status": "Java syntax parsed"
+      },
+      {
+        "path": "android/app/src/main/java/member1backend/AdminReceipt.java",
+        "status": "Java syntax parsed"
+      },
+      {
+        "path": "android/app/src/main/java/member1backend/AdminScreens.java",
+        "status": "Java syntax parsed"
+      },
+      {
+        "path": "android/app/src/main/java/member1backend/AdminUi.java",
+        "status": "Java syntax parsed"
+      },
+      {
+        "path": "android/app/src/main/java/member1backend/StoreRepository.java",
+        "status": "Java syntax parsed"
+      },
+      {
+        "path": "android/app/src/main/java/member5core/StoreActivity.java",
+        "status": "Java syntax parsed"
+      },
+      {
+        "path": "android/app/src/main/res/xml/file_paths.xml",
+        "status": "XML well formed"
+      }
+    ],
+    "java_files_parsed": 8,
+    "xml_files_parsed": 1,
+    "file_provider_path_and_authority": "matched",
+    "gradle_app_dependencies": "unchanged",
+    "baseline_files_preserved": 197,
+    "deleted_files": []
+  },
+  "sql_static_validation": {
+    "parser": "pglast v7.25",
+    "sql_statements_parsed": 55,
+    "plpgsql_functions_parsed": 11,
+    "schema_sha256": "e0e6b65594daf163168288e5c77bdef72e2a2903591fbe33b5567a6224b5558d"
+  },
+  "isolated_sql_validation": {
+    "engine": "PGlite 0.3.14 isolated PostgreSQL",
+    "schema_sha256": "e0e6b65594daf163168288e5c77bdef72e2a2903591fbe33b5567a6224b5558d",
+    "checks": [
+      {
+        "name": "Additive migration applies twice on isolated baseline",
+        "passed": true
+      },
+      {
+        "name": "Anonymous admin RPC rejected",
+        "passed": true
+      },
+      {
+        "name": "Customer admin query rejected",
+        "passed": true
+      },
+      {
+        "name": "Customer admin mutation rejected",
+        "passed": true
+      },
+      {
+        "name": "Customer cannot read private costs",
+        "passed": true
+      },
+      {
+        "name": "All ten query sections execute with empty and opening-stock fixtures",
+        "passed": true
+      },
+      {
+        "name": "Changed retry payload rejected",
+        "passed": true
+      },
+      {
+        "name": "Exact request retry creates no duplicate supplier",
+        "passed": true
+      },
+      {
+        "name": "Stale product form rejected",
+        "passed": true
+      },
+      {
+        "name": "Product details and private cost saved with version guard",
+        "passed": true
+      },
+      {
+        "name": "Existing checkout reserves stock and exposes no private cost",
+        "passed": true
+      },
+      {
+        "name": "Duplicate invoice rejected",
+        "passed": true
+      },
+      {
+        "name": "Supplier overpayment rejected",
+        "passed": true
+      },
+      {
+        "name": "Purchase stock, weighted cost, supplier due and payment reconcile",
+        "passed": true
+      },
+      {
+        "name": "Cancellation blends reserved cost back and refunds without double restock",
+        "passed": true
+      },
+      {
+        "name": "Customer overpayment rejected",
+        "passed": true
+      },
+      {
+        "name": "Partial refund is idempotent and report separates sales, cash and known cost",
+        "passed": true
+      },
+      {
+        "name": "Stale stock adjustment rejected",
+        "passed": true
+      },
+      {
+        "name": "Expense void and reasoned stock adjustment preserve history",
+        "passed": true
+      },
+      {
+        "name": "All query sections execute after mixed admin and customer activity",
+        "passed": true
+      }
+    ],
+    "limitations": [
+      "No live Supabase migrations, PostgREST, storage or authentication service exercised.",
+      "Single isolated database session; real multi-session race/load behavior unverified.",
+      "No Android or Gradle build performed."
+    ]
+  },
+  "review": "Cross-file APIs, payload names, routing, busy/stale callbacks, product/stock version checks, private costs, transaction order, cancellation cost and payment/refund limits reviewed.",
+  "not_performed": [
+    "Gradle/Android build or APK/AAB generation",
+    "Android emulator or physical-device validation",
+    "Live Supabase migration or real Auth/PostgREST/Storage verification",
+    "Multi-session concurrency/load test",
+    "Full test suites",
+    "GitHub push"
+  ]
+}

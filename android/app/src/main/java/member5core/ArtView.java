@@ -80,11 +80,66 @@ public final class ArtView extends View {
   private void drawIcon(Canvas c) {
     p.setColor(ink);
     p.setStyle(Paint.Style.STROKE);
-    p.setStrokeWidth(7);
+    p.setStrokeWidth(6.5f);
     p.setStrokeCap(Paint.Cap.ROUND);
     p.setStrokeJoin(Paint.Join.ROUND);
     Path path = new Path();
     switch (kind) {
+      case "search":
+        c.drawCircle(43, 43, 25, p);
+        line(c, 62, 62, 84, 84);
+        break;
+      case "scan":
+        path.moveTo(18, 36);
+        path.lineTo(18, 18);
+        path.lineTo(36, 18);
+        path.moveTo(64, 18);
+        path.lineTo(82, 18);
+        path.lineTo(82, 36);
+        path.moveTo(82, 64);
+        path.lineTo(82, 82);
+        path.lineTo(64, 82);
+        path.moveTo(36, 82);
+        path.lineTo(18, 82);
+        path.lineTo(18, 64);
+        c.drawPath(path, p);
+        line(c, 24, 50, 76, 50);
+        break;
+      case "clock":
+        c.drawCircle(50, 50, 33, p);
+        line(c, 50, 28, 50, 50);
+        line(c, 50, 50, 66, 60);
+        break;
+      case "tag":
+        path.moveTo(17, 49);
+        path.lineTo(49, 17);
+        path.lineTo(81, 17);
+        path.lineTo(81, 49);
+        path.lineTo(49, 81);
+        path.close();
+        c.drawPath(path, p);
+        c.drawCircle(65, 33, 4, p);
+        break;
+      case "layers":
+        path.moveTo(15, 36);
+        path.lineTo(50, 18);
+        path.lineTo(85, 36);
+        path.lineTo(50, 54);
+        path.close();
+        c.drawPath(path, p);
+        line(c, 15, 53, 50, 71);
+        line(c, 50, 71, 85, 53);
+        line(c, 15, 70, 50, 88);
+        line(c, 50, 88, 85, 70);
+        break;
+      case "calendar":
+        c.drawRoundRect(new RectF(19, 25, 81, 85), 8, 8, p);
+        line(c, 19, 43, 81, 43);
+        line(c, 35, 16, 35, 33);
+        line(c, 65, 16, 65, 33);
+        line(c, 33, 58, 47, 58);
+        line(c, 33, 71, 64, 71);
+        break;
       case "home":
         path.moveTo(17, 44);
         path.lineTo(50, 16);

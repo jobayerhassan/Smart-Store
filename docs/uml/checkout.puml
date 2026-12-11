@@ -1,0 +1,33 @@
+@startuml
+skinparam BackgroundColor white
+skinparam defaultFontName "DejaVu Sans"
+skinparam shadowing false
+skinparam sequenceArrowColor #21644A
+skinparam sequenceParticipantBackgroundColor #F2F8F4
+skinparam sequenceParticipantBorderColor #21644A
+skinparam sequenceLifeLineBorderColor #74867D
+hide footbox
+actor Customer
+participant "CartScreen / StoreActivity" as Android
+participant StoreRepository as Repo
+participant "store_mutate RPC" as RPC
+database PostgreSQL as DB
+Customer -> Android : Review address and place COD order
+Android -> Repo : order.place(address_id, idempotency_key, expected_items, expected_total)
+Repo -> RPC : Authenticated POST
+RPC -> DB : Lock account and find matching receipt
+alt Previous request committed
+  DB --> RPC : Existing order ID and total
+else New request
+  RPC -> DB : Check saved address, basket and locked catalog rows
+  alt Price, item or stock changed
+    DB --> RPC : Reject and roll back
+  else Basket and price match
+    RPC -> DB : Deduct stock, insert order, clear cart
+    DB --> RPC : Commit and return order ID and total
+  end
+end
+RPC --> Repo : Receipt or validation error
+Repo --> Android : Refresh snapshot after success
+Android --> Customer : Show order or ask to review basket
+@enduml
