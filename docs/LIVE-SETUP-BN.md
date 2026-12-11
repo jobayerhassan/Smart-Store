@@ -1,27 +1,16 @@
-# Smart Store 2.3.0 — Live Supabase / Google Login / Gemini Setup
+# Smart Store — Live Supabase / Google Login / Gemini Setup
 
 এই source package-এ Android-side integration code এবং backend SQL প্রস্তুত করা হয়েছে। নিচের dashboard কাজগুলো project owner-কে নিজে করতে হবে, কারণ এগুলো Supabase/Google account permission ছাড়া client key দিয়ে করা যায় না।
 
-## এই build-এ আগে থেকেই বসানো public client configuration
+## Public client configuration
 
-- Supabase Project URL: `https://cjjkdyfxuhnsqqcbbycb.supabase.co`
-- Supabase Publishable Key: `sb_publishable_Ge5XNJQMc49n_ug64hBl5w_K1K_tEHF`
-- Pre-approved Admin email: `jobayerhassan788@gmail.com`
-- Android OAuth deep link: `bd.edu.smartstore://login-callback`
+`android/store-config.example.properties` কপি করে `android/store-config.properties` তৈরি করুন। Supabase Dashboard থেকে নিজের project URL এবং publishable key দিন। Google OAuth redirect URL হলো `bd.edu.smartstore://login-callback`।
 
-`service_role`, Supabase secret key, database password, Google Client Secret এবং `GEMINI_API_KEY` Android source-এ রাখা হয়নি।
+Admin অনুমোদন backend-এ [004-admin-allowlist.sql](../backend/database/004-admin-allowlist.sql) দিয়ে করা হয়। SQL চালানোর আগে অনুমোদিত email যাচাই করুন। Service-role, database password, Google Client Secret এবং Gemini key Supabase-এর server-side settings-এ রাখুন।
 
 ## 1. Supabase database deploy
 
-Supabase Dashboard → SQL Editor-এ এই order-এ Run করো:
-
-1. `backend/database/001-schema.sql`
-2. `backend/database/002-catalog.sql`
-3. `backend/database/004-admin-allowlist.sql`
-
-`004-admin-allowlist.sql` আগে থেকেই `jobayerhassan788@gmail.com`-কে `ADMIN` হিসেবে pre-approve করে। Account আগে না থাকলেও সমস্যা নেই। প্রথম successful login-এ backend authenticated email মিলিয়ে immutable Supabase user UUID link করবে। Normal signup কখনো client-side থেকে `ADMIN` role পাঠাতে পারে না।
-
-`backend/database/003-set-owner.sql` শুধু পুরনো single-owner fallback; নতুন setup-এ 004 ব্যবহার করাই যথেষ্ট।
+[Database setup](../backend/database/README.md) থেকে new-project steps অথবা বিদ্যমান installation-এর প্রয়োজনীয় upgrade বেছে নিন। Home 5-এর layout update-এ নতুন SQL নেই।
 
 ## 2. Email/password Auth
 
@@ -34,7 +23,7 @@ Supabase → Authentication → Providers → Email enabled রাখো। Prod
 Google Auth Platform-এ OAuth Client তৈরি করো:
 
 - Application type: **Web application**
-- Authorized redirect URI: `https://cjjkdyfxuhnsqqcbbycb.supabase.co/auth/v1/callback`
+- Authorized redirect URI: `https://YOUR_PROJECT.supabase.co/auth/v1/callback`
 
 Google থেকে Client ID + Client Secret পাবে। Secret Android app-এ দেবে না।
 
@@ -95,7 +84,7 @@ Android Studio-তে `SmartStore/android` folder open করো। JDK 17 ব�
 Release version:
 
 - applicationId: `bd.edu.smartstore`
-- versionCode: `24`
+- versionCode: `23`
 - versionName: `2.3.0`
 
 Build commands:
@@ -109,9 +98,9 @@ APK output:
 ## 8. Required live tests
 
 1. Email/password customer login → Customer Home
-2. `jobayerhassan788@gmail.com` Email/password login → Admin Dashboard
+2. `admin@example.test` Email/password login → Admin Dashboard
 3. Normal Google account → Customer Home
-4. `jobayerhassan788@gmail.com` Google login → Admin Dashboard
+4. `admin@example.test` Google login → Admin Dashboard
 5. App restart → saved session automatically restored
 6. Expired access token → refresh token renews session
 7. Customer calls admin mutation → backend rejects

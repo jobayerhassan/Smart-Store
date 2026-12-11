@@ -1,0 +1,21 @@
+{
+  "baseline": "SmartStore-Photo2.zip",
+  "modified_source_files": [
+    "android/app/src/main/java/member3catalog/HomeBannerCarousel.java",
+    "android/app/src/main/java/member3catalog/HomeScreen.java",
+    "android/app/src/main/java/member3catalog/ProductCards.java",
+    "android/app/src/main/java/member5core/ArtView.java",
+    "android/app/src/main/java/member5core/StoreActivity.java",
+    "android/app/src/main/java/member5core/Ui.java",
+    "android/app/src/main/res/values/colors.xml",
+    "android/app/src/main/res/values/styles.xml"
+  ],
+  "java_syntax_parse": "passed for 6 modified Java files",
+  "xml_parse": "passed for 2 modified XML files",
+  "existing_top_level_class_public_methods": "preserved",
+  "new_icon_kinds_and_home_tags": "resolved",
+  "backend_and_database_files": "byte-identical to baseline",
+  "android_build": "not run",
+  "device_rendering": "not verified",
+  "live_database": "not modified"
+}

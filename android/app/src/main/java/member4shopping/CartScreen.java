@@ -1,5 +1,6 @@
 /*
  * @author Member 4
+ * Logical team ownership; existing physical package location is intentionally retained.
  */
 package member4shopping;
 
@@ -72,7 +73,7 @@ public final class CartScreen {
       item.setPadding(dp(a, 14), dp(a, 14), dp(a, 14), dp(a, 14));
       LinearLayout top = row(a);
       StoreImage image =
-          new StoreImage(a, product.optString("drawableKey", product.optString("icon", "basket")), product.optString("image_url"));
+          StoreImage.product(a, product);
       LinearLayout.LayoutParams imageParams = new LinearLayout.LayoutParams(dp(a, 96), dp(a, 102));
       top.addView(image, imageParams);
 

@@ -5,6 +5,3 @@ local.properties
 *.iml
 *.jks
 *.keystore
-
-# Local public client configuration; never commit local copy
-store-config.properties

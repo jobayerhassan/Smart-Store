@@ -1,0 +1,53 @@
+@startuml
+skinparam BackgroundColor white
+skinparam defaultFontName "DejaVu Sans"
+skinparam shadowing false
+skinparam classBackgroundColor #F2F8F4
+skinparam classBorderColor #21644A
+skinparam ArrowColor #365749
+hide empty members
+top to bottom direction
+class Activity <<Android>>
+interface ScreenHost {
+  +data() : JSONObject
+  +navigate(page : String)
+  +mutate(action : String, payload : JSONObject)
+}
+class StoreActivity {
+  -repo : StoreRepository
+  +render()
+  +routeAfterSignIn()
+}
+class StoreRepository {
+  -state : JSONObject
+  +refresh() : JSONObject
+  +mutate(action, payload) : JSONObject
+  +adminQuery(section, filters) : JSONObject
+}
+class SecureSession {
+  ~load() : String
+  ~save(value : String)
+  ~clear()
+}
+interface "StoreRepository.Transport" as Transport {
+  +request(url, method, headers, body, type) : String
+}
+class HomeScreen {
+  +{static} build(host : ScreenHost) : View
+}
+class HomeMerchandising
+class PlannerScreen
+class CartScreen
+class AdminScreens
+Activity <|-- StoreActivity
+ScreenHost <|.. StoreActivity
+StoreActivity "1" *-- "1" StoreRepository : owns
+StoreRepository "1" *-- "1" SecureSession : session storage
+StoreRepository --> Transport : connects through
+StoreActivity ..> HomeScreen : renders
+StoreActivity ..> AdminScreens : role workspace
+StoreActivity ..> PlannerScreen
+StoreActivity ..> CartScreen
+HomeScreen ..> ScreenHost : callbacks
+HomeScreen ..> HomeMerchandising : selects shelves
+@enduml

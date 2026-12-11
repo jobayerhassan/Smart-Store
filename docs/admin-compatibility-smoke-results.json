@@ -1,0 +1,64 @@
+{
+  "engine": "PGlite 0.3.14, isolated in-memory PostgreSQL",
+  "repair_sha256": "281f88707122cb287e8ad9a7cdd84d513073f5c59536bbfbd35f5bf9357abde9",
+  "admin_sql_sha256": "2349dbfb92cc10eadea8dc132665a1cf0a137a53113d3fe3dda0818642449d07",
+  "checks": [
+    {
+      "name": "Full 010 compatibility bootstrap preserves existing helper bodies",
+      "passed": true
+    },
+    {
+      "name": "Unrepaired dated dashboard reproduces PostgreSQL 42883",
+      "passed": true
+    },
+    {
+      "name": "Unrepaired supplier mutation also requires ensure_account",
+      "passed": true
+    },
+    {
+      "name": "011 applies twice without changing existing RPCs, triggers, account data, roles, stock or cost",
+      "passed": true
+    },
+    {
+      "name": "Date validation rejects invalid calendar dates; Bengali phone digits normalize",
+      "passed": true
+    },
+    {
+      "name": "All three new helpers are security-invoker with empty search_path and no client EXECUTE",
+      "passed": true
+    },
+    {
+      "name": "ensure_account rejects another user UUID",
+      "passed": true
+    },
+    {
+      "name": "ensure_account rejects null UUID",
+      "passed": true
+    },
+    {
+      "name": "Customer still cannot query admin dashboard",
+      "passed": true
+    },
+    {
+      "name": "Client cannot execute a private helper directly",
+      "passed": true
+    },
+    {
+      "name": "Repaired dashboard and reports execute their from/to date path",
+      "passed": true
+    },
+    {
+      "name": "Admin supplier save initializes only its own account and uses restored phone helper",
+      "passed": true
+    },
+    {
+      "name": "Updated full 010 also installs missing dependencies on a legacy base",
+      "passed": true
+    }
+  ],
+  "limitations": [
+    "No live SQL migration, JWT/session modification, or write was performed.",
+    "Actual Supabase PostgREST and production RPC execution remain unverified until the user applies the repair.",
+    "No Android/Gradle build or full test suite was run."
+  ]
+}

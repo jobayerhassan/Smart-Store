@@ -1,0 +1,32 @@
+PASS shampoo -> 9
+PASS sampo -> 9
+PASS sampoo -> 9
+PASS shampo -> 9
+PASS shampu -> 9
+PASS ???????? -> 9
+PASS saban -> 13
+PASS soap -> 13
+PASS ????? -> 13
+PASS sabun -> 13
+PASS hair oil -> 2
+PASS heair oil -> 2
+PASS ????? ??? -> 2
+PASS facewash -> 1
+PASS fashwash -> 1
+PASS face wash -> 1
+PASS ???????? -> 1
+PASS vajline -> 1
+PASS vaseline -> 1
+PASS ???????? -> 1
+PASS petroleum jelly -> 1
+PASS tometo sos -> 1
+PASS tomato sos -> 1
+PASS tomato sauce -> 1
+PASS ????? ?? -> 1
+PASS tomato ketchup -> 1
+PASS chips -> 4
+PASS chip -> 4
+PASS ???? -> 4
+PASS cream -> 5
+PASS egg -> 10
+PASS no food creams in generic skin cream query

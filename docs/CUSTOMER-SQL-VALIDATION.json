@@ -1,0 +1,46 @@
+{
+  "engine": "PGlite 0.3.14 isolated PostgreSQL",
+  "tested_file": "Customer-Update.sql",
+  "sql_sha256": "4f09b2acedf4daf8203ee4268d7264ebf7431d3b987eb72e51dd166265ed02f6",
+  "fixture": "Existing 001 schema +010 admin module, populated catalog/accounts/delivered order; three missing private helpers recreated by bundle",
+  "checks": [
+    {
+      "name": "Exact Customer-Update bundle applies twice and preserves all existing private-table data",
+      "passed": true
+    },
+    {
+      "name": "Existing customer, role and admin RPC definitions remain unchanged",
+      "passed": true
+    },
+    {
+      "name": "Three missing private helper dependencies are restored",
+      "passed": true
+    },
+    {
+      "name": "Authenticated admin dashboard returns recorded sales and daily graph after helper repair",
+      "passed": true
+    },
+    {
+      "name": "Own Eco Wallet returns actual empty ledger zero without seeded credit",
+      "passed": true
+    },
+    {
+      "name": "Reviewed checkout succeeds with readiness trigger and existing admin order-cost trigger together",
+      "passed": true
+    },
+    {
+      "name": "Sample-price checkout rejects and rolls back catalog, cart, order and admin audit/cost effects",
+      "passed": true
+    },
+    {
+      "name": "Readiness guard remains a BEFORE INSERT ROW trigger after combined installation",
+      "passed": true
+    }
+  ],
+  "not_performed": [
+    "Live database writes",
+    "Gradle/APK builds",
+    "Device runtime tests",
+    "Repeated individual full smoke suites"
+  ]
+}

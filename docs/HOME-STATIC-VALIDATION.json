@@ -1,0 +1,136 @@
+{
+  "version": "2.3.2",
+  "version_code": 26,
+  "java_checks": [
+    {
+      "file": "android/app/src/main/java/member1backend/AccountScreens.java",
+      "result": "Java syntax parsed",
+      "sha256": "4add36c31edadb23a5824146be87130407653e20f557c7e1f647da8b1868aa03"
+    },
+    {
+      "file": "android/app/src/main/java/member1backend/AdminManageScreen.java",
+      "result": "Java syntax parsed",
+      "sha256": "602096b92a534f7733782e6bdf13b718aa9334124343ac94ba2f98b6e612f833"
+    },
+    {
+      "file": "android/app/src/main/java/member1backend/StoreRepository.java",
+      "result": "Java syntax parsed",
+      "sha256": "7ee8c8b751db51889134120a23bf96753c823c956cbc5ffa817869e2795329e0"
+    },
+    {
+      "file": "android/app/src/main/java/member2account/EcoWalletRepository.java",
+      "result": "Java syntax parsed",
+      "sha256": "136b1e166e0b400eacf99e14afb0188cdb1db7c6fc2dfbb0bd9e5884e6a78af7"
+    },
+    {
+      "file": "android/app/src/main/java/member2account/EcoWalletScreen.java",
+      "result": "Java syntax parsed",
+      "sha256": "06e7085ef1acc34e4c0a52376f2fd320b5565ae2acf0a8c6eed191ac97e8bdd1"
+    },
+    {
+      "file": "android/app/src/main/java/member2account/LoginScreen.java",
+      "result": "Java syntax parsed",
+      "sha256": "aa1426185b0707dfb1a52c8cc35774d4989218d3c3ceb3629675bb951f99cc82"
+    },
+    {
+      "file": "android/app/src/main/java/member3catalog/CatalogScreen.java",
+      "result": "Java syntax parsed",
+      "sha256": "dac6db375bcc7b6fa8454037066e1e6f6c0dd84bdc3e7fe8cd029a83baaaddc5"
+    },
+    {
+      "file": "android/app/src/main/java/member3catalog/CategoriesScreen.java",
+      "result": "Java syntax parsed",
+      "sha256": "9da81377fe822479cbe53c6cfd1dc3f0ca5e707721a5e34c6489a99a2a317a2c"
+    },
+    {
+      "file": "android/app/src/main/java/member3catalog/CompactProductGrid.java",
+      "result": "Java syntax parsed",
+      "sha256": "3b0d26794ee9e0c711485a600056410198f400996971503bb4a65fe87df27135"
+    },
+    {
+      "file": "android/app/src/main/java/member3catalog/HomeBannerCarousel.java",
+      "result": "Java syntax parsed",
+      "sha256": "83d0074e0062afdfeafecea6244ff32b6be2d48efa633a4e63d0fd0a4bc0bc03"
+    },
+    {
+      "file": "android/app/src/main/java/member3catalog/HomeContent.java",
+      "result": "Java syntax parsed",
+      "sha256": "fc7a31458ddad56cbdc05a66d2bf6e7ef476a29f666d598f5ec072038dc0c838"
+    },
+    {
+      "file": "android/app/src/main/java/member3catalog/HomeScreen.java",
+      "result": "Java syntax parsed",
+      "sha256": "6f84a275c98d40821fe53e50562a9b946d3d119e4c25cbcfcbb4d8ed09537c08"
+    },
+    {
+      "file": "android/app/src/main/java/member3catalog/ProductCards.java",
+      "result": "Java syntax parsed",
+      "sha256": "e0389125d56acbdb7a9c07d203a7303b891835b129da672213dd025f760ab48e"
+    },
+    {
+      "file": "android/app/src/main/java/member4shopping/PlannerScreen.java",
+      "result": "Four changed/new methods syntax parsed; remaining file identical ignoring insertion whitespace. Existing Java17 records not supported by this parser.",
+      "sha256": "c19121172771e787fbdd85cb8a43f476e0bd12ebd95863a1d987d59e053168e8"
+    },
+    {
+      "file": "android/app/src/main/java/member5core/StoreActivity.java",
+      "result": "Java syntax parsed",
+      "sha256": "2b5e58fa8fb3faa92cbb17419ab28b3342e0d8a87bca1b3d70ae900dd88d1bf5"
+    },
+    {
+      "file": "android/app/src/main/java/member5core/StoreImage.java",
+      "result": "Java syntax parsed",
+      "sha256": "51962d8250cebeb733d40cd8e194d470efa4bc100aaf58fc521b8d4f5c8a244f"
+    }
+  ],
+  "errors": [],
+  "xml_files_well_formed": 28,
+  "changed_files": [
+    "Catalog-Readiness.sql",
+    "Customer-Update.sql",
+    "Eco-Wallet.sql",
+    "Home-Update-BN.md",
+    "README.md",
+    "android/app/build.gradle",
+    "android/app/src/main/java/member1backend/AccountScreens.java",
+    "android/app/src/main/java/member1backend/AdminManageScreen.java",
+    "android/app/src/main/java/member1backend/StoreRepository.java",
+    "android/app/src/main/java/member2account/EcoWalletRepository.java",
+    "android/app/src/main/java/member2account/EcoWalletScreen.java",
+    "android/app/src/main/java/member2account/LoginScreen.java",
+    "android/app/src/main/java/member3catalog/CatalogScreen.java",
+    "android/app/src/main/java/member3catalog/CategoriesScreen.java",
+    "android/app/src/main/java/member3catalog/CompactProductGrid.java",
+    "android/app/src/main/java/member3catalog/HomeBannerCarousel.java",
+    "android/app/src/main/java/member3catalog/HomeContent.java",
+    "android/app/src/main/java/member3catalog/HomeScreen.java",
+    "android/app/src/main/java/member3catalog/ProductCards.java",
+    "android/app/src/main/java/member4shopping/PlannerScreen.java",
+    "android/app/src/main/java/member5core/StoreActivity.java",
+    "android/app/src/main/java/member5core/StoreImage.java",
+    "backend/database/012-eco-wallet.sql",
+    "backend/database/013-catalog-readiness.sql",
+    "docs/CATALOG-READINESS-VALIDATION.json",
+    "docs/CUSTOMER-SQL-VALIDATION.json",
+    "docs/ECO-WALLET-BN.md",
+    "docs/ECO-WALLET-VALIDATION.json",
+    "docs/HOME-STATIC-VALIDATION.json"
+  ],
+  "cross_file_review": [
+    "Home and category route names resolve in StoreActivity",
+    "Shared product-card public APIs preserved",
+    "Planner Home/Profile openTool API added",
+    "EcoRepository methods match new authenticated RPC contracts",
+    "No stale getWalletBalance calls remain",
+    "Purchase checks cover cart.set, cart.add_many, order.place and order.reorder",
+    "Original Supabase banner assets remain server-driven"
+  ],
+  "not_performed": [
+    "Gradle build",
+    "APK/AAB generation",
+    "Emulator or device rendering",
+    "Full test suites",
+    "Live database migrations",
+    "Authenticated live end-to-end integration"
+  ]
+}
